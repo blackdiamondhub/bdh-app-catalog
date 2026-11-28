@@ -2390,6 +2390,33 @@
       "repo": "blackdiamondhub/bdh-app-frame",
       "versions": [
         {
+          "version": "1.0.0b20",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-frame@sha256:65081be32b07433c726e951a24e7d2702bdff0a558bee1c8f629de9ca2bc2677",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:e2777c16c4f40c039cab9d14ed73a80c4e8dc2816cbe40c04dd1af2a10f1d231",
+          "build": "gh-46163474026.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-frame/releases/download/v1.0.0b20/bdh_app_frame-1.0.0b20-py3-none-any.whl",
+          "sha256": "3a0754159e2ea39e0417712c2fad47757ecfa018da98252075bcb614a57377eb",
+          "permissions": [
+            "stays.read"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 256,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Wait 60s for Allow when opening a TV connection (1.0.0b20) (#20)\n\nA paired TV that re-prompts now gets 60s for someone to press Allow\ninstead of 15s; pairing waits 60s too. Calls after open keep 15s.",
+          "released_at": "2026-11-28T16:06:19Z",
+          "built_at": "2026-11-28T16:09:18Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/73481558",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "1.0.0b19",
           "kind": "image",
           "channel": "beta",
