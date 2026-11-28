@@ -135,9 +135,41 @@
     "cameras": {
       "name": "Cameras",
       "description": "Live camera feeds via go2rtc and UniFi Protect",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b3/cameras/static/cameras/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b4/cameras/static/cameras/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-cameras",
       "versions": [
+        {
+          "version": "2.8.0b4",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-cameras@sha256:6b71136cf3a4b22c43162b4d20ad6b70b57a0bcbc9b8787e3d7ccb06c2f6636e",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:e2777c16c4f40c039cab9d14ed73a80c4e8dc2816cbe40c04dd1af2a10f1d231",
+          "build": "gh-46199399471.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-cameras/releases/download/v2.8.0b4/bdh_app_cameras-2.8.0b4-py3-none-any.whl",
+          "sha256": "53613877c2dc5919200dbeed5ef44c5d9f60853c51832adf28fb52aa9786f69f",
+          "permissions": [
+            "alerts",
+            "events.subscribe:+/state/#",
+            "ha.read:*"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 192,
+          "companions": [
+            "go2rtc",
+            "aec"
+          ],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "fix: push the doorbell pop-up before saving the event (2.8.0b4) (#97)\n\nThe ring's database write and four serial settings reads used to sit in\nfront of the pop-up. Read the settings in one trip, claim the event's\nkinds before any await (two quick updates could both pop up), and run\nthe push alongside the save. Log how long after the event the pop-up\nwent out and how late Protect reported it.",
+          "released_at": "2026-11-28T22:58:25Z",
+          "built_at": "2026-11-28T23:01:34Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/73555205",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.8.0b3",
           "kind": "image",
