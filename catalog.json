@@ -5569,6 +5569,34 @@
       "repo": "blackdiamondhub/bdh-app-timers",
       "versions": [
         {
+          "version": "2.1.1b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-timers@sha256:c0a8d55a595963185297837e136b41ad74f2b02ec1a0a0fa7ab4506f0ed32e4a",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:e2777c16c4f40c039cab9d14ed73a80c4e8dc2816cbe40c04dd1af2a10f1d231",
+          "build": "gh-46186845465.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-timers/releases/download/v2.1.1b1/bdh_app_timers-2.1.1b1-py3-none-any.whl",
+          "sha256": "de7fc612da73a6d6058fd67d3a774079c3778492021fc4cb0d2885c5e1617fa7",
+          "permissions": [
+            "alerts",
+            "speakers"
+          ],
+          "network": "none",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Native speaker ids and the hub's house voice (2.1.1b1) (#16)\n\nAccept native speaker ids (sonos:/alexa:) alongside media_player ids, convert stored timer/preset speakers to native ids on load via speakers.canonical (tolerating RPC failure), and drop the hardcoded AvaNeural voice so the hub's house voice decides.",
+          "released_at": "2026-11-28T20:30:10Z",
+          "built_at": "2026-11-28T20:32:42Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/73528472",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "2.1.0b2",
           "kind": "image",
           "channel": "stable",
