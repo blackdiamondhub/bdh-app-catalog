@@ -108,9 +108,41 @@
     "cameras": {
       "name": "Cameras",
       "description": "Live camera feeds via go2rtc and UniFi Protect",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.7.0b3/cameras/static/cameras/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b1/cameras/static/cameras/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-cameras",
       "versions": [
+        {
+          "version": "2.8.0b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-cameras@sha256:1c410687858167155399f49bb520c346b17ffb270a9465808caa57cc45e22868",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:e2777c16c4f40c039cab9d14ed73a80c4e8dc2816cbe40c04dd1af2a10f1d231",
+          "build": "gh-46177649761.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-cameras/releases/download/v2.8.0b1/bdh_app_cameras-2.8.0b1-py3-none-any.whl",
+          "sha256": "0e21478364e7dc6d4452430d470827adc1226123cd8e60f9eec8018a1848f126",
+          "permissions": [
+            "alerts",
+            "events.subscribe:+/state/#",
+            "ha.read:*"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 192,
+          "companions": [
+            "go2rtc",
+            "aec"
+          ],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "feat: admin-only hold-to-unlock front door (UniFi Access) (#94)\n\nOptional per-NVR UniFi Access settings (console host, API token in the\nvault, pinned TLS certificate, camera->door map) on Settings -> NVRs, with\na Find doors test. Admins get a 3-second hold-to-unlock ring button on\nmapped cameras in the full-screen player, hero tile and doorbell pop-up.\n\nThe server derives the door, console and token from the camera, refuses\nnon-admins, guards repeats per door, never retries a timed-out unlock\n(\"may have unlocked\"), logs every attempt and publishes each unlock on\nthe admin-only cameras/door/unlocked event topic.",
+          "released_at": "2026-11-28T18:24:08Z",
+          "built_at": "2026-11-28T18:47:50Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/73509942",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.7.0b3",
           "kind": "image",
