@@ -108,9 +108,41 @@
     "cameras": {
       "name": "Cameras",
       "description": "Live camera feeds via go2rtc and UniFi Protect",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b1/cameras/static/cameras/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b2/cameras/static/cameras/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-cameras",
       "versions": [
+        {
+          "version": "2.8.0b2",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-cameras@sha256:f9386113a26983a6c7b27a0f93f816e8f959b6a83a7fc33864cff7956c83768a",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:e2777c16c4f40c039cab9d14ed73a80c4e8dc2816cbe40c04dd1af2a10f1d231",
+          "build": "gh-46183897396.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-cameras/releases/download/v2.8.0b2/bdh_app_cameras-2.8.0b2-py3-none-any.whl",
+          "sha256": "ef47ae5f9599c3c9e6815c486dd0b859be257ee9b2c381eb104f5e3872076b64",
+          "permissions": [
+            "alerts",
+            "events.subscribe:+/state/#",
+            "ha.read:*"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 192,
+          "companions": [
+            "go2rtc",
+            "aec"
+          ],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "fix: reopen the last picked site tab after the hub's update reload (2.8.0b2) (#95)\n\n* fix: reopen the last picked site tab after the hub's update reload\n\nThe hub reloads idle pages after a hub or app update (base.html bdhClock).\nThe cameras page always reopened the first site, so a hub left on the other\nsite's tab drifted back to its own site. The tab click now stores the site\nin a cookie that the view uses when there is no ?site=.\n\n\n* test: browser test for the remembered site tab; bump 2.8.0b2\n\n\n---------",
+          "released_at": "2026-11-28T18:48:31Z",
+          "built_at": "2026-11-28T19:59:47Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/73522675",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.8.0b1",
           "kind": "image",
