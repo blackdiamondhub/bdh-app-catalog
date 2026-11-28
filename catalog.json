@@ -2390,6 +2390,33 @@
       "repo": "blackdiamondhub/bdh-app-frame",
       "versions": [
         {
+          "version": "1.0.0b21",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-frame@sha256:d40a5d8745c65ce7af5444ec6da47b2197d1764000b92cb665c27710fac16a0e",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:e2777c16c4f40c039cab9d14ed73a80c4e8dc2816cbe40c04dd1af2a10f1d231",
+          "build": "gh-46171164996.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-frame/releases/download/v1.0.0b21/bdh_app_frame-1.0.0b21-py3-none-any.whl",
+          "sha256": "6e69599138fc3e39164cb5a3630a6040c1209e03fda30a134f3f6b231c9cf454",
+          "permissions": [
+            "stays.read"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 256,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Connect without the token first; skip TV chatter while opening (1.0.0b21) (#21)\n\n- FrameClient opens the art channel itself: connects token-less first (TVs\n  trust Frame by MAC on their subnet; the Living Room TV refuses the token\n  after every wake and shows the Allow prompt) and falls back to the token\n  only if the TV says unauthorized.\n- Skips d2d_service_message / clientConnect / clientDisconnect before\n  ms.channel.connect instead of failing (was misread as the Allow prompt,\n  30 min back-off).\n- ms.channel.timeOut while opening = the Allow prompt expired.",
+          "released_at": "2026-11-28T17:32:08Z",
+          "built_at": "2026-11-28T17:35:31Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/73496786",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "1.0.0b20",
           "kind": "image",
           "channel": "beta",
