@@ -4463,9 +4463,37 @@
     "shuttle": {
       "name": "Shuttle",
       "description": "Sun Peaks in-resort shuttle times, live bus location and spoken reminders",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-shuttle/v2.2.0b1/shuttle/static/shuttle/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-shuttle/v2.2.0b2/shuttle/static/shuttle/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-shuttle",
       "versions": [
+        {
+          "version": "2.2.0b2",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-shuttle@sha256:8df40c44bda40bfcad3738a6cc9c0ca997d9854e5e6196e260d9a27d106e1948",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:e2777c16c4f40c039cab9d14ed73a80c4e8dc2816cbe40c04dd1af2a10f1d231",
+          "build": "gh-46187113249.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-shuttle/releases/download/v2.2.0b2/bdh_app_shuttle-2.2.0b2-py3-none-any.whl",
+          "sha256": "330b6be8a7fc0f13a6cb6eda333fada9c712c44af0a7482d3d14b8f98a11af26",
+          "permissions": [
+            "alerts",
+            "speakers"
+          ],
+          "network": "outbound",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Native speaker ids and the hub's house voice (2.2.0b2) (#15)\n\nAccept the hub's native speaker ids (sonos:/alexa:) alongside media_player ids, switch saved reminders' speakers to native ids on load via speakers.canonical (kept and retried when the hub can't be asked), offer native ids in the picker, and drop the hardcoded AvaNeural voice so the hub's house voice decides.",
+          "released_at": "2026-11-28T20:33:24Z",
+          "built_at": "2026-11-28T20:35:48Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/73528980",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.2.0b1",
           "kind": "image",
