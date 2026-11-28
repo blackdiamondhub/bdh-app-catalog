@@ -135,9 +135,41 @@
     "cameras": {
       "name": "Cameras",
       "description": "Live camera feeds via go2rtc and UniFi Protect",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b4/cameras/static/cameras/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b5/cameras/static/cameras/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-cameras",
       "versions": [
+        {
+          "version": "2.8.0b5",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-cameras@sha256:571f89cb137b83a003b137189a80222c208b2c2aa949c9bb6114b4f1e4352e53",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:e2777c16c4f40c039cab9d14ed73a80c4e8dc2816cbe40c04dd1af2a10f1d231",
+          "build": "gh-46202875370.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-cameras/releases/download/v2.8.0b5/bdh_app_cameras-2.8.0b5-py3-none-any.whl",
+          "sha256": "0116bd45729b1684af7e60da9dc096463be116073aca9f602474636650140108",
+          "permissions": [
+            "alerts",
+            "events.subscribe:+/state/#",
+            "ha.read:*"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 192,
+          "companions": [
+            "go2rtc",
+            "aec"
+          ],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "feat: hold the kiosk's wake-word mic while a camera plays sound (2.8.0b5) (#99)\n\nThe doorbell pop-up plays the visitor's audio out of the UC Display's\nspeaker, and the display's wake-word mic took it for 'hey juniper'.\nThe pop-up and the cameras page now call BDHDisplay.listenHold (bdh-display\n1.15) while any video plays unmuted, renewing every 4 s, and release it\nwhen nothing is audible or the page goes away.",
+          "released_at": "2026-11-28T23:39:22Z",
+          "built_at": "2026-11-28T23:43:43Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/73563030",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.8.0b4",
           "kind": "image",
