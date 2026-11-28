@@ -5537,6 +5537,34 @@
       "repo": "blackdiamondhub/bdh-app-timers",
       "versions": [
         {
+          "version": "2.1.0b2",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-timers@sha256:e9f9d20d212115de08c80814eb90e95208de6714e77c63b54a42bbcae2fc3eef",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:e2777c16c4f40c039cab9d14ed73a80c4e8dc2816cbe40c04dd1af2a10f1d231",
+          "build": "gh-46178503592.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-timers/releases/download/v2.1.0b2/bdh_app_timers-2.1.0b2-py3-none-any.whl",
+          "sha256": "ca916f76e947b79b3f7deac8cd7b6b558e74358a2649c095df625072a27cfc97",
+          "permissions": [
+            "alerts",
+            "speakers"
+          ],
+          "network": "none",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Say \"The <name> timer has expired\" (2.1.0b2) (#15)\n\nNo doubled \"timer\" (\"Egg timer\") or \"The\" (\"the roast\"); the name keeps its casing. Used for both the screen speech and the speaker announcement; 40-char names stay well under the 200-char announce limit.",
+          "released_at": "2026-11-28T18:56:07Z",
+          "built_at": "2026-11-28T18:57:36Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/73511709",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "2.1.0b1",
           "kind": "image",
           "channel": "beta",
