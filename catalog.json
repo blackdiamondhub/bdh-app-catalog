@@ -4279,6 +4279,37 @@
       "repo": "blackdiamondhub/bdh-app-sentinel",
       "versions": [
         {
+          "version": "0.1.0b2",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-sentinel@sha256:26b184d00fa61985d7867c1f5a45b353a60622501bc6a78ee974b7e9f23702d6",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:e2777c16c4f40c039cab9d14ed73a80c4e8dc2816cbe40c04dd1af2a10f1d231",
+          "build": "gh-46164986618.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-sentinel/releases/download/v0.1.0b2/bdh_app_sentinel-0.1.0b2-py3-none-any.whl",
+          "sha256": "5fde727867283a2b12a0df598682b6563c9c406f79948d827a902b2a59492f86",
+          "permissions": [
+            "alerts",
+            "events.subscribe:assistant/#",
+            "events.subscribe:voice/conversation",
+            "ha.call:notify.*",
+            "stays.read"
+          ],
+          "network": "outbound",
+          "lifecycle": "always",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Find content-filtered turns; count speech-model failures as reliability (#2)\n\nVoice 0.3.0b2 records issues on turns. Sentinel keeps them, makes a low\ncontent_filtered finding for any turn the model's filter blocked (on any\nrecord, complete or not), and counts failed transcriptions/responses toward\nthe errors window. Old payloads without issues still work.\n\n0.1.0b2",
+          "released_at": "2026-11-28T16:20:40Z",
+          "built_at": "2026-11-28T16:27:49Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/73485069",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "0.1.0b1",
           "kind": "image",
           "channel": "beta",
