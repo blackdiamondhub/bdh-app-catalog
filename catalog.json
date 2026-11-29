@@ -5361,6 +5361,38 @@
       "repo": "blackdiamondhub/bdh-app-stays",
       "versions": [
         {
+          "version": "2.1.0b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-stays@sha256:a183ea200eaae120a58b3b54a76f4f60d38938366e79840e648264984cdc762e",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:273d117ee70373d4bbfbcd607d6549fe0f81206808174f86a24b2fef0e4f1a4f",
+          "build": "gh-46206878779.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-stays/releases/download/v2.1.0b1/bdh_app_stays-2.1.0b1-py3-none-any.whl",
+          "sha256": "806a3e0810babf782f7914d1dc4418f127e7dc116655bc65f6ba573e637c2018",
+          "permissions": [
+            "assistant.control",
+            "ha.read:input_select.bdl_occupancy",
+            "ha.read:sensor.bdl_modes_status",
+            "ha.read:sensor.bdl_stay_*",
+            "ha.read:sensor.hot_tub_current_temperature",
+            "ha.read:sensor.main_floor_temperature"
+          ],
+          "network": "none",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Turn the voice assistant back on for each new stay (2.1.0b1) (#7)\n\nNew setting assistant_on_each_stay (default on): the first time the app\nsees a new stay it calls the hub's assistant.set (permission\nassistant.control) so the next guests find the voice assistant working.\nStores only the opaque stay key; runs in the background and never breaks\nthe stay lookup.",
+          "released_at": "2026-11-29T00:26:50Z",
+          "built_at": "2026-11-29T00:33:47Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/73572605",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "2.0.1",
           "kind": "image",
           "hub_api": 2,
