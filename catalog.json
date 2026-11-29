@@ -2577,6 +2577,33 @@
       "repo": "blackdiamondhub/bdh-app-frame",
       "versions": [
         {
+          "version": "1.0.0b22",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-frame@sha256:a48e926690ac26be96e5227d2747f3ed1c4a2ade7d1d72578122f78008e33730",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:273d117ee70373d4bbfbcd607d6549fe0f81206808174f86a24b2fef0e4f1a4f",
+          "build": "gh-46284015206.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-frame/releases/download/v1.0.0b22/bdh_app_frame-1.0.0b22-py3-none-any.whl",
+          "sha256": "5b1f1d1b5cee7e03bd4507075d45e75b1eae32ca7fdd33f3ea367ef0e7ed7a0a",
+          "permissions": [
+            "stays.read"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 256,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Keep going when a TV doesn't confirm an upload (1.0.0b22) (#22)\n\nThe Master Bedroom Frame keeps a photo every few uploads but never sends\nits image_added reply. Frame waited 180 s, failed the whole pass and lost\ntrack of the photo, so a full re-upload took hours and left strays.\n\n- Uploads give up after 45 s with ReplyLost (an upload takes ~5 s).\n- Sync then looks for what landed: one new photo is adopted; several, or\n  one after an earlier unfound upload, are taken off and sent again.\n- A photo that never turned up goes next pass (not cached as synced);\n  any that land late are swept at the end of the pass.\n- Three unfound uploads in a pass still fail it.",
+          "released_at": "2026-11-29T16:21:32Z",
+          "built_at": "2026-11-29T16:27:45Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/73730286",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "1.0.0b21",
           "kind": "image",
           "channel": "beta",
