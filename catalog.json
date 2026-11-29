@@ -6161,6 +6161,36 @@
       "repo": "blackdiamondhub/bdh-app-voice",
       "versions": [
         {
+          "version": "0.3.0b3",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-voice@sha256:b9d639bd5dedc921f4c3dec1a1ad3c70e055489b21105955d158b34447bd539f",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:273d117ee70373d4bbfbcd607d6549fe0f81206808174f86a24b2fef0e4f1a4f",
+          "build": "gh-46206878779.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-voice/releases/download/v0.3.0b3/bdh_app_voice-0.3.0b3-py3-none-any.whl",
+          "sha256": "30c5f434033947c3b471a9ca10e2eed158e86475464f6f2d65567d15a243df05",
+          "permissions": [
+            "assistant.control",
+            "events.subscribe:sentinel/sync",
+            "stays.read",
+            "tools"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 256,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Voice assistant switch: stop listening while the hub's switch is off; 'turn yourself off' (0.3.0b3) (#16)",
+          "released_at": "2026-11-29T00:26:49Z",
+          "built_at": "2026-11-29T00:34:03Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/73572647",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "0.3.0b2",
           "kind": "image",
           "channel": "beta",
