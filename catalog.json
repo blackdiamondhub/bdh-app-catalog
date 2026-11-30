@@ -2577,6 +2577,36 @@
       "repo": "blackdiamondhub/bdh-app-frame",
       "versions": [
         {
+          "version": "1.0.0b24",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-frame@sha256:006bce85850a708637bbb59350d76b812b83666f37dd8f8b25aa305713f91c77",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:a071a4ba62af81b1b6c42961304b2c1c819c65cbfdfd6d2a538569483895ef2f",
+          "build": "gh-46495966982.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-frame/releases/download/v1.0.0b24/bdh_app_frame-1.0.0b24-py3-none-any.whl",
+          "sha256": "b7616e220c4e6f7256b3740bd7c2cf78fd01da3613ec4821e308e0d4ccc01ded",
+          "permissions": [
+            "ha.call:switch.turn_off",
+            "ha.call:switch.turn_on",
+            "ha.read:switch.*",
+            "stays.read"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 256,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Away and home: clear photos when away, sync again on arrival; TV outlet control (1.0.0b24) (#24)\n\nFrame now acts as an occupancy participant (bdh-sdk 0.52): an orchestrator\ntells it away/preparing/home and polls its progress. Away clears Frame's\nphotos and turns the TV outlets off; home turns outlets on and syncs again.\nOutlets are a per-TV setting on the TVs page.",
+          "released_at": "2026-11-30T19:30:13Z",
+          "built_at": "2026-11-30T19:32:07Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74251466",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "1.0.0b23",
           "kind": "image",
           "channel": "beta",
