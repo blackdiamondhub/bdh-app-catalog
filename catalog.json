@@ -2577,6 +2577,36 @@
       "repo": "blackdiamondhub/bdh-app-frame",
       "versions": [
         {
+          "version": "1.0.0b25",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-frame@sha256:6e9b967bdca50434a6947d45228fb39113bd2818179f0bdf96caf341c51dd7ac",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:a071a4ba62af81b1b6c42961304b2c1c819c65cbfdfd6d2a538569483895ef2f",
+          "build": "gh-46499240341.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-frame/releases/download/v1.0.0b25/bdh_app_frame-1.0.0b25-py3-none-any.whl",
+          "sha256": "bfaadeef3a1bdb8023b49f919de0eee63045257a7c869c4e5b5a1a6905dde57e",
+          "permissions": [
+            "ha.call:switch.turn_off",
+            "ha.call:switch.turn_on",
+            "ha.read:switch.*",
+            "stays.read"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 256,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Home always leaves TVs in standby; don't remember power (1.0.0b25) (#25)\n\nAway: photos off, standby, outlet off. Home: outlet on, the stay's photos\nback up, then standby (_arrived is the hook for a future guest welcome\nscreen). Drops TV.occ_power. A left-alone TV only gets its outlet back on.",
+          "released_at": "2026-11-30T19:46:05Z",
+          "built_at": "2026-11-30T19:50:06Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74258308",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "1.0.0b24",
           "kind": "image",
           "channel": "beta",
