@@ -6307,6 +6307,36 @@
       "repo": "blackdiamondhub/bdh-app-voice",
       "versions": [
         {
+          "version": "0.3.0b5",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-voice@sha256:5bf50027612c7f9c211358b2dfd7154e9b6786b8f7049f3105ddd8356dfbcc39",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:a071a4ba62af81b1b6c42961304b2c1c819c65cbfdfd6d2a538569483895ef2f",
+          "build": "gh-46506354443.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-voice/releases/download/v0.3.0b5/bdh_app_voice-0.3.0b5-py3-none-any.whl",
+          "sha256": "fef1d81f2843aa039c12f66a51abf0b1650f569e626070592228faee2d3d2c2f",
+          "permissions": [
+            "assistant.control",
+            "events.subscribe:sentinel/sync",
+            "stays.read",
+            "tools"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 256,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "AI review: accept a verdict missing its opening brace; ask again once on a garbled answer (0.3.0b5) (#18)\n\nA dry run over BDL's 72 labelled clips hit two parse failures: one answer without its leading '{' and one unrelated text answer.",
+          "released_at": "2026-11-30T20:27:29Z",
+          "built_at": "2026-11-30T20:29:11Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74274133",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "0.3.0b4",
           "kind": "image",
           "channel": "beta",
