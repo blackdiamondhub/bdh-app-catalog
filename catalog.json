@@ -6307,6 +6307,36 @@
       "repo": "blackdiamondhub/bdh-app-voice",
       "versions": [
         {
+          "version": "0.3.0b4",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-voice@sha256:efc8b4831ef7ea7d34f21bd064f4be2500a834e44507a030678812f47f2a7b71",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:a071a4ba62af81b1b6c42961304b2c1c819c65cbfdfd6d2a538569483895ef2f",
+          "build": "gh-46503114290.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-voice/releases/download/v0.3.0b4/bdh_app_voice-0.3.0b4-py3-none-any.whl",
+          "sha256": "f9da80e4db53248150eb5907afbf9d5258d1a56b837ec161ca4b6dd6c8d18af1",
+          "permissions": [
+            "assistant.control",
+            "events.subscribe:sentinel/sync",
+            "stays.read",
+            "tools"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 256,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Review wake-word clips with AI (0.3.0b4) (#17)\n\nA Review with AI button on the clips page sends each unlabelled clip to the\nAzure OpenAI realtime model (gpt-realtime-2.1 by default, new 'Clip review\nmodel' setting), one at a time on a background thread with progress. The\nverdict is stored apart from the label; a label is applied (label_source=ai)\nonly for confident, intelligible, consistent verdicts, the rest are marked\nNeeds you. Human labels are never overwritten; errors are retried. The\nexport's metadata includes label_source.",
+          "released_at": "2026-11-30T20:07:42Z",
+          "built_at": "2026-11-30T20:11:42Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74266808",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "0.3.0b3",
           "kind": "image",
           "channel": "beta",
