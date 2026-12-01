@@ -5792,10 +5792,44 @@
     },
     "stays": {
       "name": "Stays",
-      "description": "The lodge's stays, guest/owner modes, availability calendar and the homepage lodge card",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-stays/v3.0.0b4/stays/static/stays/hub/icon.svg",
+      "description": "The lodge's stays (owner visits sign the screens in as admin), availability calendar and the homepage lodge card",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-stays/v3.0.0b5/stays/static/stays/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-stays",
       "versions": [
+        {
+          "version": "3.0.0b5",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-stays@sha256:de493d21c43bd7482e058929dcd2a6340d0f2e9c58a8701c30a55a61b3121d78",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
+          "build": "gh-46718095920.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-stays/releases/download/v3.0.0b5/bdh_app_stays-3.0.0b5-py3-none-any.whl",
+          "sha256": "adb80db2bb9021f0e447f7e9d1c1dee38d2a948996e9fd4439800c4c3f4e9836",
+          "permissions": [
+            "alerts",
+            "assistant.control",
+            "ha.read:input_select.bdl_occupancy",
+            "ha.read:sensor.bdl_modes_status",
+            "ha.read:sensor.bdl_stay_*",
+            "ha.read:sensor.hot_tub_current_temperature",
+            "ha.read:sensor.main_floor_temperature",
+            "notify.phone"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "3.0.0b5: owner visits are admin stays (bdh-sdk 0.57) (#12)\n\nThe hub's core now knows admin and guest only. Owner visits stay the app's\nown booking type and are reported as Stay(admin=True); the Stays tile and\nassistant tools are ADMIN_ONLY. Text says admin where it means the hub role.",
+          "released_at": "2026-12-01T18:17:56Z",
+          "built_at": "2026-12-01T18:45:11Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74791124",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "3.0.0b4",
           "kind": "image",
