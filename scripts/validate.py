@@ -46,6 +46,14 @@ import registry  # noqa: E402
 # Fields of a published version that may still change.
 MUTABLE = {"changelog", "yanked", "attestation"}
 
+# Ids the hub keeps for itself (vault and settings owner "hub", built-in
+# Django apps). Mirrors broker.models.RESERVED_APP_IDS in BlackDiamondHub.
+RESERVED_APP_IDS = frozenset({
+    "hub", "settings", "hub_settings", "display", "broker", "hub_mcp",
+    "admin", "auth", "contenttypes", "sessions", "messages", "staticfiles",
+    "channels", "daphne", "social_django",
+})
+
 
 def check_schema(catalog):
     import jsonschema
@@ -62,6 +70,8 @@ def check_semantics(catalog):
     errors = []
     repos = {}
     for app_id, app in catalog.get("apps", {}).items():
+        if app_id.lower().replace("-", "_") in RESERVED_APP_IDS:
+            errors.append(f"{app_id}: id is reserved for the hub")
         repo = app.get("repo", "")
         # Versions published before the org rename keep the old org in their
         # URLs, so every URL may name the repo under any org in ORGS.

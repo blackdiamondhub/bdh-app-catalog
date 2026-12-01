@@ -173,6 +173,13 @@ class CatalogTest(unittest.TestCase):
         catalog["apps"]["other"] = dict(catalog["apps"]["demo"], versions=versions[1:])
         self.assertTrue(any("already holds app" in e for e in validate.check_semantics(catalog)))
 
+    def test_reserved_ids_are_refused(self):
+        catalog = self.add(make_wheel(self.tmp.name))
+        self.assertFalse(any("reserved" in e for e in validate.check_semantics(catalog)))
+        for app_id in ("hub", "hub_settings", "display"):
+            bad = {"apps": {app_id: catalog["apps"]["demo"]}}
+            self.assertIn(f"{app_id}: id is reserved for the hub", validate.check_semantics(bad))
+
     def test_published_versions_are_immutable(self):
         base = self.add(make_wheel(self.tmp.name))
         changed = json.loads(json.dumps(base))
