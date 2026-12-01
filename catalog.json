@@ -4928,6 +4928,37 @@
       "repo": "blackdiamondhub/bdh-app-sentinel",
       "versions": [
         {
+          "version": "0.1.0b3",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-sentinel@sha256:ac2d91728af128842b4fc347722e55362877a17a64bf715ec54547cc74982d91",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
+          "build": "gh-46718095920.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-sentinel/releases/download/v0.1.0b3/bdh_app_sentinel-0.1.0b3-py3-none-any.whl",
+          "sha256": "cbc0713db3356e8a74d47796df87dd6ce260ea36c31ca8a2332b48b2190ce85a",
+          "permissions": [
+            "alerts",
+            "events.subscribe:assistant/#",
+            "events.subscribe:voice/conversation",
+            "ha.call:notify.*",
+            "stays.read"
+          ],
+          "network": "outbound",
+          "lifecycle": "always",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "0.1.0b3: admin role names, between-stays from the stay (bdh-sdk 0.57) (#3)\n\nThe hub now says admin/guest (role) and no longer has a dashboard mode.\nIntegrity fires on an admin voice session by either name; the no-stay\ncontrol rule reads the voice record's stay (dashboard still accepted).\nText says admin.",
+          "released_at": "2026-12-01T18:17:38Z",
+          "built_at": "2026-12-01T18:45:12Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74791126",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "0.1.0b2",
           "kind": "image",
           "channel": "beta",
