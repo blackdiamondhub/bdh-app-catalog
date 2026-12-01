@@ -6551,6 +6551,36 @@
       "repo": "blackdiamondhub/bdh-app-voice",
       "versions": [
         {
+          "version": "0.3.0b7",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-voice@sha256:440b3da95f5bf7a1d7a1e1911c0e39d3441266b5ef466af54e68295a7f617870",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:3941d89357cd20f966f6f04ef883ea6a727f0bd9c9d80be706a89787a29115cb",
+          "build": "gh-46570827631.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-voice/releases/download/v0.3.0b7/bdh_app_voice-0.3.0b7-py3-none-any.whl",
+          "sha256": "44ca3c794c396b78699a067b1de7ed21d834b920843cfa403b4b5eae58bdbacf",
+          "permissions": [
+            "assistant.control",
+            "events.subscribe:sentinel/sync",
+            "stays.read",
+            "tools"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 256,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Tell the model when a tool put nothing on the screen (0.3.0b7) (#20)\n\n* Tell the model when a tool put nothing on the screen (0.3.0b7)\n\nA successful tool answer with no shown/opened now reaches the model with\n\"shown\": false, and the prompt says never to claim it's on the screen then.\nStefan's kitchen: reorder_last returned plain data and the model said\n\"It's on the screen\" when nothing was.\n\n\n* The model is told nothing was shown\n\n\n---------",
+          "released_at": "2026-12-01T03:40:52Z",
+          "built_at": "2026-12-01T03:46:57Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74423377",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "0.3.0b6",
           "kind": "image",
           "channel": "beta",
