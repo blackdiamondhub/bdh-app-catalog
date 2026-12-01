@@ -4327,6 +4327,38 @@
         }
       ]
     },
+    "pizza": {
+      "name": "Pizza",
+      "description": "",
+      "repo": "blackdiamondhub/bdh-app-pagliacci",
+      "versions": [
+        {
+          "version": "0.1.0b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-pizza@sha256:da525adc11df0967cccff7aecc87d7065cddeff5fd79f7b31a7fcff8d7f34ac2",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d239175e2c7fd5e029c8fb423b2a6c601322a45fcdedd36ded2a5e1ab9d1c5ef",
+          "build": "gh-46545747338.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-pagliacci/releases/download/v0.1.0b1/bdh_app_pagliacci-0.1.0b1-py3-none-any.whl",
+          "sha256": "3e4d81027e6e83283a0f314b7b7dae0c4c9633e6d1fe9f18a9a8e94d9eec2391",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "on_demand",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Pagliacci app 0.1.0b1 (#1)\n\n* Pagliacci app 0.1.0b1: menu, half & half builder, cart and voice ordering\n\nKitchen-screen ordering for Pagliacci Pizza: seasonal/favourites menu, a split-pie half & half\nbuilder with per-half topping changes, cart with delivery slots, saved card and 20% tip, and\nhold-to-order. Voice tools learn from order history, require a full readback (quote token)\nbefore placing, and show a /confirm/<token>/ page; ready for ToolResult(show=) and touch=True.\n\n\n* Adopt bdh-sdk 0.54: ToolResult(show=) for the confirm page, place_order touch=True\n\nThe hub now refuses touch tools from voice by default; the hub-session test covers both\nsettings and that the confirm page is what gets shown.\n\n\n---------",
+          "released_at": "2026-12-01T00:28:29Z",
+          "built_at": "2026-12-01T00:32:02Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74364777",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        }
+      ]
+    },
     "radiant": {
       "name": "Radiant Heat",
       "description": "Radiant heating and heat-pump plant dashboard (Home Assistant)",
