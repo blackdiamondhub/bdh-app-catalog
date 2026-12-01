@@ -5668,9 +5668,43 @@
     "stays": {
       "name": "Stays",
       "description": "The lodge's stays, guest/owner modes, availability calendar and the homepage lodge card",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-stays/v3.0.0b3/stays/static/stays/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-stays/v3.0.0b4/stays/static/stays/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-stays",
       "versions": [
+        {
+          "version": "3.0.0b4",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-stays@sha256:f47cd4a62df285a0856b53f11e5d49e8ae5e8aedc9e1edddb304afb76621cba5",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:3f72c2e8ae4ff0ad1d74853733d52923c5fd1440fa1f0d47fa7ebc8f451c46a3",
+          "build": "gh-46695823061.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-stays/releases/download/v3.0.0b4/bdh_app_stays-3.0.0b4-py3-none-any.whl",
+          "sha256": "2ab41963d07e164c9a6c16a8298a490f61a8434a3af6168b9aac55309043d791",
+          "permissions": [
+            "alerts",
+            "assistant.control",
+            "ha.read:input_select.bdl_occupancy",
+            "ha.read:sensor.bdl_modes_status",
+            "ha.read:sensor.bdl_stay_*",
+            "ha.read:sensor.hot_tub_current_temperature",
+            "ha.read:sensor.main_floor_temperature",
+            "notify.phone"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "3.0.0b4: list, add and cancel stays through the hub's assistant (#11)\n\nOwner-only list_stays/add_stay/cancel_stay tools; add and cancel ask first;\nsame rules as the Stays page; door PINs are never in an answer.",
+          "released_at": "2026-12-01T16:33:16Z",
+          "built_at": "2026-12-01T16:50:59Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74736506",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "3.0.0b3",
           "kind": "image",
