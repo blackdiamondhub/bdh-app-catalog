@@ -4330,9 +4330,34 @@
     "pizza": {
       "name": "Pagliacci",
       "description": "Order Pagliacci Pizza from the kitchen screen or by voice, half & half done right",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-pagliacci/v0.1.0b2/pizza/static/pizza/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-pagliacci/v0.1.0b3/pizza/static/pizza/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-pagliacci",
       "versions": [
+        {
+          "version": "0.1.0b3",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-pizza@sha256:20c428873e27acc2fabf4fa5ccf26906c9c7e5f6a83df4dfc5774d8d65e06c5b",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d239175e2c7fd5e029c8fb423b2a6c601322a45fcdedd36ded2a5e1ab9d1c5ef",
+          "build": "gh-46551010081.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-pagliacci/releases/download/v0.1.0b3/bdh_app_pagliacci-0.1.0b3-py3-none-any.whl",
+          "sha256": "a5a9ce56f4ecd229bb99ddeda18a7ff63f1e808e565d23e26eb548f82bfbea5a",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "on_demand",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "0.1.0b3: menu cards never clip the price; say why Pagliacci refuses a line (#3)\n\n- Card description is shown on its own, clamped to 2 lines with a word-cut\n  ellipsis; the price gets its own row pinned to the bottom of the card\n  (it was joined into the clamped description, and the clamp box's bottom\n  padding exposed part of a third line and clipped the price).\n- Names clamp to 2 lines.\n- Pagliacci 4xx refusals (e.g. \"Pepperoni cannot be removed from this\n  line.\") are shown to the user / voice model instead of a generic\n  \"isn't answering\".\n- Selenium layout test: longest real descriptions/names on every tab and\n  the half & half picker stay inside their cards.",
+          "released_at": "2026-12-01T01:08:59Z",
+          "built_at": "2026-12-01T01:10:34Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74376791",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.1.0b2",
           "kind": "image",
