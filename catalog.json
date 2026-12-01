@@ -4647,9 +4647,34 @@
     "restaurants": {
       "name": "Restaurants",
       "description": "Sun Peaks restaurants with Google ratings, hours, photos and a guest shortlist",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-restaurants/v2.1.0b1/restaurants/static/restaurants/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-restaurants/v2.1.0b2/restaurants/static/restaurants/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-restaurants",
       "versions": [
+        {
+          "version": "2.1.0b2",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-restaurants@sha256:c24332737a383ddbe5c62a718336f36ad6ab14d6313e1d59ca532f35eafb2148",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
+          "build": "gh-46718095920.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-restaurants/releases/download/v2.1.0b2/bdh_app_restaurants-2.1.0b2-py3-none-any.whl",
+          "sha256": "e34cea1627a4446fe07c21559646cbb1b0ffae474e34d0debd379fa290a893dc",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "on_demand",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "2.1.0b2: admin wording (#20)\n\nThe edit panel is the admin's; picks and notes read 'Our pick' / 'Our\nnote' (label migration). The edit URL is /edit/, with the old /owner/\npath kept for pages still running the previous script. Docs say\nguest/admin roles.",
+          "released_at": "2026-12-01T18:37:17Z",
+          "built_at": "2026-12-01T18:45:08Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74791104",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.1.0b1",
           "kind": "image",
