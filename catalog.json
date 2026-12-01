@@ -4330,9 +4330,34 @@
     "pizza": {
       "name": "Pagliacci",
       "description": "Order Pagliacci Pizza from the kitchen screen or by voice, half & half done right",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-pagliacci/v0.1.0b3/pizza/static/pizza/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-pagliacci/v0.1.0b4/pizza/static/pizza/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-pagliacci",
       "versions": [
+        {
+          "version": "0.1.0b4",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-pizza@sha256:9a45cd4636a8a26f1e3e7e845c53438b24e274e5ffbc1bf7ca2fd50b1f970584",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d239175e2c7fd5e029c8fb423b2a6c601322a45fcdedd36ded2a5e1ab9d1c5ef",
+          "build": "gh-46556455041.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-pagliacci/releases/download/v0.1.0b4/bdh_app_pagliacci-0.1.0b4-py3-none-any.whl",
+          "sha256": "445773eec2356a0a51613daae826ab2f5e465aec848f4e68f4fb832687c00575",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "on_demand",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "0.1.0b4: word-boundary description ellipsis + selenium in CI (#4)\n\n* 0.1.0b4: cut card descriptions on a word, run browser tests in CI\n\n- CSS line-clamp cut descriptions mid-word (\"sea sal...\"). JS now drops\n  whole words until two lines fit and adds the ellipsis. It re-fits on\n  resize and once fonts load.\n- The layout test asserts no description still overflows and every\n  shortened one ends on a word boundary. It fails without the fit.\n- CI runs the selenium-tagged tests (selenium: true), so the card\n  layout test guards every PR.\n\n\n* Log unexpected errors in the JSON views\n\n\n---------",
+          "released_at": "2026-12-01T01:44:37Z",
+          "built_at": "2026-12-01T01:51:48Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74388770",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.1.0b3",
           "kind": "image",
