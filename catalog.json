@@ -6656,9 +6656,48 @@
     "vacation_mode": {
       "name": "Vacation Mode",
       "description": "Vacation / home mode switching via Home Assistant and the bdl_modes AppDaemon app",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-vacation-mode/v2.0.1/vacation_mode/static/vacation_mode/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-vacation-mode/v2.0.2b1/vacation_mode/static/vacation_mode/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-vacation-mode",
       "versions": [
+        {
+          "version": "2.0.2b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-vacation_mode@sha256:861fe0e8ed57e5e2a39bb01776b1b8c83596cad11b32a91a1f1c261edb0dc520",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
+          "build": "gh-46718095920.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-vacation-mode/releases/download/v2.0.2b1/bdh_app_vacation_mode-2.0.2b1-py3-none-any.whl",
+          "sha256": "a2e7039d3ce2eee460d0a74ab06e0bb986447062a5de51ca0c4f5f8336600520",
+          "permissions": [
+            "ha.call:climate.set_hvac_mode",
+            "ha.call:climate.set_preset_mode",
+            "ha.call:climate.set_temperature",
+            "ha.call:input_boolean.turn_off",
+            "ha.call:input_boolean.turn_on",
+            "ha.call:number.set_value",
+            "ha.call:switch.turn_off",
+            "ha.call:switch.turn_on",
+            "ha.read:climate.*",
+            "ha.read:input_boolean.home_away_mode_enabled",
+            "ha.read:number.*",
+            "ha.read:sensor.hvac_load_shift_metrics_outdoor_avg_day",
+            "ha.read:switch.*"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "2.0.2b1: ADMIN_ONLY tile (bdh-sdk 0.57) (#10)",
+          "released_at": "2026-12-01T18:35:26Z",
+          "built_at": "2026-12-01T18:45:08Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74791100",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.0.1",
           "kind": "image",
