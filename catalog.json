@@ -6365,6 +6365,36 @@
       "repo": "blackdiamondhub/bdh-app-voice",
       "versions": [
         {
+          "version": "0.3.0b6",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-voice@sha256:522a6fb26a9bce730ec7cfefd04bc32d7c9593e986faafd0969097472b266bce",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d239175e2c7fd5e029c8fb423b2a6c601322a45fcdedd36ded2a5e1ab9d1c5ef",
+          "build": "gh-46544782872.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-voice/releases/download/v0.3.0b6/bdh_app_voice-0.3.0b6-py3-none-any.whl",
+          "sha256": "4bbfb67b0d71d120ff5280089ec4a6c42b20bb6bbc00579122760c4c07056535",
+          "permissions": [
+            "assistant.control",
+            "events.subscribe:sentinel/sync",
+            "stays.read",
+            "tools"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 256,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Pass the hub's screen id to tools.open; close the session after (0.3.0b6) (#19)\n\nThe kiosk (1.17) sends the hub page's signed screen id on the listen URL\nor a {type: screen} message; the assistant passes it to tools.open so\nwhat tools show reaches that screen, and closes the session with\ntools.close when the conversation ends. Older kiosks/hubs work as before.",
+          "released_at": "2026-12-01T00:11:30Z",
+          "built_at": "2026-12-01T00:24:53Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74362796",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "0.3.0b5",
           "kind": "image",
           "channel": "beta",
