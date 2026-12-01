@@ -122,7 +122,10 @@ def plan(catalog, base, releases, apps=None, rebuild_all=False):
     include = []
     # Keyed by repo name without the org: entries made before the org rename
     # name the old org, the release list names the new one.
-    by_repo = {_short(app["repo"]): (app_id, app) for app_id, app in catalog["apps"].items()}
+    # A retired app (renamed) no longer owns its repo; new releases go to the live id.
+    by_repo = {_short(app["repo"]): (app_id, app) for app_id, app in catalog["apps"].items()
+               if not bc.retired(app)}
+    retired_repo = {_short(app["repo"]): app for app in catalog["apps"].values() if bc.retired(app)}
     wanted = {_norm(a) for a in apps or ()}
 
     def names(repo, app_id):
@@ -145,7 +148,10 @@ def plan(catalog, base, releases, apps=None, rebuild_all=False):
         if not selected(repo, app_id):
             continue
         tags = [tags] if isinstance(tags, str) else tags
-        new = [t for t in tags if _is_new(app, t.removeprefix("v"))]
+        # Releases the retired app already published stay its own.
+        old = retired_repo.get(_short(repo), {"versions": []})
+        new = [t for t in tags if _is_new(app, t.removeprefix("v"))
+               and not any(v["version"] == t.removeprefix("v") for v in old["versions"])]
         if new:
             tag = min(new, key=lambda t: bc.is_prerelease(t.removeprefix("v")))
             include.append({"repo": repo, "tag": tag, "app": app_id, "reason": "new"})

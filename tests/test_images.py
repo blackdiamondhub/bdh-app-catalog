@@ -166,6 +166,27 @@ class BuilderTest(unittest.TestCase):
         self.assertEqual([i["app"] for i in builder.plan(catalog, BASE2, releases, apps=["demo"])], ["demo"])
         self.assertEqual([i["app"] for i in builder.plan(catalog, BASE2, releases, apps=["new"])], ["new"])
 
+    def test_renamed_app_hands_its_repo_to_the_new_id(self):
+        repo = f"{bc.ORG}/bdh-app-demo"
+        old = image_entry("pizza", "0.1.0b4", channel="beta",
+                          wheel_url=f"https://github.com/{repo}/releases/download/v0.1.0b4/pizza-0.1.0b4-py3-none-any.whl")
+        catalog = catalog_with(pizza=[old])
+        catalog["apps"]["pizza"]["repo"] = repo
+        new = image_entry(version="0.1.0b5", channel="beta")
+        both = copy.deepcopy(catalog)
+        both["apps"]["demo"] = {"name": "Demo", "description": "", "repo": repo, "versions": [new]}
+        self.assertTrue(any("already holds app" in e for e in valid(both)))
+        both["apps"]["pizza"]["versions"][0]["yanked"] = "renamed to demo"
+        self.assertEqual(valid(both), [])
+        retired = copy.deepcopy(catalog)
+        retired["apps"]["pizza"]["versions"][0]["yanked"] = "renamed to demo"
+        # The retired app's own old release isn't new for anyone; the next one goes to the repo's new id.
+        self.assertEqual(builder.plan(retired, BASE1, {repo: "v0.1.0b4"}), [])
+        self.assertEqual([(i["app"], i["tag"]) for i in builder.plan(retired, BASE1, {repo: "v0.1.0b5"})],
+                         [("demo", "v0.1.0b5")])
+        self.assertEqual([i["app"] for i in builder.plan(retired, BASE1, {repo: "v0.1.0b5"}, apps=["demo"])],
+                         ["demo"])
+
     def test_plan_app_filter_normalises_names_and_rejects_unknown(self):
         catalog = catalog_with(demo=[image_entry()])
         releases = {f"{bc.ORG}/bdh-app-snow-report": "v1.0.0"}

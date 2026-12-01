@@ -4356,7 +4356,8 @@
           "attestation": {
             "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74388770",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
-          }
+          },
+          "yanked": "renamed to pagliacci"
         },
         {
           "version": "0.1.0b3",
@@ -4381,7 +4382,8 @@
           "attestation": {
             "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74376791",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
-          }
+          },
+          "yanked": "renamed to pagliacci"
         },
         {
           "version": "0.1.0b2",
@@ -4406,7 +4408,8 @@
           "attestation": {
             "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74367592",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
-          }
+          },
+          "yanked": "renamed to pagliacci"
         }
       ]
     },
