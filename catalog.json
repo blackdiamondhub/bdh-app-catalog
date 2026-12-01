@@ -135,9 +135,41 @@
     "cameras": {
       "name": "Cameras",
       "description": "Live camera feeds via go2rtc and UniFi Protect",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b5/cameras/static/cameras/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b6/cameras/static/cameras/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-cameras",
       "versions": [
+        {
+          "version": "2.8.0b6",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-cameras@sha256:b6a03135b76d720e3cb7385937879a3af6ebbbf4a0edca40958283b8e47def0e",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
+          "build": "gh-46718095920.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-cameras/releases/download/v2.8.0b6/bdh_app_cameras-2.8.0b6-py3-none-any.whl",
+          "sha256": "7e36e04a5356a0e1eccba71ac749583a2ad687e6ef60a10dc7359fafab4844fd",
+          "permissions": [
+            "alerts",
+            "events.subscribe:+/state/#",
+            "ha.read:*"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 192,
+          "companions": [
+            "go2rtc",
+            "aec"
+          ],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "2.8.0b6: admin role (bdh-sdk 0.57) (#100)\n\nThe homepage count shows every site to an admin (old 'owner' still read).",
+          "released_at": "2026-12-01T18:28:30Z",
+          "built_at": "2026-12-01T18:45:13Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74791138",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.8.0b5",
           "kind": "image",
@@ -1665,9 +1697,50 @@
     "device_control": {
       "name": "Controls",
       "description": "Lodge device controls (scenes, lights, blinds, heaters, fans) via Home Assistant",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-device-control/v2.6.0b1/device_control/static/device_control/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-device-control/v2.6.0b2/device_control/static/device_control/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-device-control",
       "versions": [
+        {
+          "version": "2.6.0b2",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-device_control@sha256:bbc08a56ba8be2cfb30cd4fc171dea3b51b7f1f9a96f85dd54f6bcd27cb2a355",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
+          "build": "gh-46718095920.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-device-control/releases/download/v2.6.0b2/bdh_app_device_control-2.6.0b2-py3-none-any.whl",
+          "sha256": "f1bfc9703b744ec8cfd72a29de5a6e31c9b715fc8f7ae82b98bdff27f3057ec9",
+          "permissions": [
+            "ha.call:cover.close_cover",
+            "ha.call:cover.open_cover",
+            "ha.call:cover.set_cover_position",
+            "ha.call:cover.stop_cover",
+            "ha.call:light.toggle",
+            "ha.call:light.turn_off",
+            "ha.call:light.turn_on",
+            "ha.call:scene.turn_on",
+            "ha.call:switch.toggle",
+            "ha.call:switch.turn_off",
+            "ha.call:switch.turn_on",
+            "ha.read:cover.*",
+            "ha.read:light.*",
+            "ha.read:scene.*",
+            "ha.read:switch.*"
+          ],
+          "network": "none",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "2.6.0b2: admin role (bdh-sdk 0.57) (#19)\n\nDeck-heater auto-off is skipped for an admin (old 'owner' still read);\ntext says guest/admin.",
+          "released_at": "2026-12-01T18:29:57Z",
+          "built_at": "2026-12-01T18:45:07Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74791090",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.6.0b1",
           "kind": "image",
