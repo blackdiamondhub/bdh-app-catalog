@@ -3211,6 +3211,31 @@
       "repo": "blackdiamondhub/bdh-app-gemstone",
       "versions": [
         {
+          "version": "0.2.0b2",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-gemstone@sha256:d778d90fdabf5a51c27d96f20ae82acb719f7de0462bb26edae2d709f9d3d645",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
+          "build": "gh-46718095920.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-gemstone/releases/download/v0.2.0b2/bdh_app_gemstone-0.2.0b2-py3-none-any.whl",
+          "sha256": "ce7b099e194ad74894479d15e5fde3889c5c9f28599856c23e9301d09c0af794",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "always",
+          "memory_mb": 160,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "0.2.0b2: admin role (bdh-sdk 0.57) (#28)\n\nAdmin sessions (old 'owner' still read) aren't held to the guest 10 PM\noff; text says admin.",
+          "released_at": "2026-12-01T18:35:10Z",
+          "built_at": "2026-12-01T18:46:18Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74791613",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "0.2.0b1",
           "kind": "image",
           "channel": "beta",
