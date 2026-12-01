@@ -4334,6 +4334,33 @@
       "repo": "blackdiamondhub/bdh-app-pagliacci",
       "versions": [
         {
+          "version": "0.1.0b7",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-pagliacci@sha256:2001839229e298cced7b40c5dd5f01813d50f1be518aeec949b291517b8e420f",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:3f72c2e8ae4ff0ad1d74853733d52923c5fd1440fa1f0d47fa7ebc8f451c46a3",
+          "build": "gh-46574603928.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-pagliacci/releases/download/v0.1.0b7/bdh_app_pagliacci-0.1.0b7-py3-none-any.whl",
+          "sha256": "cc2c308d5cdbd9abc20f88a4bdafcb75dcae3b1a1668b645c8e149af736d0cf5",
+          "permissions": [
+            "prefs.read"
+          ],
+          "network": "outbound",
+          "lifecycle": "on_demand",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Household preferences consumer (0.1.0b7) (#7)\n\n* Household preferences: order_context, usual tweaks, diet notes in the readback and confirm page (0.1.0b7)\n\nDeclares prefs.read. run_tool takes the hub's prefs (owner conversations\nwith Preferences on only): order_context hands them to the model as\nstatements; add_to_order keeps the usual tweaks off a topping an entry\nsays to leave off and flags one that's on the pie anyway; the readback\nand confirm page repeat diet/allergy entries with a no-promise note. The\ndraft stores only item changes; the diet notes ride with the short-lived\nquote for its confirm page.\n\n\n* Manifest test: prefs.read\n\n\n---------",
+          "released_at": "2026-12-01T04:14:54Z",
+          "built_at": "2026-12-01T04:18:28Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74431666",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "0.1.0b6",
           "kind": "image",
           "channel": "beta",
