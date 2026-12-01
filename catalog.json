@@ -4330,9 +4330,34 @@
     "pagliacci": {
       "name": "Pagliacci",
       "description": "Order Pagliacci Pizza from the kitchen screen or by voice, half & half done right",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-pagliacci/v0.1.0b5/pagliacci_app/static/pagliacci/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-pagliacci/v0.1.0b6/pagliacci_app/static/pagliacci/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-pagliacci",
       "versions": [
+        {
+          "version": "0.1.0b6",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-pagliacci@sha256:8b76463ec7551005ca07b66caf1edd023684ffa650c4097fc8ff8696680770ac",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:3941d89357cd20f966f6f04ef883ea6a727f0bd9c9d80be706a89787a29115cb",
+          "build": "gh-46571558314.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-pagliacci/releases/download/v0.1.0b6/bdh_app_pagliacci-0.1.0b6-py3-none-any.whl",
+          "sha256": "98a9fadf0cc5a692f39ff5d9767d873fded9379cf22b63043295b9a622aaa303",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "on_demand",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "0.1.0b6: draft tools pop the order up on the screen (#6)\n\n* 0.1.0b6: draft tools pop the order up on the screen\n\nreorder_last, add_to_order, remove_from_order and show_order now return\nToolResult(show=/draft/?v=...), a new draft page that reuses the confirm\npage's line look with no prices and nothing to tap ('Say that's it to\nprice it'), with an empty state. Their answers tell the model it's on the\nscreen only if 'shown' is true.\n\n\n* Voice-session test: the draft pops up before the confirm page\n\n\n---------",
+          "released_at": "2026-12-01T03:51:04Z",
+          "built_at": "2026-12-01T03:52:56Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74425089",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.1.0b5",
           "kind": "image",
