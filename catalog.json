@@ -3284,6 +3284,31 @@
       "repo": "blackdiamondhub/bdh-app-gemstone",
       "versions": [
         {
+          "version": "0.2.0b2",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-gemstone@sha256:d778d90fdabf5a51c27d96f20ae82acb719f7de0462bb26edae2d709f9d3d645",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
+          "build": "gh-46718095920.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-gemstone/releases/download/v0.2.0b2/bdh_app_gemstone-0.2.0b2-py3-none-any.whl",
+          "sha256": "ce7b099e194ad74894479d15e5fde3889c5c9f28599856c23e9301d09c0af794",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "always",
+          "memory_mb": 160,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "0.2.0b2: admin role (bdh-sdk 0.57) (#28)\n\nAdmin sessions (old 'owner' still read) aren't held to the guest 10 PM\noff; text says admin.",
+          "released_at": "2026-12-01T18:35:10Z",
+          "built_at": "2026-12-01T18:46:18Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74791613",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "0.2.0b1",
           "kind": "image",
           "channel": "beta",
@@ -4928,6 +4953,37 @@
       "repo": "blackdiamondhub/bdh-app-sentinel",
       "versions": [
         {
+          "version": "0.1.0b3",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-sentinel@sha256:ac2d91728af128842b4fc347722e55362877a17a64bf715ec54547cc74982d91",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
+          "build": "gh-46718095920.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-sentinel/releases/download/v0.1.0b3/bdh_app_sentinel-0.1.0b3-py3-none-any.whl",
+          "sha256": "cbc0713db3356e8a74d47796df87dd6ce260ea36c31ca8a2332b48b2190ce85a",
+          "permissions": [
+            "alerts",
+            "events.subscribe:assistant/#",
+            "events.subscribe:voice/conversation",
+            "ha.call:notify.*",
+            "stays.read"
+          ],
+          "network": "outbound",
+          "lifecycle": "always",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "0.1.0b3: admin role names, between-stays from the stay (bdh-sdk 0.57) (#3)\n\nThe hub now says admin/guest (role) and no longer has a dashboard mode.\nIntegrity fires on an admin voice session by either name; the no-stay\ncontrol rule reads the voice record's stay (dashboard still accepted).\nText says admin.",
+          "released_at": "2026-12-01T18:17:38Z",
+          "built_at": "2026-12-01T18:45:12Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74791126",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "0.1.0b2",
           "kind": "image",
           "channel": "beta",
@@ -5584,9 +5640,38 @@
     "speakers": {
       "name": "Speakers",
       "description": "Speaker grouping, volume and playback control for Sonos and Home Assistant media players",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-speakers/v3.3.0b2/speakers/static/speakers/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-speakers/v3.3.0b3/speakers/static/speakers/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-speakers",
       "versions": [
+        {
+          "version": "3.3.0b3",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-speakers@sha256:9a87c2f03ceec35e0a313e01e72755b828c968e7bd7cf02370d16b9c72414393",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
+          "build": "gh-46718095920.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-speakers/releases/download/v3.3.0b3/bdh_app_speakers-3.3.0b3-py3-none-any.whl",
+          "sha256": "1395130b2d1cc19bdf065871538e5668b9647acb7f786206d80260563b688a23",
+          "permissions": [
+            "ha.call:media_player.*",
+            "ha.read:media_player.*",
+            "media"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "3.3.0b3: admin role (bdh-sdk 0.57) (#20)\n\nThe assistant's volume cap doesn't apply to an admin (old 'owner' still\nread); text says admin.",
+          "released_at": "2026-12-01T18:33:56Z",
+          "built_at": "2026-12-01T18:45:19Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74791172",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "3.3.0b2",
           "kind": "image",
@@ -5792,10 +5877,44 @@
     },
     "stays": {
       "name": "Stays",
-      "description": "The lodge's stays, guest/owner modes, availability calendar and the homepage lodge card",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-stays/v3.0.0b4/stays/static/stays/hub/icon.svg",
+      "description": "The lodge's stays (owner visits sign the screens in as admin), availability calendar and the homepage lodge card",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-stays/v3.0.0b5/stays/static/stays/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-stays",
       "versions": [
+        {
+          "version": "3.0.0b5",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-stays@sha256:de493d21c43bd7482e058929dcd2a6340d0f2e9c58a8701c30a55a61b3121d78",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
+          "build": "gh-46718095920.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-stays/releases/download/v3.0.0b5/bdh_app_stays-3.0.0b5-py3-none-any.whl",
+          "sha256": "adb80db2bb9021f0e447f7e9d1c1dee38d2a948996e9fd4439800c4c3f4e9836",
+          "permissions": [
+            "alerts",
+            "assistant.control",
+            "ha.read:input_select.bdl_occupancy",
+            "ha.read:sensor.bdl_modes_status",
+            "ha.read:sensor.bdl_stay_*",
+            "ha.read:sensor.hot_tub_current_temperature",
+            "ha.read:sensor.main_floor_temperature",
+            "notify.phone"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "3.0.0b5: owner visits are admin stays (bdh-sdk 0.57) (#12)\n\nThe hub's core now knows admin and guest only. Owner visits stay the app's\nown booking type and are reported as Stay(admin=True); the Stays tile and\nassistant tools are ADMIN_ONLY. Text says admin where it means the hub role.",
+          "released_at": "2026-12-01T18:17:56Z",
+          "built_at": "2026-12-01T18:45:11Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74791124",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "3.0.0b4",
           "kind": "image",
@@ -6656,9 +6775,48 @@
     "vacation_mode": {
       "name": "Vacation Mode",
       "description": "Vacation / home mode switching via Home Assistant and the bdl_modes AppDaemon app",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-vacation-mode/v2.0.1/vacation_mode/static/vacation_mode/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-vacation-mode/v2.0.2b1/vacation_mode/static/vacation_mode/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-vacation-mode",
       "versions": [
+        {
+          "version": "2.0.2b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-vacation_mode@sha256:861fe0e8ed57e5e2a39bb01776b1b8c83596cad11b32a91a1f1c261edb0dc520",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
+          "build": "gh-46718095920.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-vacation-mode/releases/download/v2.0.2b1/bdh_app_vacation_mode-2.0.2b1-py3-none-any.whl",
+          "sha256": "a2e7039d3ce2eee460d0a74ab06e0bb986447062a5de51ca0c4f5f8336600520",
+          "permissions": [
+            "ha.call:climate.set_hvac_mode",
+            "ha.call:climate.set_preset_mode",
+            "ha.call:climate.set_temperature",
+            "ha.call:input_boolean.turn_off",
+            "ha.call:input_boolean.turn_on",
+            "ha.call:number.set_value",
+            "ha.call:switch.turn_off",
+            "ha.call:switch.turn_on",
+            "ha.read:climate.*",
+            "ha.read:input_boolean.home_away_mode_enabled",
+            "ha.read:number.*",
+            "ha.read:sensor.hvac_load_shift_metrics_outdoor_avg_day",
+            "ha.read:switch.*"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "2.0.2b1: ADMIN_ONLY tile (bdh-sdk 0.57) (#10)",
+          "released_at": "2026-12-01T18:35:26Z",
+          "built_at": "2026-12-01T18:45:08Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74791100",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.0.1",
           "kind": "image",
