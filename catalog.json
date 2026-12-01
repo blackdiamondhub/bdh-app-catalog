@@ -5555,9 +5555,42 @@
     "stays": {
       "name": "Stays",
       "description": "The lodge's stays, guest/owner modes, availability calendar and the homepage lodge card",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-stays/v3.0.0b1/stays/static/stays/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-stays/v3.0.0b2/stays/static/stays/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-stays",
       "versions": [
+        {
+          "version": "3.0.0b2",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-stays@sha256:5e4b9a5dde3a18436d4a2d9972e6ee4b9a0848ece600c4f1ba1d96926c46e97c",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d239175e2c7fd5e029c8fb423b2a6c601322a45fcdedd36ded2a5e1ab9d1c5ef",
+          "build": "gh-46551322462.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-stays/releases/download/v3.0.0b2/bdh_app_stays-3.0.0b2-py3-none-any.whl",
+          "sha256": "6e1ab47ae5f35784a5b6cc1c1d004860995b6ce592add1dadfcf3432e17b6d57",
+          "permissions": [
+            "alerts",
+            "assistant.control",
+            "ha.read:input_select.bdl_occupancy",
+            "ha.read:sensor.bdl_modes_status",
+            "ha.read:sensor.bdl_stay_*",
+            "ha.read:sensor.hot_tub_current_temperature",
+            "ha.read:sensor.main_floor_temperature"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Stays 3.0.0b2: door PINs and heat providers (#9)\n\n* Stays 3.0.0b2: door PINs (UniFi Access) and heat (bdl_modes)\n\nPort the door-PIN and preheat/vacation logic of appdaemon-bdl-stays into\nthe app, both behind providers that default to none:\n\n- pin_provider (none | unifi_access): one PIN per guest stay (generated\n  once or set by an owner, never trivial/blocklisted/shared), an Access\n  visitor per stay created, updated, recreated, re-adopted and deleted\n  on the same schedule as bdl_stays.\n- modes_provider (none | bdl_modes): preheat, update_arrival, vacation\n  and preheat withdrawal with the same rules as bs_engine.\n- A pure engine (engine.py) driven by a 60 s background thread\n  (worker.py); state lives on the Booking, so it resumes after restarts.\n- Cancelling hides a stay at once and keeps it (cancelled) until its\n  visitor/preheat is undone.\n- Stays page: masked PIN with reveal, Set PIN, Regenerate, Access status\n  and last error. Admin-only hub alerts for failures.\n- ha_sensor hook returns no stay when the sensor doesn't exist.\n- network=lan, version 3.0.0b2.\n\n\n* Stays engine: no visitor after access ends; never hold the lock over I/O\n\n- A guest stay with no PIN whose access has ended is marked expired\n  instead of getting a new visitor (and a \"None\" PIN) in the cleanup hour;\n  a visitor is never sent an empty PIN.\n- tick() reads stays under engine.LOCK, calls Access/bdl_modes without it\n  and writes each stay back under the lock: the engine's own fields only,\n  and the PIN only if the page hasn't changed it meanwhile. Page PIN\n  actions write only the PIN, so they never wait on a slow console.\n- A failed door lookup is remembered for the rest of the tick (one\n  timeout per tick, not per stay).\n- While a provider is on, a cancelled stay is always kept hidden until the\n  engine has cleaned up (a tick may be creating its visitor right then).\n\n\n---------",
+          "released_at": "2026-12-01T01:09:31Z",
+          "built_at": "2026-12-01T01:12:59Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74377522",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "3.0.0b1",
           "kind": "image",
