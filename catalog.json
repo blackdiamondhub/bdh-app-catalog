@@ -4327,6 +4327,39 @@
         }
       ]
     },
+    "pagliacci": {
+      "name": "Pagliacci",
+      "description": "Order Pagliacci Pizza from the kitchen screen or by voice, half & half done right",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-pagliacci/v0.1.0b5/pagliacci_app/static/pagliacci/hub/icon.svg",
+      "repo": "blackdiamondhub/bdh-app-pagliacci",
+      "versions": [
+        {
+          "version": "0.1.0b5",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-pagliacci@sha256:e6d8149261d5085743fc8f766372a99cdb47abca2f2ea6fd2107be58353ed45a",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:3941d89357cd20f966f6f04ef883ea6a727f0bd9c9d80be706a89787a29115cb",
+          "build": "gh-46563337773.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-pagliacci/releases/download/v0.1.0b5/bdh_app_pagliacci-0.1.0b5-py3-none-any.whl",
+          "sha256": "13037a7b72fb4a09a30e6d3605c2d49b567cb38489c9d1a263a068adeaf6fba6",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "on_demand",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Rename app id pizza -> pagliacci (0.1.0b5) (#5)\n\n* Rename app id pizza -> pagliacci (0.1.0b5)\n\nApp id, entry point, URLs (/apps/pagliacci/), URL names, tool names\n(pagliacci__*), tile, template/static namespaces and tests move to pagliacci.\nThe Python package is pagliacci_app: the pagliacci client library already owns\nthe pagliacci import name (CI passes package: pagliacci_app, bdh-sdk #79).\nDisplay name stays Pagliacci. order_context says to call it first for\n'order a pizza' too. A test fails if anything still uses the old pizza id.\n\n\n* order_context: Stefan's approved title and description\n\n\n* test: order_context wording is Stefan's approved text\n\n\n---------",
+          "released_at": "2026-12-01T02:44:07Z",
+          "built_at": "2026-12-01T02:45:48Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74406485",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        }
+      ]
+    },
     "pizza": {
       "name": "Pagliacci",
       "description": "Order Pagliacci Pizza from the kitchen screen or by voice, half & half done right",
