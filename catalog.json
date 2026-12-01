@@ -4327,6 +4327,39 @@
         }
       ]
     },
+    "pizza": {
+      "name": "Pagliacci",
+      "description": "Order Pagliacci Pizza from the kitchen screen or by voice, half & half done right",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-pagliacci/v0.1.0b2/pizza/static/pizza/hub/icon.svg",
+      "repo": "blackdiamondhub/bdh-app-pagliacci",
+      "versions": [
+        {
+          "version": "0.1.0b2",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-pizza@sha256:0d237e1ee0f64f55a16841930dbbe94c5b064cd24881284057331b5e1add0d9a",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d239175e2c7fd5e029c8fb423b2a6c601322a45fcdedd36ded2a5e1ab9d1c5ef",
+          "build": "gh-46546905837.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-pagliacci/releases/download/v0.1.0b2/bdh_app_pagliacci-0.1.0b2-py3-none-any.whl",
+          "sha256": "5c9ecae14079285679fc6264a01ab9d4c06b9e1a876aa93f11a9af565b05ea88",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "on_demand",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Release 0.1.0b2: literal PluginSpec id for the catalog (#2)\n\nThe catalog reads the spec id from the source and refused id=APP_ID.\nAdds a test that the id stays a string literal.",
+          "released_at": "2026-12-01T00:38:47Z",
+          "built_at": "2026-12-01T00:40:35Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74367592",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        }
+      ]
+    },
     "radiant": {
       "name": "Radiant Heat",
       "description": "Radiant heating and heat-pump plant dashboard (Home Assistant)",
