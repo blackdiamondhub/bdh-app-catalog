@@ -4330,9 +4330,36 @@
     "pagliacci": {
       "name": "Pagliacci",
       "description": "Order Pagliacci Pizza from the kitchen screen or by voice, half & half done right",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-pagliacci/v0.1.0b6/pagliacci_app/static/pagliacci/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-pagliacci/v0.1.0b8/pagliacci_app/static/pagliacci/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-pagliacci",
       "versions": [
+        {
+          "version": "0.1.0b8",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-pagliacci@sha256:86934083831ea2da5579a15738172f041cea84bf3087eb99efd5bc2b1bfe7211",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:3f72c2e8ae4ff0ad1d74853733d52923c5fd1440fa1f0d47fa7ebc8f451c46a3",
+          "build": "gh-46577686728.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-pagliacci/releases/download/v0.1.0b8/bdh_app_pagliacci-0.1.0b8-py3-none-any.whl",
+          "sha256": "6d00cd26bb2ff6221e28537589ec7d7b2337c99d9c5ae6d14fa160fc34aff14e",
+          "permissions": [
+            "prefs.read"
+          ],
+          "network": "outbound",
+          "lifecycle": "on_demand",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Literal prefs.read permission for the catalog validator (0.1.0b8) (#8)",
+          "released_at": "2026-12-01T04:40:52Z",
+          "built_at": "2026-12-01T04:44:29Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74438959",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.1.0b6",
           "kind": "image",
