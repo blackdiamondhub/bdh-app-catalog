@@ -3815,9 +3815,34 @@
     "hub_calendar": {
       "name": "Calendar",
       "description": "A family calendar merging iCal feeds with events added on the hub",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-calendar/v2.2.1b1/hub_calendar/static/hub_calendar/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-calendar/v2.3.0b1/hub_calendar/static/hub_calendar/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-calendar",
       "versions": [
+        {
+          "version": "2.3.0b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-hub_calendar@sha256:1a95fc795ced7a61fe4513789548fe08807fcedfecc2e57ee1746df5b5878070",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d239175e2c7fd5e029c8fb423b2a6c601322a45fcdedd36ded2a5e1ab9d1c5ef",
+          "build": "gh-46543803590.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-calendar/releases/download/v2.3.0b1/bdh_app_calendar-2.3.0b1-py3-none-any.whl",
+          "sha256": "92b9778f1a4530eb2e166bc84dfc71aac81ad0eb2414f756621f49710ae1f36f",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "on_demand",
+          "memory_mb": 192,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Free (TRANSP:TRANSPARENT) events render light; stay key from the stay id (2.3.0b1) (#18)\n\n- Feed events carry free=True for TRANSP:TRANSPARENT, e.g. the Stays app's\n  \"Booked\" availability share; all-day chips and bars draw tinted, not solid.\n- cal.stay_key uses bdh_sdk.stays.key with the stay's permanent id, matching\n  the hub's hub_stay_key.",
+          "released_at": "2026-12-01T00:12:44Z",
+          "built_at": "2026-12-01T00:17:43Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74360236",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.2.1b1",
           "kind": "image",
