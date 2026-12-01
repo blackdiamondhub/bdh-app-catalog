@@ -4403,9 +4403,36 @@
     "pagliacci": {
       "name": "Pagliacci",
       "description": "Order Pagliacci Pizza from the kitchen screen or by voice, half & half done right",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-pagliacci/v0.1.0b8/pagliacci_app/static/pagliacci/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-pagliacci/v0.1.0b9/pagliacci_app/static/pagliacci/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-pagliacci",
       "versions": [
+        {
+          "version": "0.1.0b9",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-pagliacci@sha256:56fc2a26fdda03253c522d13f0c04fe9fdd4a51189632335f689b2778919a779",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
+          "build": "gh-46718095920.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-pagliacci/releases/download/v0.1.0b9/bdh_app_pagliacci-0.1.0b9-py3-none-any.whl",
+          "sha256": "eff4f660c34a0cd5c87f2ed92b609585f259b528a2581bd08dd1089405f781b0",
+          "permissions": [
+            "prefs.read"
+          ],
+          "network": "outbound",
+          "lifecycle": "on_demand",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "0.1.0b9: admin role, no dashboard mode (bdh-sdk 0.57) (#9)\n\nTools for both roles (guest, admin). The guest PIN applies to anyone not\nsigned in, including between stays (old hubs' 'dashboard'). README, help\nand comments say admin.",
+          "released_at": "2026-12-01T18:24:53Z",
+          "built_at": "2026-12-01T18:46:16Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74791590",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.1.0b8",
           "kind": "image",
