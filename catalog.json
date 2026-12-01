@@ -2205,6 +2205,31 @@
       "repo": "blackdiamondhub/bdh-app-fireplace",
       "versions": [
         {
+          "version": "1.2.0b4",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-fireplace@sha256:b0ea055780578054b30304d13c8f42bc7da8c187bb1226768ee9c612b12fe255",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
+          "build": "gh-46718095920.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-fireplace/releases/download/v1.2.0b4/bdh_app_fireplace-1.2.0b4-py3-none-any.whl",
+          "sha256": "601afbaecffff8a4189aa9befdbc8ece77af6c9da83f4bb6b6c5057cbfa18af3",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "always",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "1.2.0b4: admin role (bdh-sdk 0.57) (#7)\n\nThe page and tools treat an admin (old 'owner' still read) as the one who\nsaves house presets: on SDK 0.57 the identity says 'admin', which the old\nliteral 'owner' check would have treated as a guest. Text says admin.",
+          "released_at": "2026-12-01T18:32:17Z",
+          "built_at": "2026-12-01T18:46:04Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74791489",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "1.2.0b3",
           "kind": "image",
           "channel": "beta",
