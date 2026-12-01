@@ -6576,6 +6576,36 @@
       "repo": "blackdiamondhub/bdh-app-voice",
       "versions": [
         {
+          "version": "0.3.0b8",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-voice@sha256:d5999a29c03c8d8331460bcd761def4cee9ddc307e962ec4861800412785f242",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:3f72c2e8ae4ff0ad1d74853733d52923c5fd1440fa1f0d47fa7ebc8f451c46a3",
+          "build": "gh-46573261577.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-voice/releases/download/v0.3.0b8/bdh_app_voice-0.3.0b8-py3-none-any.whl",
+          "sha256": "f4708d034d66de15331e342c37d763661c9583b9a1e9b8bf175dc76138c77027",
+          "permissions": [
+            "assistant.control",
+            "events.subscribe:sentinel/sync",
+            "stays.read",
+            "tools"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 256,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Keep preferences out of records and logs; end the conversation when the hub drops a preferences session (0.3.0b8) (#21)\n\nIn a conversation the hub released the household's preferences to, the\nrecord (and the voice/conversation bus events) withholds preference tool\nresults/text and app tool results, the log keeps transcripts to their\nlength, and a bad_session ends the conversation instead of reopening the\ngateway session in the same model context; the next wake starts fresh.",
+          "released_at": "2026-12-01T04:02:05Z",
+          "built_at": "2026-12-01T04:07:32Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74428925",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "0.3.0b7",
           "kind": "image",
           "channel": "beta",
