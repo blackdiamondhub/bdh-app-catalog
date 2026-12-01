@@ -5495,9 +5495,36 @@
     "snow_report": {
       "name": "Mountain Conditions",
       "description": "Sun Peaks mountain conditions (snow, weather, forecast)",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-snow-report/v3.3.0b1/snow_report/static/snow_report/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-snow-report/v3.3.0b2/snow_report/static/snow_report/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-snow-report",
       "versions": [
+        {
+          "version": "3.3.0b2",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-snow_report@sha256:8ff47147d71fe0292128e21ef6ef9288a70d37e00f249d9225f71d7a04d04858",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
+          "build": "gh-46773378861.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-snow-report/releases/download/v3.3.0b2/bdh_app_snow_report-3.3.0b2-py3-none-any.whl",
+          "sha256": "2f3e71d6f51b6a19876e74019b2dc420a7523ba2864e0fa75d4530015ebb1bfb",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "on_demand",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [
+            "stats"
+          ],
+          "custom_base": false,
+          "changelog": "Build on bdh-sdk 0.57 (3.3.0b2) (#19)\n\nRequires bdh-sdk 0.57 (the admin/guest roles), so this app's image is built on\nthe 0.57 runtime and the hub can stop translating the old owner/dashboard\nmode names. No behaviour change.",
+          "released_at": "2026-12-01T23:38:50Z",
+          "built_at": "2026-12-01T23:51:06Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74923321",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "3.3.0b1",
           "kind": "image",
