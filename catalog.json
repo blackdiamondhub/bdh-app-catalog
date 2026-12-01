@@ -7,6 +7,33 @@
       "repo": "blackdiamondhub/bdh-app-announcements",
       "versions": [
         {
+          "version": "2.1.0b4",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-announcements@sha256:957cf8b75680620e22edbd790ac6f09a258b7c1f0c3d5c63661b218b7b512814",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
+          "build": "gh-46773378861.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-announcements/releases/download/v2.1.0b4/bdh_app_announcements-2.1.0b4-py3-none-any.whl",
+          "sha256": "adabfe81fc08c003939ec198db7ea34df0f428b0db93ac3a90418bd1aef7783e",
+          "permissions": [
+            "speakers"
+          ],
+          "network": "none",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Build on bdh-sdk 0.57 (2.1.0b4) (#10)\n\nRequires bdh-sdk 0.57 (the admin/guest roles), so this app's image is built on\nthe 0.57 runtime and the hub can stop translating the old owner/dashboard\nmode names. No behaviour change.",
+          "released_at": "2026-12-01T23:39:22Z",
+          "built_at": "2026-12-01T23:51:21Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74923433",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "2.1.0b3",
           "kind": "image",
           "channel": "beta",
