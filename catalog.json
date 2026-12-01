@@ -6637,6 +6637,36 @@
       "repo": "blackdiamondhub/bdh-app-voice",
       "versions": [
         {
+          "version": "0.3.0b9",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-voice@sha256:5507ecccada6d555bb988a9446c52c76c0b2dfe3029ac95741f0ed55aa9946c0",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
+          "build": "gh-46718095920.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-voice/releases/download/v0.3.0b9/bdh_app_voice-0.3.0b9-py3-none-any.whl",
+          "sha256": "b26c1d29c686bb74ca73c5dbb3c2eda77f460d726128b0b516c98865bed1f1be",
+          "permissions": [
+            "assistant.control",
+            "events.subscribe:sentinel/sync",
+            "stays.read",
+            "tools"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 256,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "0.3.0b9: admin stays and the admin role (bdh-sdk 0.57) (#22)\n\nStay label 'admin' (records from before still say 'owner' and read as an\nadmin stay), from Stay.admin. The tools session's role is normalized, so\nrecords say admin/guest. Text says admin.",
+          "released_at": "2026-12-01T18:23:50Z",
+          "built_at": "2026-12-01T18:45:30Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74791257",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "0.3.0b8",
           "kind": "image",
           "channel": "beta",
