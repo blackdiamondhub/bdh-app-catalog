@@ -169,6 +169,12 @@ def is_image(entry):
     return entry.get("kind") == "image"
 
 
+def retired(app):
+    """Every version is yanked: the app is gone (e.g. renamed) and no longer holds its repo."""
+    versions = app.get("versions") or []
+    return bool(versions) and all(v.get("yanked") for v in versions)
+
+
 def release_url_prefix(repo):
     return f"https://github.com/{repo}/releases/download/"
 

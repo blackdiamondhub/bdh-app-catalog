@@ -77,9 +77,11 @@ def check_semantics(catalog):
         # URLs, so every URL may name the repo under any org in ORGS.
         alts = tuple(bc.repo_with_org(repo, o) for o in bc.ORGS) if "/" in repo else (repo,)
         name = repo.split("/", 1)[-1]
-        if name in repos:
-            errors.append(f"{app_id}: repo {repo} already holds app {repos[name]!r}")
-        repos[name] = app_id
+        # A retired app (every version yanked, e.g. after a rename) leaves its repo to the new id.
+        if not bc.retired(app):
+            if name in repos:
+                errors.append(f"{app_id}: repo {repo} already holds app {repos[name]!r}")
+            repos[name] = app_id
         icon = app.get("icon")
         if icon and not icon.startswith(tuple(f"https://raw.githubusercontent.com/{r}/" for r in alts)):
             errors.append(f"{app_id}: icon is not from {repo}")
