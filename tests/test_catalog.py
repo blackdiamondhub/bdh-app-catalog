@@ -91,7 +91,7 @@ class CatalogTest(unittest.TestCase):
         # Each SDK fixed-name grant (apps can't install without it) must pass the schema.
         # Mirrors the fixed names in bdh_sdk/grants.py (CI doesn't install the SDK).
         perms = ["alerts", "speakers", "media", "displays.read", "stays.read", "ha.ws", "tools",
-                 "assistant.control"]
+                 "assistant.control", "notify.phone"]
         plugin = ("from bdh_sdk import PluginSpec\n"
                   f"spec = PluginSpec(id=\"demo\", app=\"demo\", permissions={perms!r})\n")
         catalog = self.add(make_wheel(self.tmp.name, plugin=plugin))
