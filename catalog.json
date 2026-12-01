@@ -5616,9 +5616,43 @@
     "stays": {
       "name": "Stays",
       "description": "The lodge's stays, guest/owner modes, availability calendar and the homepage lodge card",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-stays/v3.0.0b2/stays/static/stays/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-stays/v3.0.0b3/stays/static/stays/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-stays",
       "versions": [
+        {
+          "version": "3.0.0b3",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-stays@sha256:75f200233b9ba85ab294a30dd05c00214388200d6b0d7a02f177af19eb560c51",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:3941d89357cd20f966f6f04ef883ea6a727f0bd9c9d80be706a89787a29115cb",
+          "build": "gh-46563555916.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-stays/releases/download/v3.0.0b3/bdh_app_stays-3.0.0b3-py3-none-any.whl",
+          "sha256": "3431e0003f45611c7dac8b14352992f80e4f8e6e6a01213e201a308b2ed86591",
+          "permissions": [
+            "alerts",
+            "assistant.control",
+            "ha.read:input_select.bdl_occupancy",
+            "ha.read:sensor.bdl_modes_status",
+            "ha.read:sensor.bdl_stay_*",
+            "ha.read:sensor.hot_tub_current_temperature",
+            "ha.read:sensor.main_floor_temperature",
+            "notify.phone"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "3.0.0b3: door-PIN and heat failures also go to the owner's phone (#10)",
+          "released_at": "2026-12-01T02:36:46Z",
+          "built_at": "2026-12-01T02:47:38Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74406986",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "3.0.0b2",
           "kind": "image",
