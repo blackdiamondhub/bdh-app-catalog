@@ -6889,6 +6889,35 @@
       "repo": "blackdiamondhub/bdh-app-unifi-screens",
       "versions": [
         {
+          "version": "0.1.0b3",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-unifi_screens@sha256:26d15aca04e6eee674068d0553938cd07a6b1eeb41922b7d5acf6fd4fc5983db",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
+          "build": "gh-46773378861.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-unifi-screens/releases/download/v0.1.0b3/bdh_app_unifi_screens-0.1.0b3-py3-none-any.whl",
+          "sha256": "2ec4b8f94793912714c79c04eda33b93324f70bd01090df7f2f7666bc9664ce8",
+          "permissions": [
+            "alerts",
+            "displays.read",
+            "ha.call:notify.*"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Build on bdh-sdk 0.57 (0.1.0b3) (#3)\n\nRequires bdh-sdk 0.57 (the admin/guest roles), so this app's image is built on\nthe 0.57 runtime and the hub can stop translating the old owner/dashboard\nmode names. No behaviour change.",
+          "released_at": "2026-12-01T23:39:31Z",
+          "built_at": "2026-12-01T23:51:06Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74923319",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "0.1.0b2",
           "kind": "image",
           "channel": "beta",
