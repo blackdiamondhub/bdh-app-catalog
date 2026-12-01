@@ -3968,9 +3968,34 @@
     "hub_calendar": {
       "name": "Calendar",
       "description": "A family calendar merging iCal feeds with events added on the hub",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-calendar/v2.3.0b1/hub_calendar/static/hub_calendar/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-calendar/v2.3.0b2/hub_calendar/static/hub_calendar/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-calendar",
       "versions": [
+        {
+          "version": "2.3.0b2",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-hub_calendar@sha256:e9ccc233c66390ec98bbeacabbaa05f7b1af9708dad803d8d69591cbd0de747d",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
+          "build": "gh-46718095920.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-calendar/releases/download/v2.3.0b2/bdh_app_calendar-2.3.0b2-py3-none-any.whl",
+          "sha256": "32f4be81d7907264e1ea94eb7c12e5e8c1a6974fad81c4488472ef50f13ad180",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "on_demand",
+          "memory_mb": 192,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "2.3.0b2: admin stays via stay_is_admin (bdh-sdk 0.57) (#19)\n\nReads the core 'admin' stay key (legacy 'owner' still accepted); tests use\nthe admin/guest role names and keep the old ones covered.",
+          "released_at": "2026-12-01T18:30:07Z",
+          "built_at": "2026-12-01T18:45:25Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74791216",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.3.0b1",
           "kind": "image",
