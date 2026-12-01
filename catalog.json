@@ -2205,6 +2205,31 @@
       "repo": "blackdiamondhub/bdh-app-fireplace",
       "versions": [
         {
+          "version": "1.2.0b4",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-fireplace@sha256:b0ea055780578054b30304d13c8f42bc7da8c187bb1226768ee9c612b12fe255",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
+          "build": "gh-46718095920.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-fireplace/releases/download/v1.2.0b4/bdh_app_fireplace-1.2.0b4-py3-none-any.whl",
+          "sha256": "601afbaecffff8a4189aa9befdbc8ece77af6c9da83f4bb6b6c5057cbfa18af3",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "always",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "1.2.0b4: admin role (bdh-sdk 0.57) (#7)\n\nThe page and tools treat an admin (old 'owner' still read) as the one who\nsaves house presets: on SDK 0.57 the identity says 'admin', which the old\nliteral 'owner' check would have treated as a guest. Text says admin.",
+          "released_at": "2026-12-01T18:32:17Z",
+          "built_at": "2026-12-01T18:46:04Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74791489",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "1.2.0b3",
           "kind": "image",
           "channel": "beta",
@@ -2649,6 +2674,36 @@
       "description": "Family and guest photos on Samsung Frame TVs",
       "repo": "blackdiamondhub/bdh-app-frame",
       "versions": [
+        {
+          "version": "1.0.0b26",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-frame@sha256:fecb24f2e6f6bf8042c01ab8fef3d9f1c40dd7df4822a770a563a7eda1f62d75",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
+          "build": "gh-46718095920.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-frame/releases/download/v1.0.0b26/bdh_app_frame-1.0.0b26-py3-none-any.whl",
+          "sha256": "91a298e6756825e9250d14b08eba422aa1368e15be55104983e543fb24614211",
+          "permissions": [
+            "ha.call:switch.turn_off",
+            "ha.call:switch.turn_on",
+            "ha.read:switch.*",
+            "stays.read"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 256,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "1.0.0b26: admin stays (bdh-sdk 0.57) (#26)\n\nReads Stay.admin; an admin stay starting ends a guest stay. Text says\nadmin stay.",
+          "released_at": "2026-12-01T18:32:47Z",
+          "built_at": "2026-12-01T18:46:05Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74791496",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "1.0.0b25",
           "kind": "image",
@@ -4651,9 +4706,50 @@
     "radiant": {
       "name": "Radiant Heat",
       "description": "Radiant heating and heat-pump plant dashboard (Home Assistant)",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-radiant/v2.1.0b1/radiant/static/radiant/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-radiant/v2.1.0b2/radiant/static/radiant/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-radiant",
       "versions": [
+        {
+          "version": "2.1.0b2",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-radiant@sha256:4793aaa77bf33dcb9ec2743867c068069c69ceb0797291165b191c5c23a93b99",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
+          "build": "gh-46718095920.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-radiant/releases/download/v2.1.0b2/bdh_app_radiant-2.1.0b2-py3-none-any.whl",
+          "sha256": "62d4dfe723db3f6933cbfa98c30bf0d03212f23e0284271dd44054d97f87cc0c",
+          "permissions": [
+            "ha.call:climate.set_temperature",
+            "ha.read:binary_sensor.aeco_1988_*",
+            "ha.read:binary_sensor.mechanical_room_*",
+            "ha.read:climate.aeco_1988_climate",
+            "ha.read:climate.basement_bunk_rooms",
+            "ha.read:climate.basement_master",
+            "ha.read:climate.main_floor",
+            "ha.read:climate.master_bedroom",
+            "ha.read:climate.ski_room",
+            "ha.read:input_boolean.home_away_mode_enabled",
+            "ha.read:sensor.aeco_1988_*",
+            "ha.read:sensor.mechanical_room_*",
+            "ha.read:sensor.thermux_*",
+            "ha.read:sensor.usl_environmental_temperature_3",
+            "ha.read:switch.aeco_1988_*"
+          ],
+          "network": "none",
+          "lifecycle": "on_demand",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "2.1.0b2: admin role (bdh-sdk 0.57) (#10)\n\nAn admin (old 'owner' still read) gets the full thermostat range; guests\n(during or between stays) the guest limits. Text says admin.",
+          "released_at": "2026-12-01T18:33:40Z",
+          "built_at": "2026-12-01T18:45:08Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74791097",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.1.0b1",
           "kind": "image",
