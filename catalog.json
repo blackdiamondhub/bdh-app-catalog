@@ -4340,9 +4340,37 @@
     "lift_status": {
       "name": "Lift Status",
       "description": "Sun Peaks lift and trail status",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-lift-status/v2.1.0b1/lift_status/static/lift_status/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-lift-status/v2.1.0b2/lift_status/static/lift_status/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-lift-status",
       "versions": [
+        {
+          "version": "2.1.0b2",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-lift_status@sha256:a5c718dce23bc400e4a5b053b7c73c18e86acfd300cbd1ccc8449a5e4289107c",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
+          "build": "gh-46773378861.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-lift-status/releases/download/v2.1.0b2/bdh_app_lift_status-2.1.0b2-py3-none-any.whl",
+          "sha256": "a9b635a98af42a52ce471805299ee03ccff270bf66e4f43d028a5658969add9f",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "on_demand",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [
+            "season",
+            "stats"
+          ],
+          "custom_base": false,
+          "changelog": "Build on bdh-sdk 0.57 (2.1.0b2) (#14)\n\nRequires bdh-sdk 0.57 (the admin/guest roles), so this app's image is built on\nthe 0.57 runtime and the hub can stop translating the old owner/dashboard\nmode names. No behaviour change.",
+          "released_at": "2026-12-01T23:38:47Z",
+          "built_at": "2026-12-01T23:51:14Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74923342",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.1.0b1",
           "kind": "image",
