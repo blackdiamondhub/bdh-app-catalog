@@ -9,7 +9,7 @@
         {
           "version": "2.1.0b4",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-announcements@sha256:957cf8b75680620e22edbd790ac6f09a258b7c1f0c3d5c63661b218b7b512814",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
@@ -2441,7 +2441,7 @@
         {
           "version": "0.1.3b9",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-flights@sha256:cf79531dc4381fa616defbc92e603846d89bb87e19ef9581280e3169b60744a8",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
