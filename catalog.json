@@ -5310,7 +5310,7 @@
         {
           "version": "2.2.0b3",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-shuttle@sha256:281c85cdabec729f0f1065d119527b3d64fc31ce3980203599a5ec9098ef54d8",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
