@@ -1,7 +1,8 @@
 # bdh-app-catalog
 
 The app catalog for Black Diamond Hub: every released version of every hub app
-(`blackdiamondhub/bdh-app-*`), with what a hub needs to show the app in its
+(`blackdiamondhub/bdh-app-*`, and the appliance connectors in
+`blackdiamondhub/bdh-connector-*`), with what a hub needs to show the app in its
 store and install it: for hub API 2 apps a digest-pinned container image built
 by this repo's [builder](#how-versions-get-added), for hub API 1 apps a wheel.
 

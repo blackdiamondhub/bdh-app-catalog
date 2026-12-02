@@ -9,7 +9,7 @@ that publish bdh-app.json (hub API 2+, built as images) are handed to the
 builder instead: this dispatches .github/workflows/build.yml for them (pass
 --no-dispatch to just list them). Needs the ``gh`` CLI.
 
-    python scripts/sync_releases.py                      # every bdh-app-* repo
+    python scripts/sync_releases.py                      # every bdh-app-* and bdh-connector-* repo
     python scripts/sync_releases.py bdh-app-weather      # just one
 """
 import argparse
@@ -31,8 +31,7 @@ def gh(*args):
 
 def app_repos():
     out = gh("repo", "list", bc.ORG, "--limit", "200", "--no-archived", "--json", "name")
-    return sorted(r["name"] for r in json.loads(out) if r["name"].startswith("bdh-app-")
-                  and r["name"] != "bdh-app-catalog")
+    return sorted(r["name"] for r in json.loads(out) if bc.is_app_repo(r["name"]))
 
 
 def sync(repo_name, catalog_path, dispatch=True):
@@ -90,7 +89,7 @@ def sync_release(repo, rel, catalog_path, dispatch):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("repos", nargs="*", help="app repo names (default: all bdh-app-* repos)")
+    p.add_argument("repos", nargs="*", help="app repo names (default: all bdh-app-* and bdh-connector-* repos)")
     p.add_argument("--catalog", default=str(bc.CATALOG))
     p.add_argument("--no-dispatch", action="store_true", help="don't start image builds")
     args = p.parse_args(argv)
