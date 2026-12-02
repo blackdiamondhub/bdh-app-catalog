@@ -4770,7 +4770,7 @@
         {
           "version": "0.1.0b10",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-pagliacci@sha256:0ff041928b27684f139c2ae9ff42ce020d49038c3bd2ee837800340de9d9d36b",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
