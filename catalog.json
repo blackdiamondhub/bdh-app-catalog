@@ -5389,6 +5389,40 @@
         }
       ]
     },
+    "rheem_hpwh": {
+      "name": "Rheem Hpwh",
+      "description": "Black Diamond Hub connector: the Rheem ProTerra heat pump water heater read through an esphome-econet board",
+      "repo": "blackdiamondhub/bdh-connector-rheem-hpwh",
+      "versions": [
+        {
+          "version": "0.1.0b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-rheem_hpwh@sha256:d91b4a27a71c65066f9cf6b1669032eab69154531ae878ccce5748bd9eb372c5",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:67f116c019b8588634f5a422f84bc1d633772c3d3ac2650373089d1fe7f517b7",
+          "build": "gh-46784605809.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-connector-rheem-hpwh/releases/download/v0.1.0b1/bdh_connector_rheem_hpwh-0.1.0b1-py3-none-any.whl",
+          "sha256": "eb725170d01b32aa3003d31fde49b1938bfe8f123eb2d6b3a3ae2dc2a9411ab0",
+          "permissions": [
+            "appliances.report"
+          ],
+          "network": "none",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Memory limit 96 MB (smoke URL check needs headroom)",
+          "released_at": "2026-12-02T01:01:06Z",
+          "built_at": "2026-12-02T01:08:40Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74950094",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        }
+      ]
+    },
     "scenes": {
       "name": "Lights & Scenes",
       "description": "Activate Home Assistant scenes from the hub",
