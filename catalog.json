@@ -5557,6 +5557,33 @@
       "repo": "blackdiamondhub/bdh-connector-rheem-hpwh",
       "versions": [
         {
+          "version": "0.1.0b3",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-rheem_hpwh@sha256:bcaeef78ea32806e0f8a462688271f86e14d186932d4c26f2a937ef5c48acb84",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:6f6a71cdfe20eb690173a3546e445efe389bd39370ee47a2e524e4512badaa0f",
+          "build": "gh-46990064732.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-connector-rheem-hpwh/releases/download/v0.1.0b3/bdh_connector_rheem_hpwh-0.1.0b3-py3-none-any.whl",
+          "sha256": "b99ca4146c0843ce688f38533e15e2e43590139586b1bed8462b849a43ed767c",
+          "permissions": [
+            "appliances.report"
+          ],
+          "network": "none",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Headless: run without Django on the SDK's headless runtime (0.1.0b3) (#2)\n\nPluginSpec(headless=True) with bdh-sdk 0.61.0b1: the runtime serves the\nconnector's /_bdh/ endpoints without importing Django (about 35 MB RSS instead\nof 58 MB). apps.py (the Django AppConfig) is gone; CI and release use the beta\nSDK (sdk_ref v0.61.0b1).",
+          "released_at": "2026-12-02T22:54:18Z",
+          "built_at": "2026-12-02T22:59:03Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/75479859",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "0.1.0b2",
           "kind": "image",
           "channel": "beta",
