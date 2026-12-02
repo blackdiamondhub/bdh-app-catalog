@@ -7106,7 +7106,7 @@
         {
           "version": "0.1.0b3",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-unifi_screens@sha256:26d15aca04e6eee674068d0553938cd07a6b1eeb41922b7d5acf6fd4fc5983db",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
