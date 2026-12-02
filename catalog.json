@@ -162,9 +162,41 @@
     "cameras": {
       "name": "Cameras",
       "description": "Live camera feeds via go2rtc and UniFi Protect",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b8/cameras/static/cameras/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b9/cameras/static/cameras/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-cameras",
       "versions": [
+        {
+          "version": "2.8.0b9",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-cameras@sha256:447f3778646fc8749e7acddb406f50ceac3244c2de40d74497eacce360b047f9",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:cf7811da253220eb5a982bef692f959bd7218281e6eaef6b70c94827fbcc79cf",
+          "build": "gh-46945248238.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-cameras/releases/download/v2.8.0b9/bdh_app_cameras-2.8.0b9-py3-none-any.whl",
+          "sha256": "97d806a79716b7d5a8d63c671e08efcf8a93b2e3b86aae2e64806da6774d3bf9",
+          "permissions": [
+            "alerts",
+            "events.subscribe:+/state/#",
+            "ha.read:*"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 192,
+          "companions": [
+            "go2rtc",
+            "aec"
+          ],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Pop-up: low quality first until the full stream has frames (2.8.0b9) (#103)\n\n* Pop-up: show the low quality stream until the full one has frames (2.8.0b9)\n\nThe full stream only decodes from its next keyframe, up to 5 s away\n(about 2.5 s on average); the low quality one keyframes every second.\nPlay it silently underneath and drop it once the full stream shows.\nAdds a lowshown timing stage. Refs #98.\n\n\n* Retrigger CI\n\n---------",
+          "released_at": "2026-12-02T18:15:47Z",
+          "built_at": "2026-12-02T18:57:02Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/75365850",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.8.0b8",
           "kind": "image",
