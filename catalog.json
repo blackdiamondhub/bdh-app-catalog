@@ -162,9 +162,41 @@
     "cameras": {
       "name": "Cameras",
       "description": "Live camera feeds via go2rtc and UniFi Protect",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b9/cameras/static/cameras/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b10/cameras/static/cameras/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-cameras",
       "versions": [
+        {
+          "version": "2.8.0b10",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-cameras@sha256:f642a5d736fd27d30314ee3b678196a6ed8f94c47524e01dea9911c0408469b6",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:cf7811da253220eb5a982bef692f959bd7218281e6eaef6b70c94827fbcc79cf",
+          "build": "gh-46956230725.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-cameras/releases/download/v2.8.0b10/bdh_app_cameras-2.8.0b10-py3-none-any.whl",
+          "sha256": "8b6012bdf330ab3949ffb44155c4533ab352808d36b99f2e2d39587aa48ef856",
+          "permissions": [
+            "alerts",
+            "events.subscribe:+/state/#",
+            "ha.read:*"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 192,
+          "companions": [
+            "go2rtc",
+            "aec"
+          ],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Pop-up: cache + prefetch the page's settings reads (2.8.0b10) (#104)\n\n* Pop-up: cache settings reads, warm go2rtc streams at push (#98)\n\nThe pop-up view made three broker reads (~80 ms each); app state reads are\nnow cached for 5 s in the container (write-through, the app is the only\nwriter). Ring and trigger pushes briefly watch the pop-up's go2rtc streams\n(8 s, self-ending) so the camera connect overlaps the alert delivery.\n\n\n* Pop-up: prefetch the page's settings at push instead of warming streams\n\nMeasured on SP: warming go2rtc with stream.mp4 at push made the WebRTC\nanswer ~390 ms slower (shown 2841 vs 2567 ms), so it's gone. The 5 s cache\nalone never hit (pop-ups are far apart), so a push now prefetches the\nsettings, guest policy and legacy video_transport the page reads; page\nTTFB 380 -> 170 ms. A read that overlaps a save isn't cached.\n\n\n---------",
+          "released_at": "2026-12-02T19:48:16Z",
+          "built_at": "2026-12-02T19:50:27Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/75391556",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.8.0b9",
           "kind": "image",
