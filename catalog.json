@@ -6805,7 +6805,7 @@
         {
           "version": "2.1.1b2",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-timers@sha256:15720e7e647782ba19725993637e1b9906b4250a1918c6f28b0f7537e4c01248",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
