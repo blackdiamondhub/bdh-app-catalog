@@ -9,7 +9,7 @@
         {
           "version": "2.1.0b4",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-announcements@sha256:957cf8b75680620e22edbd790ac6f09a258b7c1f0c3d5c63661b218b7b512814",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
@@ -162,9 +162,41 @@
     "cameras": {
       "name": "Cameras",
       "description": "Live camera feeds via go2rtc and UniFi Protect",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b6/cameras/static/cameras/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b7/cameras/static/cameras/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-cameras",
       "versions": [
+        {
+          "version": "2.8.0b7",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-cameras@sha256:b1dd99b825f91b6bd5e896ce32d18267a78347e97dd250f5d046ebf9708c1d7b",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
+          "build": "gh-46781090104.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-cameras/releases/download/v2.8.0b7/bdh_app_cameras-2.8.0b7-py3-none-any.whl",
+          "sha256": "9014e616d5c158d138428ff2ebd26f6a211d7b86ad9acf858cf1e37e6cc097ad",
+          "permissions": [
+            "alerts",
+            "events.subscribe:+/state/#",
+            "ha.read:*"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 192,
+          "companions": [
+            "go2rtc",
+            "aec"
+          ],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Drop the pre-0.57 role names (2.8.0b7) (#101)\n\nCameras count by role (guest/admin) as the hub now sends it. The hub sends roles only (guest/admin) from\nBlackDiamondHub#434, so the owner/dashboard fallbacks go. Works on bdh-sdk\n0.57 and 0.58.",
+          "released_at": "2026-12-02T00:26:35Z",
+          "built_at": "2026-12-02T00:43:30Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74942313",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.8.0b6",
           "kind": "image",
@@ -1724,9 +1756,50 @@
     "device_control": {
       "name": "Controls",
       "description": "Lodge device controls (scenes, lights, blinds, heaters, fans) via Home Assistant",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-device-control/v2.6.0b2/device_control/static/device_control/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-device-control/v2.6.0b3/device_control/static/device_control/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-device-control",
       "versions": [
+        {
+          "version": "2.6.0b3",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-device_control@sha256:bebe5499606aa8a4e9439b8202b1f6f23fc29756c7b2a9e846e402adec803eb9",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
+          "build": "gh-46781090104.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-device-control/releases/download/v2.6.0b3/bdh_app_device_control-2.6.0b3-py3-none-any.whl",
+          "sha256": "938ccd8bb194560d251134aee766d5e707dd87ec1924d5c1de843a54d964fee6",
+          "permissions": [
+            "ha.call:cover.close_cover",
+            "ha.call:cover.open_cover",
+            "ha.call:cover.set_cover_position",
+            "ha.call:cover.stop_cover",
+            "ha.call:light.toggle",
+            "ha.call:light.turn_off",
+            "ha.call:light.turn_on",
+            "ha.call:scene.turn_on",
+            "ha.call:switch.toggle",
+            "ha.call:switch.turn_off",
+            "ha.call:switch.turn_on",
+            "ha.read:cover.*",
+            "ha.read:light.*",
+            "ha.read:scene.*",
+            "ha.read:switch.*"
+          ],
+          "network": "none",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Drop the pre-0.57 role names (2.6.0b3) (#20)\n\nThe heater auto-off and tool notes read the role as the hub now sends it. The hub sends roles only (guest/admin) from\nBlackDiamondHub#434, so the owner/dashboard fallbacks go. Works on bdh-sdk\n0.57 and 0.58.",
+          "released_at": "2026-12-02T00:26:17Z",
+          "built_at": "2026-12-02T00:43:44Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74942381",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.6.0b2",
           "kind": "image",
@@ -2257,6 +2330,31 @@
       "repo": "blackdiamondhub/bdh-app-fireplace",
       "versions": [
         {
+          "version": "1.2.0b5",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-fireplace@sha256:3117cc9eac6533b350f66c4384a7a7db8975dfbec3c45bcaa3230025ebd9ba2a",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
+          "build": "gh-46781090104.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-fireplace/releases/download/v1.2.0b5/bdh_app_fireplace-1.2.0b5-py3-none-any.whl",
+          "sha256": "2bf1e8c3a1418d6223ea1f01b933a818befd54691383ddfd89ff634417197cae",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "always",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Drop the pre-0.57 role names (1.2.0b5) (#8)\n\nGuest/admin presets read the role as the hub now sends it. The hub sends roles only (guest/admin) from\nBlackDiamondHub#434, so the owner/dashboard fallbacks go. Works on bdh-sdk\n0.57 and 0.58.",
+          "released_at": "2026-12-02T00:26:54Z",
+          "built_at": "2026-12-02T00:43:29Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74942302",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "1.2.0b4",
           "kind": "image",
           "channel": "beta",
@@ -2416,7 +2514,7 @@
         {
           "version": "0.1.3b9",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-flights@sha256:cf79531dc4381fa616defbc92e603846d89bb87e19ef9581280e3169b60744a8",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
@@ -3418,6 +3516,31 @@
       "description": "Play, design and set up Gemstone Lights",
       "repo": "blackdiamondhub/bdh-app-gemstone",
       "versions": [
+        {
+          "version": "0.2.0b3",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-gemstone@sha256:eab67d48cb85949908d7db6745b92d41ffebb0632413b941c14b8daf11cc7728",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
+          "build": "gh-46781090104.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-gemstone/releases/download/v0.2.0b3/bdh_app_gemstone-0.2.0b3-py3-none-any.whl",
+          "sha256": "62450447dc46ac900a5e302836a9347e035205a37e898410135be0061a6c734a",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "always",
+          "memory_mb": 160,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Drop the pre-0.57 role names (0.2.0b3) (#29)\n\nLight limits read the role as the hub now sends it. The hub sends roles only (guest/admin) from\nBlackDiamondHub#434, so the owner/dashboard fallbacks go. Works on bdh-sdk\n0.57 and 0.58.",
+          "released_at": "2026-12-02T00:27:04Z",
+          "built_at": "2026-12-02T00:43:43Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74942376",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.2.0b2",
           "kind": "image",
@@ -4866,9 +4989,50 @@
     "radiant": {
       "name": "Radiant Heat",
       "description": "Radiant heating and heat-pump plant dashboard (Home Assistant)",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-radiant/v2.1.0b2/radiant/static/radiant/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-radiant/v2.1.0b3/radiant/static/radiant/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-radiant",
       "versions": [
+        {
+          "version": "2.1.0b3",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-radiant@sha256:d21f2fd66f6392be83fee33477ce43a35f62df407f2217555fe61ef0f45c4ae3",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
+          "build": "gh-46781090104.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-radiant/releases/download/v2.1.0b3/bdh_app_radiant-2.1.0b3-py3-none-any.whl",
+          "sha256": "b3fa01c7b9a82e7f6ce308a552c9019f7ac447d950b661e03538b3afdffc09e9",
+          "permissions": [
+            "ha.call:climate.set_temperature",
+            "ha.read:binary_sensor.aeco_1988_*",
+            "ha.read:binary_sensor.mechanical_room_*",
+            "ha.read:climate.aeco_1988_climate",
+            "ha.read:climate.basement_bunk_rooms",
+            "ha.read:climate.basement_master",
+            "ha.read:climate.main_floor",
+            "ha.read:climate.master_bedroom",
+            "ha.read:climate.ski_room",
+            "ha.read:input_boolean.home_away_mode_enabled",
+            "ha.read:sensor.aeco_1988_*",
+            "ha.read:sensor.mechanical_room_*",
+            "ha.read:sensor.thermux_*",
+            "ha.read:sensor.usl_environmental_temperature_3",
+            "ha.read:switch.aeco_1988_*"
+          ],
+          "network": "none",
+          "lifecycle": "on_demand",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Drop the pre-0.57 role names (2.1.0b3) (#11)\n\nTemperature limits read the role as the hub now sends it. The hub sends roles only (guest/admin) from\nBlackDiamondHub#434, so the owner/dashboard fallbacks go. Works on bdh-sdk\n0.57 and 0.58.",
+          "released_at": "2026-12-02T00:26:31Z",
+          "built_at": "2026-12-02T00:43:23Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74942280",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.1.0b2",
           "kind": "image",
@@ -5053,9 +5217,34 @@
     "restaurants": {
       "name": "Restaurants",
       "description": "Sun Peaks restaurants with Google ratings, hours, photos and a guest shortlist",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-restaurants/v2.1.0b2/restaurants/static/restaurants/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-restaurants/v2.1.0b3/restaurants/static/restaurants/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-restaurants",
       "versions": [
+        {
+          "version": "2.1.0b3",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-restaurants@sha256:8e3de292852e9b6d734497cc3d78800aa5801e8ccf9434846c993fac2f98e8a0",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
+          "build": "gh-46781090104.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-restaurants/releases/download/v2.1.0b3/bdh_app_restaurants-2.1.0b3-py3-none-any.whl",
+          "sha256": "3136b03964f25013da8acc501c8c55f4d83c3984f66d3e1410b1ec91e70a4344",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "on_demand",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Drop the pre-0.57 role names (2.1.0b3) (#21)\n\nDrops the old /<slug>/owner/ edit URL; pages post to /<slug>/edit/. The hub sends roles only (guest/admin) from\nBlackDiamondHub#434, so the owner/dashboard fallbacks go. Works on bdh-sdk\n0.57 and 0.58.",
+          "released_at": "2026-12-02T00:27:43Z",
+          "built_at": "2026-12-02T00:43:39Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74942355",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.1.0b2",
           "kind": "image",
@@ -5233,6 +5422,37 @@
       "description": "Watches the voice assistant's conversations and flags misuse",
       "repo": "blackdiamondhub/bdh-app-sentinel",
       "versions": [
+        {
+          "version": "0.1.0b4",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-sentinel@sha256:fff8c081a6354b1d8bc10fd6aa47867bafcf93eecbf6adae317952af58be3efd",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
+          "build": "gh-46781090104.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-sentinel/releases/download/v0.1.0b4/bdh_app_sentinel-0.1.0b4-py3-none-any.whl",
+          "sha256": "076f37c51306c4a99b703ca6b219653f88cb7e8d2508abd7a2ef6d16fe538ec8",
+          "permissions": [
+            "alerts",
+            "events.subscribe:assistant/#",
+            "events.subscribe:voice/conversation",
+            "ha.call:notify.*",
+            "stays.read"
+          ],
+          "network": "outbound",
+          "lifecycle": "always",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Drop the pre-0.57 role names (0.1.0b4) (#4)\n\nStored sessions and events are migrated to the admin/guest names; the rules match the roles only. The hub sends roles only (guest/admin) from\nBlackDiamondHub#434, so the owner/dashboard fallbacks go. Works on bdh-sdk\n0.57 and 0.58.",
+          "released_at": "2026-12-02T00:26:57Z",
+          "built_at": "2026-12-02T00:43:25Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74942290",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.1.0b3",
           "kind": "image",
@@ -5976,9 +6196,38 @@
     "speakers": {
       "name": "Speakers",
       "description": "Speaker grouping, volume and playback control for Sonos and Home Assistant media players",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-speakers/v3.3.0b3/speakers/static/speakers/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-speakers/v3.3.0b4/speakers/static/speakers/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-speakers",
       "versions": [
+        {
+          "version": "3.3.0b4",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-speakers@sha256:b923577ec974cada7b05ed8474a5ef2854fef9d0df1736d9c67139add3f06040",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
+          "build": "gh-46781090104.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-speakers/releases/download/v3.3.0b4/bdh_app_speakers-3.3.0b4-py3-none-any.whl",
+          "sha256": "980d18b89d56ff629535c14ec2dfa20dc6485e8011f05f1548752fefa0afe503",
+          "permissions": [
+            "ha.call:media_player.*",
+            "ha.read:media_player.*",
+            "media"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Drop the pre-0.57 role names (3.3.0b4) (#21)\n\nThe volume cap reads the role as the hub now sends it. The hub sends roles only (guest/admin) from\nBlackDiamondHub#434, so the owner/dashboard fallbacks go. Works on bdh-sdk\n0.57 and 0.58.",
+          "released_at": "2026-12-02T00:26:21Z",
+          "built_at": "2026-12-02T00:43:38Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74942353",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "3.3.0b3",
           "kind": "image",
@@ -7366,6 +7615,36 @@
       "description": "Wake word and voice assistant for the wall screens",
       "repo": "blackdiamondhub/bdh-app-voice",
       "versions": [
+        {
+          "version": "0.3.0b10",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-voice@sha256:ddc58155b98e4f61de8601998480cf551345857fc1c9989cfb9796ed5dde6c33",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
+          "build": "gh-46781090104.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-voice/releases/download/v0.3.0b10/bdh_app_voice-0.3.0b10-py3-none-any.whl",
+          "sha256": "1e16eb983ade794f5616df89285dd6841422d78d555117c5da8a513a70b3503f",
+          "permissions": [
+            "assistant.control",
+            "events.subscribe:sentinel/sync",
+            "stays.read",
+            "tools"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 256,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Drop the pre-0.57 role names (0.3.0b10) (#23)\n\nOld conversation records are rewritten to the admin/guest names (stay \"owner\" becomes \"admin\"), so the legacy admin-stay name is gone. The hub sends roles only (guest/admin) from\nBlackDiamondHub#434, so the owner/dashboard fallbacks go. Works on bdh-sdk\n0.57 and 0.58.",
+          "released_at": "2026-12-02T00:27:19Z",
+          "built_at": "2026-12-02T00:43:44Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74942367",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.3.0b9",
           "kind": "image",
