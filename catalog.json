@@ -8432,9 +8432,36 @@
     "weather": {
       "name": "Weather",
       "description": "Weather for any location (now, 24 hours, 7 days, air quality, alerts)",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-weather/v2.1.0b2/weather/static/weather/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-weather/v2.1.0b3/weather/static/weather/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-weather",
       "versions": [
+        {
+          "version": "2.1.0b3",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-weather@sha256:3b60555afa0dd30a4334937cf6bf740b616256a2bcc4ab8248fb81c431e503e3",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:05aa2ed6d227f5698336a4ee62ba408602bf571d506571f09e3db1235da2c52e",
+          "build": "gh-46799299468.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-weather/releases/download/v2.1.0b3/bdh_app_weather-2.1.0b3-py3-none-any.whl",
+          "sha256": "fec102221ba025d2c23dbc9255d4108bf7c3585db12de229d663ede8d7c1e27b",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "on_demand",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [
+            "stats"
+          ],
+          "custom_base": false,
+          "changelog": "Build on bdh-sdk 0.59 (2.1.0b3) (#17)\n\nThe tests no longer expect the pre-0.57 role names (owner/dashboard) or the\nlegacy \"owner\" stay key, which bdh-sdk 0.59 removed. No behaviour change.",
+          "released_at": "2026-12-02T02:16:35Z",
+          "built_at": "2026-12-02T03:02:01Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74986344",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.1.0b2",
           "kind": "image",
