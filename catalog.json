@@ -8159,7 +8159,7 @@
         {
           "version": "2.3.0b2",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-wifi@sha256:546db77a38b0ebff2b0139d00eefa9369f5dddd822bd514d0eecf6e68782ca36",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
