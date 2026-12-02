@@ -7652,7 +7652,7 @@
         {
           "version": "0.3.0b10",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-voice@sha256:ddc58155b98e4f61de8601998480cf551345857fc1c9989cfb9796ed5dde6c33",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
