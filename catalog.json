@@ -6614,7 +6614,7 @@
         {
           "version": "2.1.0b2",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-sunpeaks_webcams@sha256:2655036f29149a4e81f33895a766d163ee625d0d5d03397a9a3d47a8f1c678b2",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
