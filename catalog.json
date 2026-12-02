@@ -1762,7 +1762,7 @@
         {
           "version": "2.6.0b4",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-device_control@sha256:f458ada50d5b024c2bc8b235b576c377cdf7f7fbfc0e67c935a9306b91d79458",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:05aa2ed6d227f5698336a4ee62ba408602bf571d506571f09e3db1235da2c52e",
@@ -4218,7 +4218,7 @@
         {
           "version": "2.3.0b3",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-hub_calendar@sha256:d4392ce86108d889496cab5913711fe74fa317e8c396df0783e74afb7545fbc8",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:05aa2ed6d227f5698336a4ee62ba408602bf571d506571f09e3db1235da2c52e",
@@ -6569,7 +6569,7 @@
         {
           "version": "3.0.0b6",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-stays@sha256:3baac586a50f1be701ce0eda6d052f1677ae7bd61e73c07a0b80df00976df312",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:05aa2ed6d227f5698336a4ee62ba408602bf571d506571f09e3db1235da2c52e",
