@@ -1762,7 +1762,7 @@
         {
           "version": "2.6.0b4",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-device_control@sha256:f458ada50d5b024c2bc8b235b576c377cdf7f7fbfc0e67c935a9306b91d79458",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:05aa2ed6d227f5698336a4ee62ba408602bf571d506571f09e3db1235da2c52e",
