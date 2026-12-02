@@ -4641,9 +4641,36 @@
     "pagliacci": {
       "name": "Pagliacci",
       "description": "Order Pagliacci Pizza from the kitchen screen or by voice, half & half done right",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-pagliacci/v0.1.0b9/pagliacci_app/static/pagliacci/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-pagliacci/v0.1.0b10/pagliacci_app/static/pagliacci/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-pagliacci",
       "versions": [
+        {
+          "version": "0.1.0b10",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-pagliacci@sha256:0ff041928b27684f139c2ae9ff42ce020d49038c3bd2ee837800340de9d9d36b",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
+          "build": "gh-46781090104.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-pagliacci/releases/download/v0.1.0b10/bdh_app_pagliacci-0.1.0b10-py3-none-any.whl",
+          "sha256": "8741f1df4cde9f9607247b3d1b670a1e4daf9cbcf919224d25017bb8f45d740d",
+          "permissions": [
+            "prefs.read"
+          ],
+          "network": "outbound",
+          "lifecycle": "on_demand",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Drop the pre-0.57 role names (0.1.0b10) (#10)\n\nThe guest PIN rule reads the role as the hub now sends it. The hub sends roles only (guest/admin) from\nBlackDiamondHub#434, so the owner/dashboard fallbacks go. Works on bdh-sdk\n0.57 and 0.58.",
+          "released_at": "2026-12-02T00:26:31Z",
+          "built_at": "2026-12-02T00:43:39Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74942357",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.1.0b9",
           "kind": "image",
