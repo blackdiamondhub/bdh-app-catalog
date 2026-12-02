@@ -2203,7 +2203,7 @@
         {
           "version": "1.0.1b1",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-feedback@sha256:c38d10dbac22c694fcdd322c2925d3f765166d2b66bf6d455de820dadd9edc79",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
