@@ -5493,6 +5493,33 @@
       "repo": "blackdiamondhub/bdh-connector-rheem-hpwh",
       "versions": [
         {
+          "version": "0.1.0b2",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-rheem_hpwh@sha256:14f5fea243b07fdac5004024a4a3f8841246a0d768f4e46b540423d52f664f95",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:cf7811da253220eb5a982bef692f959bd7218281e6eaef6b70c94827fbcc79cf",
+          "build": "gh-46941782397.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-connector-rheem-hpwh/releases/download/v0.1.0b2/bdh_connector_rheem_hpwh-0.1.0b2-py3-none-any.whl",
+          "sha256": "18b4953ca12ecd462c111e5220d29ab436bb347666672e2e766027807d249057",
+          "permissions": [
+            "appliances.report"
+          ],
+          "network": "none",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Identity: model, serial, firmware and size from the heater's text sensors; brand Rheem (0.1.0b2) (#1)",
+          "released_at": "2026-12-02T18:23:52Z",
+          "built_at": "2026-12-02T18:36:34Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/75357434",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "0.1.0b1",
           "kind": "image",
           "channel": "beta",
