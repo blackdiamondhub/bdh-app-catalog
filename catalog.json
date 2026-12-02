@@ -6477,7 +6477,7 @@
         {
           "version": "1.2.0b2",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-sunpeaks_events@sha256:9ee7716297f318fedb58bf9f3b643875bf008d73806f0fd29437aee051c46036",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
