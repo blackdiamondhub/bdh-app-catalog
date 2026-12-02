@@ -7201,7 +7201,7 @@
         {
           "version": "2.0.2b1",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-vacation_mode@sha256:861fe0e8ed57e5e2a39bb01776b1b8c83596cad11b32a91a1f1c261edb0dc520",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
