@@ -1762,7 +1762,7 @@
         {
           "version": "2.6.0b3",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-device_control@sha256:bebe5499606aa8a4e9439b8202b1f6f23fc29756c7b2a9e846e402adec803eb9",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
@@ -2332,7 +2332,7 @@
         {
           "version": "1.2.0b5",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-fireplace@sha256:3117cc9eac6533b350f66c4384a7a7db8975dfbec3c45bcaa3230025ebd9ba2a",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
@@ -3519,7 +3519,7 @@
         {
           "version": "0.2.0b3",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-gemstone@sha256:eab67d48cb85949908d7db6745b92d41ffebb0632413b941c14b8daf11cc7728",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
@@ -4770,7 +4770,7 @@
         {
           "version": "0.1.0b10",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-pagliacci@sha256:0ff041928b27684f139c2ae9ff42ce020d49038c3bd2ee837800340de9d9d36b",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
@@ -4995,7 +4995,7 @@
         {
           "version": "2.1.0b3",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-radiant@sha256:d21f2fd66f6392be83fee33477ce43a35f62df407f2217555fe61ef0f45c4ae3",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
@@ -5223,7 +5223,7 @@
         {
           "version": "2.1.0b3",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-restaurants@sha256:8e3de292852e9b6d734497cc3d78800aa5801e8ccf9434846c993fac2f98e8a0",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
@@ -5389,6 +5389,40 @@
         }
       ]
     },
+    "rheem_hpwh": {
+      "name": "Rheem Hpwh",
+      "description": "Black Diamond Hub connector: the Rheem ProTerra heat pump water heater read through an esphome-econet board",
+      "repo": "blackdiamondhub/bdh-connector-rheem-hpwh",
+      "versions": [
+        {
+          "version": "0.1.0b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-rheem_hpwh@sha256:d91b4a27a71c65066f9cf6b1669032eab69154531ae878ccce5748bd9eb372c5",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:67f116c019b8588634f5a422f84bc1d633772c3d3ac2650373089d1fe7f517b7",
+          "build": "gh-46784605809.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-connector-rheem-hpwh/releases/download/v0.1.0b1/bdh_connector_rheem_hpwh-0.1.0b1-py3-none-any.whl",
+          "sha256": "eb725170d01b32aa3003d31fde49b1938bfe8f123eb2d6b3a3ae2dc2a9411ab0",
+          "permissions": [
+            "appliances.report"
+          ],
+          "network": "none",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Memory limit 96 MB (smoke URL check needs headroom)",
+          "released_at": "2026-12-02T01:01:06Z",
+          "built_at": "2026-12-02T01:08:40Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/74950094",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        }
+      ]
+    },
     "scenes": {
       "name": "Lights & Scenes",
       "description": "Activate Home Assistant scenes from the hub",
@@ -5425,7 +5459,7 @@
         {
           "version": "0.1.0b4",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-sentinel@sha256:fff8c081a6354b1d8bc10fd6aa47867bafcf93eecbf6adae317952af58be3efd",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
@@ -6202,7 +6236,7 @@
         {
           "version": "3.3.0b4",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-speakers@sha256:b923577ec974cada7b05ed8474a5ef2854fef9d0df1736d9c67139add3f06040",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
@@ -7618,7 +7652,7 @@
         {
           "version": "0.3.0b10",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-voice@sha256:ddc58155b98e4f61de8601998480cf551345857fc1c9989cfb9796ed5dde6c33",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
