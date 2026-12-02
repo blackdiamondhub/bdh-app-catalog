@@ -2203,7 +2203,7 @@
         {
           "version": "1.0.1b1",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-feedback@sha256:c38d10dbac22c694fcdd322c2925d3f765166d2b66bf6d455de820dadd9edc79",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
@@ -4054,7 +4054,7 @@
         {
           "version": "2.3.0b2",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-hub_calendar@sha256:e9ccc233c66390ec98bbeacabbaa05f7b1af9708dad803d8d69591cbd0de747d",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
@@ -4451,7 +4451,7 @@
         {
           "version": "2.1.0b2",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-lift_status@sha256:a5c718dce23bc400e4a5b053b7c73c18e86acfd300cbd1ccc8449a5e4289107c",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
@@ -5310,7 +5310,7 @@
         {
           "version": "2.2.0b3",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-shuttle@sha256:281c85cdabec729f0f1065d119527b3d64fc31ce3980203599a5ec9098ef54d8",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
@@ -5662,7 +5662,7 @@
         {
           "version": "3.3.0b2",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-snow_report@sha256:8ff47147d71fe0292128e21ef6ef9288a70d37e00f249d9225f71d7a04d04858",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
@@ -6193,7 +6193,7 @@
         {
           "version": "3.0.0b5",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-stays@sha256:de493d21c43bd7482e058929dcd2a6340d0f2e9c58a8701c30a55a61b3121d78",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
@@ -6477,7 +6477,7 @@
         {
           "version": "1.2.0b2",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-sunpeaks_events@sha256:9ee7716297f318fedb58bf9f3b643875bf008d73806f0fd29437aee051c46036",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
@@ -6614,7 +6614,7 @@
         {
           "version": "2.1.0b2",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-sunpeaks_webcams@sha256:2655036f29149a4e81f33895a766d163ee625d0d5d03397a9a3d47a8f1c678b2",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
@@ -6805,7 +6805,7 @@
         {
           "version": "2.1.1b2",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-timers@sha256:15720e7e647782ba19725993637e1b9906b4250a1918c6f28b0f7537e4c01248",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
@@ -7106,7 +7106,7 @@
         {
           "version": "0.1.0b3",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-unifi_screens@sha256:26d15aca04e6eee674068d0553938cd07a6b1eeb41922b7d5acf6fd4fc5983db",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
@@ -7201,7 +7201,7 @@
         {
           "version": "2.0.2b1",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-vacation_mode@sha256:861fe0e8ed57e5e2a39bb01776b1b8c83596cad11b32a91a1f1c261edb0dc520",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
@@ -7998,7 +7998,7 @@
         {
           "version": "2.1.0b2",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-weather@sha256:1bc9e000f5d5a3a1ec09ba0fd170619353a19fdc4f7ef35e8eea86ddf788e291",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
@@ -8159,7 +8159,7 @@
         {
           "version": "2.3.0b2",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-wifi@sha256:546db77a38b0ebff2b0139d00eefa9369f5dddd822bd514d0eecf6e68782ca36",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
