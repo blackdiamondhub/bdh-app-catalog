@@ -8438,7 +8438,7 @@
         {
           "version": "2.1.0b3",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-weather@sha256:3b60555afa0dd30a4334937cf6bf740b616256a2bcc4ab8248fb81c431e503e3",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:05aa2ed6d227f5698336a4ee62ba408602bf571d506571f09e3db1235da2c52e",
