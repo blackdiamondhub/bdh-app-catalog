@@ -3519,7 +3519,7 @@
         {
           "version": "0.2.0b3",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-gemstone@sha256:eab67d48cb85949908d7db6745b92d41ffebb0632413b941c14b8daf11cc7728",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1a9d1457b4cbfd76397c4690b16c0c916189fffd3826f99a724c92d79ba16116",
