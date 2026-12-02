@@ -53,8 +53,7 @@ def gh(*args):
 
 def app_repos():
     out = gh("repo", "list", bc.ORG, "--limit", "200", "--no-archived", "--json", "name")
-    return sorted(f"{bc.ORG}/{r['name']}" for r in json.loads(out)
-                  if r["name"].startswith("bdh-app-") and r["name"] != "bdh-app-catalog")
+    return sorted(f"{bc.ORG}/{r['name']}" for r in json.loads(out) if bc.is_app_repo(r["name"]))
 
 
 def newest_per_channel(tags):
@@ -130,11 +129,11 @@ def plan(catalog, base, releases, apps=None, rebuild_all=False):
 
     def names(repo, app_id):
         short = _short(repo)
-        return {_norm(app_id), _norm(short), _norm(short.removeprefix("bdh-app-"))}
+        return {_norm(app_id), _norm(short), _norm(bc.repo_app_name(short))}
 
     known = set()
     for repo in set(releases) | {app["repo"] for app in catalog["apps"].values()}:
-        known |= names(repo, by_repo.get(_short(repo), (repo.split("bdh-app-", 1)[-1],))[0])
+        known |= names(repo, by_repo.get(_short(repo), (bc.repo_app_name(repo),))[0])
     unknown = sorted(wanted - known)
     if unknown:
         raise ValueError(f"unknown app(s): {', '.join(unknown)}")
@@ -144,7 +143,7 @@ def plan(catalog, base, releases, apps=None, rebuild_all=False):
 
     for repo, tags in sorted(releases.items()):
         app_id, app = by_repo.get(_short(repo), (None, None))
-        app_id = app_id or repo.split("bdh-app-", 1)[1]
+        app_id = app_id or bc.repo_app_name(repo)
         if not selected(repo, app_id):
             continue
         tags = [tags] if isinstance(tags, str) else tags

@@ -196,6 +196,18 @@ class BuilderTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "nope"):
             builder.plan(catalog, BASE2, releases, apps=["snow_report", "nope"])
 
+    def test_connector_repos_are_app_repos(self):
+        self.assertTrue(bc.is_app_repo("bdh-connector-rheem-hpwh"))
+        self.assertTrue(bc.is_app_repo("bdh-app-weather"))
+        self.assertFalse(bc.is_app_repo("bdh-app-catalog"))
+        self.assertFalse(bc.is_app_repo("bdh-sdk"))
+        self.assertEqual(bc.repo_app_name(f"{bc.ORG}/bdh-connector-rheem-hpwh"), "rheem-hpwh")
+        releases = {f"{bc.ORG}/bdh-connector-rheem-hpwh": "v0.1.0b1"}
+        for name in ("rheem_hpwh", "rheem-hpwh", "bdh-connector-rheem-hpwh"):
+            plan = builder.plan(catalog_with(demo=[image_entry()]), BASE2, releases, apps=[name])
+            self.assertEqual([(i["repo"], i["tag"], i["reason"]) for i in plan],
+                             [(f"{bc.ORG}/bdh-connector-rheem-hpwh", "v0.1.0b1", "new")], name)
+
     def test_apply_new_version_and_rebuild(self):
         catalog = catalog_with(demo=[image_entry()])
         app = {"name": "Demo", "description": "A demo", "repo": f"{bc.ORG}/bdh-app-demo"}
