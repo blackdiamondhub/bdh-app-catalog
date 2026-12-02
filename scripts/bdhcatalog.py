@@ -113,6 +113,27 @@ def dump_catalog(catalog, path=CATALOG):
     Path(path).write_text(render_catalog(catalog), encoding="utf-8", newline="\n")
 
 
+#: Repo name prefixes of the org's app repos: apps, and connectors (apps that
+#: read vendor appliances for the hub, kind="connector"). Both build as images
+#: named after the app id (bdh-app-<id>).
+REPO_PREFIXES = ("bdh-app-", "bdh-connector-")
+NOT_APP_REPOS = frozenset({"bdh-app-catalog"})
+
+
+def is_app_repo(name):
+    """Whether the org repo ``name`` (no owner) holds an app or a connector."""
+    return name.startswith(REPO_PREFIXES) and name not in NOT_APP_REPOS
+
+
+def repo_app_name(repo):
+    """``owner/bdh-app-snow-report`` or ``bdh-connector-x`` without owner and prefix."""
+    name = repo.split("/", 1)[-1]
+    for prefix in REPO_PREFIXES:
+        if name.startswith(prefix):
+            return name[len(prefix):]
+    return name
+
+
 def image_repo(app_id):
     return f"{IMAGE_PREFIX}bdh-app-{app_id}"
 
