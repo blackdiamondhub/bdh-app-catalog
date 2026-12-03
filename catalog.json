@@ -159,6 +159,40 @@
         }
       ]
     },
+    "arctic": {
+      "name": "Arctic",
+      "description": "Black Diamond Hub connector: Arctic heat pumps read (read-only) through their Arctic Controller",
+      "repo": "blackdiamondhub/bdh-connector-arctic",
+      "versions": [
+        {
+          "version": "0.1.0b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-arctic@sha256:a317c74c14ddbf0308447f6fe746d171fe4ec443795431aac2086b50a7d93754",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:8e5148b08956e4dba6b93746dd26da85fe07353b91b785759faa77f80c3d5b47",
+          "build": "gh-47006507050.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-connector-arctic/releases/download/v0.1.0b1/bdh_connector_arctic-0.1.0b1-py3-none-any.whl",
+          "sha256": "001d7a01323b64d14f3277e061e77661578fb73012aac564f9546b0aa2d8f2b5",
+          "permissions": [
+            "appliances.report"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 64,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "feat: Arctic heat pump connector (read-only, beta)\n\nHeadless connector for Arctic Controllers: live heat_pump/1 values over the controller's pinned integration WebSocket, events and a one-time history backfill over read-only REST, Home Assistant fallback with credential_rotated on 401 (appliances design Beta 1b).",
+          "released_at": "2026-12-03T00:48:29Z",
+          "built_at": "2026-12-03T00:51:28Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/75519879",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        }
+      ]
+    },
     "cameras": {
       "name": "Cameras",
       "description": "Live camera feeds via go2rtc and UniFi Protect",
