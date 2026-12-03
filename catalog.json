@@ -8883,9 +8883,36 @@
     "weather": {
       "name": "Weather",
       "description": "Weather for any location (now, 24 hours, 7 days, air quality, alerts)",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-weather/v2.1.0b3/weather/static/weather/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-weather/v2.1.0b4/weather/static/weather/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-weather",
       "versions": [
+        {
+          "version": "2.1.0b4",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-weather@sha256:c319368265733f333bc5a5b0d77022fd20ae607b35e663ff4ed8a141860d0880",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:388f285b6d32c1751d824d250576dcf21a97a159fee73514af680028d1c115b5",
+          "build": "gh-47227827575.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-weather/releases/download/v2.1.0b4/bdh_app_weather-2.1.0b4-py3-none-any.whl",
+          "sha256": "a963eb4efb994b3f8e392e7507db4d31a9975842d207cdeaf349c0cb7b1d7b9f",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "on_demand",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [
+            "stats"
+          ],
+          "custom_base": false,
+          "changelog": "Fetch forecast, air quality and alerts in parallel (2.1.0b4) (#18)\n\nAfter a wake nothing is cached, and the page waited on the forecast, then\nair quality, then each alert source in turn. They now run at the same time,\nso the page still shows only fresh data but loads in the time of the\nslowest call. The homepage status hook does the same.",
+          "released_at": "2026-12-03T23:27:24Z",
+          "built_at": "2026-12-03T23:31:20Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76082973",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.1.0b3",
           "kind": "image",
