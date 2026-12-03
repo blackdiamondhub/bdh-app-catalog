@@ -223,9 +223,41 @@
     "cameras": {
       "name": "Cameras",
       "description": "Live camera feeds via go2rtc and UniFi Protect",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b11/cameras/static/cameras/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b12/cameras/static/cameras/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-cameras",
       "versions": [
+        {
+          "version": "2.8.0b12",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-cameras@sha256:fc13d7080953cd92903d8e0f2c111a3905c50e614b2f2fab2367e8ecb5ed4502",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:8e5148b08956e4dba6b93746dd26da85fe07353b91b785759faa77f80c3d5b47",
+          "build": "gh-47037299171.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-cameras/releases/download/v2.8.0b12/bdh_app_cameras-2.8.0b12-py3-none-any.whl",
+          "sha256": "180e7d0042f001b7f4ac84e9ef642146f612e3525b426d73a87a5dcfca97912e",
+          "permissions": [
+            "alerts",
+            "events.subscribe:+/state/#",
+            "ha.read:*"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 192,
+          "companions": [
+            "go2rtc",
+            "aec"
+          ],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Popup: sound back on the picture's connection; ?low=0 timing switch (#98) (#106)\n\n* Popup: sound back on the picture's connection; ?low=0 timing switch (#98)\n\nThe A/B at Mercer Island showed split audio didn't shorten the wait for the\nfirst frame (vpkt->pcvideo ~300 ms either way) and was ~100 ms slower\noverall, so one connection is the default again and ?av=split is opt-in.\n?low=0 drops the low quality stand-in for the next A/B.\n\n\n* Popup: ?udp=1 timing switch (#98)\n\n\n* Popup: keep the webrtc/tcp literal out of the page\n\n\n---------",
+          "released_at": "2026-12-03T04:40:29Z",
+          "built_at": "2026-12-03T04:44:46Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/75592619",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.8.0b11",
           "kind": "image",
