@@ -5257,6 +5257,31 @@
       "repo": "blackdiamondhub/bdh-app-petkit",
       "versions": [
         {
+          "version": "0.1.0b2",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-petkit@sha256:937e8397b7fd1cea53eb1756080e0b746057b2b454af6004f6e50fc9bc33a95f",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:8e5148b08956e4dba6b93746dd26da85fe07353b91b785759faa77f80c3d5b47",
+          "build": "gh-47149266487.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-petkit/releases/download/v0.1.0b2/bdh_app_petkit-0.1.0b2-py3-none-any.whl",
+          "sha256": "2f3279f90c64f7f900a350358f66ef6992bb1a860af72cf45e87a897d839634e",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "always",
+          "memory_mb": 192,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Hub icon: violet tile with a paw, like the other apps (#2)",
+          "released_at": "2026-12-03T16:18:34Z",
+          "built_at": "2026-12-03T16:21:55Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/75883004",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "0.1.0b1",
           "kind": "image",
           "channel": "beta",
