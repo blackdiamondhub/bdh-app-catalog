@@ -7,6 +7,33 @@
       "repo": "blackdiamondhub/bdh-app-announcements",
       "versions": [
         {
+          "version": "2.1.0b5",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-announcements@sha256:ef8e2891242e186b345c6e5290e47799efe8fdbfc89a20210d8256b119111d5d",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:bdc532937744201db10bcd0aa2985b1fd0fe2c30e0dd2378b8369a33eefcfb08",
+          "build": "gh-47228605071.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-announcements/releases/download/v2.1.0b5/bdh_app_announcements-2.1.0b5-py3-none-any.whl",
+          "sha256": "ce1c179b722d956a663780f02a57aa71e8a5248c7ba91dffa0fbe8d4aadb899c",
+          "permissions": [
+            "speakers"
+          ],
+          "network": "none",
+          "lifecycle": "on_demand",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Sleep when idle like other apps (2.1.0b5) (#11)\n\nFast wake (BlackDiamondHub#460) brings a cold start to about 2 s, so the\napp no longer needs to hold 96 MB all day for shortcut taps. It uses the\nstandard 10-minute idle rule.",
+          "released_at": "2026-12-03T23:33:44Z",
+          "built_at": "2026-12-03T23:36:10Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76085510",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "2.1.0b4",
           "kind": "image",
           "channel": "stable",
