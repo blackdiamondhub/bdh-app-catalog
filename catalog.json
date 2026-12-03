@@ -5257,6 +5257,31 @@
       "repo": "blackdiamondhub/bdh-app-petkit",
       "versions": [
         {
+          "version": "0.1.0b3",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-petkit@sha256:cc3f171a23408ee532c5e6c060c6bcde186d317b66f8b9bc9f6b7a4a7c679cea",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:8e5148b08956e4dba6b93746dd26da85fe07353b91b785759faa77f80c3d5b47",
+          "build": "gh-47168766870.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-petkit/releases/download/v0.1.0b3/bdh_app_petkit-0.1.0b3-py3-none-any.whl",
+          "sha256": "6719074f21274b945bda712242c1f49065d46c9c463222a6fac72d37df6f1ca4",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "on_demand",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Sleep when idle: on_demand, 128 MB, fresh sync on first read after wake (#3)",
+          "released_at": "2026-12-03T17:59:02Z",
+          "built_at": "2026-12-03T18:02:01Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/75933654",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "0.1.0b2",
           "kind": "image",
           "channel": "beta",
