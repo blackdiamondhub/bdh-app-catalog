@@ -223,9 +223,41 @@
     "cameras": {
       "name": "Cameras",
       "description": "Live camera feeds via go2rtc and UniFi Protect",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b12/cameras/static/cameras/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b13/cameras/static/cameras/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-cameras",
       "versions": [
+        {
+          "version": "2.8.0b13",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-cameras@sha256:c0da3026532d69c0a581f6b6edc3c63505c95093add7d37826aeb61c11811a55",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:8e5148b08956e4dba6b93746dd26da85fe07353b91b785759faa77f80c3d5b47",
+          "build": "gh-47039981707.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-cameras/releases/download/v2.8.0b13/bdh_app_cameras-2.8.0b13-py3-none-any.whl",
+          "sha256": "4f8da55da6795955c6c5824374bfa5a62482791d41aa4e9403c7b2d0b71f1932",
+          "permissions": [
+            "alerts",
+            "events.subscribe:+/state/#",
+            "ha.read:*"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 192,
+          "companions": [
+            "go2rtc",
+            "aec"
+          ],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Popup: drop the low quality stand-in by default (#98) (#107)\n\nA/B at Mercer Island (16 silent rings): pop-ups without it showed video in\n~1.0 s vs ~1.23 s with it, on TCP and UDP alike. Over the last days it\nshowed before the full stream in 5 of 30 pop-ups, by 40-200 ms. ?low=1\nbrings it back; ?low=0 is gone.",
+          "released_at": "2026-12-03T05:04:54Z",
+          "built_at": "2026-12-03T05:06:41Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/75599084",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.8.0b12",
           "kind": "image",
