@@ -5155,6 +5155,38 @@
         }
       ]
     },
+    "petkit": {
+      "name": "Petkit",
+      "description": "PETKIT feeders for BlackDiamondHub",
+      "repo": "blackdiamondhub/bdh-app-petkit",
+      "versions": [
+        {
+          "version": "0.1.0b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-petkit@sha256:92b753ab7740260b972c75a8c9e7141ddbffe94c319f08be27b621a306f923b0",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:8e5148b08956e4dba6b93746dd26da85fe07353b91b785759faa77f80c3d5b47",
+          "build": "gh-47033269163.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-petkit/releases/download/v0.1.0b1/bdh_app_petkit-0.1.0b1-py3-none-any.whl",
+          "sha256": "98d7f73e253b1b022f4b9f274e9ed7e512d863f18d7166dd7d46ad9fcdb53b01",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "always",
+          "memory_mb": 192,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "feat: add PETKIT feeder app with guarded UI and voice controls (#1)\n\nAdd cloud discovery and admin-only account setup, Today/Schedule/History UI, D4 model-gated feeding and schedule editing, single-use screen confirmations, uncached permission checks, no transport retries, durable cooldowns, and regression/browser CI. No home/away participation.",
+          "released_at": "2026-12-03T04:05:47Z",
+          "built_at": "2026-12-03T04:14:29Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/75583424",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        }
+      ]
+    },
     "pizza": {
       "name": "Pagliacci",
       "description": "Order Pagliacci Pizza from the kitchen screen or by voice, half & half done right",
