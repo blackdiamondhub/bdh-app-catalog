@@ -229,7 +229,7 @@
         {
           "version": "2.8.0b14",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-cameras@sha256:4b51ad5517c49bd9d1b0584fe6aaa6de0a082bec267385b7c36799d5b2e6bf71",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:8e5148b08956e4dba6b93746dd26da85fe07353b91b785759faa77f80c3d5b47",
