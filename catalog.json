@@ -250,9 +250,41 @@
     "cameras": {
       "name": "Cameras",
       "description": "Live camera feeds via go2rtc and UniFi Protect",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b18/cameras/static/cameras/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b19/cameras/static/cameras/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-cameras",
       "versions": [
+        {
+          "version": "2.8.0b19",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-cameras@sha256:c2dcfa178a1c4ad40ccc13198c027e96b12814bdbe264fbca3a4a6c8aed619fa",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:a1190b7cc75300bc7788ef30bc2fb0593185fdd775f8aedd9c89adc8eb53f15f",
+          "build": "gh-47393069173.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-cameras/releases/download/v2.8.0b19/bdh_app_cameras-2.8.0b19-py3-none-any.whl",
+          "sha256": "e2045b95974b88ad7e99df99f3bea6d9f3281ddfabf94f620b16d16efbcaebc2",
+          "permissions": [
+            "alerts",
+            "events.subscribe:+/state/#",
+            "ha.read:*"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 192,
+          "companions": [
+            "go2rtc",
+            "aec"
+          ],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Pop-up label: RECONNECTING, 20 px on wall display, drawn dot (2.8.0b19) (#119)\n\n* Pop-up label: RECONNECTING after live, 20 px on wide screens, drawn status dot (#112)\n\n* Speaker at 70 px on wide screens",
+          "released_at": "2026-12-04T17:57:56Z",
+          "built_at": "2026-12-04T18:02:03Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76509059",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.8.0b18",
           "kind": "image",
