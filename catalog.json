@@ -196,9 +196,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-arctic@sha256:13c6cb9317d2c1d01604e17814d655b42be8af83c156c2346318d598d91d8ace",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:8e5148b08956e4dba6b93746dd26da85fe07353b91b785759faa77f80c3d5b47",
-          "build": "gh-47007814223.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-arctic@sha256:db821cdc87dc4f98348e4f2729c05c5b17f739770baeba19052d29ebe781229d",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:00ee705591b0a28e583ee95fe7842a473928d6ffb82604d7ad9af8c945c2e896",
+          "build": "gh-47238023109.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-connector-arctic/releases/download/v0.1.0b2/bdh_connector_arctic-0.1.0b2-py3-none-any.whl",
           "sha256": "b2beb9c938175fe04949ca2bf515e4b95f20a841a9c78ef63f834e09f84d7853",
           "permissions": [
@@ -212,9 +212,9 @@
           "custom_base": false,
           "changelog": "fix: end the stream cleanly when stopped mid-read (0.1.0b2) (#1)\n\nStopping a link (settings change or shutdown) closed the WebSocket under a blocked recv, which then crashed the link thread with AttributeError. recv now raises ConnectionError for a closed stream, so the session ends normally. Also normalizes the sources to LF.",
           "released_at": "2026-12-03T00:58:29Z",
-          "built_at": "2026-12-03T01:01:36Z",
+          "built_at": "2026-12-04T00:44:16Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/75522924",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76110497",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -5859,9 +5859,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-rheem_hpwh@sha256:2f55f2f46bb3ede21f9169f88f912a487a4c10f58974758ff8dfbc4072062271",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:8e5148b08956e4dba6b93746dd26da85fe07353b91b785759faa77f80c3d5b47",
-          "build": "gh-47060827922.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-rheem_hpwh@sha256:cb0333d9a6bea2b4bcd83290fdc28e26320c6de91576e51b8c39a4c534c625db",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:00ee705591b0a28e583ee95fe7842a473928d6ffb82604d7ad9af8c945c2e896",
+          "build": "gh-47238023109.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-connector-rheem-hpwh/releases/download/v0.1.0b3/bdh_connector_rheem_hpwh-0.1.0b3-py3-none-any.whl",
           "sha256": "b99ca4146c0843ce688f38533e15e2e43590139586b1bed8462b849a43ed767c",
           "permissions": [
@@ -5875,9 +5875,9 @@
           "custom_base": false,
           "changelog": "Headless: run without Django on the SDK's headless runtime (0.1.0b3) (#2)\n\nPluginSpec(headless=True) with bdh-sdk 0.61.0b1: the runtime serves the\nconnector's /_bdh/ endpoints without importing Django (about 35 MB RSS instead\nof 58 MB). apps.py (the Django AppConfig) is gone; CI and release use the beta\nSDK (sdk_ref v0.61.0b1).",
           "released_at": "2026-12-02T22:54:18Z",
-          "built_at": "2026-12-03T07:48:53Z",
+          "built_at": "2026-12-04T00:44:26Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/75650364",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76110525",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
