@@ -7661,6 +7661,34 @@
       "repo": "blackdiamondhub/bdh-app-timers",
       "versions": [
         {
+          "version": "2.2.0b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-timers@sha256:351bb4153c8b5ddfef4515de85f2b418dc190c9ae8fbb770f87ed42a133d376b",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:e6bf0d2cc97c5432a2886cf5bb8cfdcf2ba65dde64fb9f77e2bb4d0aa22d650e",
+          "build": "gh-47254106778.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-timers/releases/download/v2.2.0b1/bdh_app_timers-2.2.0b1-py3-none-any.whl",
+          "sha256": "61e642cc3403a6c9e8c87dfacab97adcb0d47957e855387a889e66905f1741a5",
+          "permissions": [
+            "alerts",
+            "speakers"
+          ],
+          "network": "none",
+          "lifecycle": "on_demand",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Sleep when no timer is running (2.2.0b1) (#19)\n\n* On-demand: hold the app awake while a timer runs or rings (2.2.0b1)\n\n\n* Tick the ring on time in the hold test\n\n---------",
+          "released_at": "2026-12-04T01:29:20Z",
+          "built_at": "2026-12-04T02:47:33Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76153824",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "2.1.1b2",
           "kind": "image",
           "channel": "stable",
