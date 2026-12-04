@@ -194,7 +194,7 @@
         {
           "version": "0.1.0b2",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-arctic@sha256:db821cdc87dc4f98348e4f2729c05c5b17f739770baeba19052d29ebe781229d",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:00ee705591b0a28e583ee95fe7842a473928d6ffb82604d7ad9af8c945c2e896",
