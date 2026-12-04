@@ -326,5 +326,107 @@ class ChannelTest(unittest.TestCase):
         self.assertEqual(catalog["apps"]["demo"]["versions"][0]["channel"], "stable")
 
 
+BASE3 = f"{bc.BASE_REPO}@sha256:{'3' * 64}"
+
+
+class ChannelBaseTest(unittest.TestCase):
+    """Stable versions build on the stable base (hub-api-N, a final bdh-sdk);
+    beta versions on the beta base (hub-api-N-beta, maybe a pre-release SDK)."""
+    REPO = f"{bc.ORG}/bdh-app-demo"
+
+    def beta(self, version="2.1.0b1", **extra):
+        return image_entry(version=version, **{"digest": "b", "channel": "beta", **extra})
+
+    def assert_channel_bases(self, catalog, bases, plan):
+        versions = {v["version"]: v for app in catalog["apps"].values() for v in app["versions"]}
+        for item in plan:
+            version = item["tag"].removeprefix("v")
+            channel = bc.channel(versions[version]) if version in versions else bc.channel_for(version)
+            self.assertEqual(item["base"], bases[channel], item)
+            if channel == bc.STABLE:
+                self.assertNotEqual(bc.digest(item["base"]), bc.digest(bases[bc.BETA]), item)
+
+    def test_stable_versions_are_never_planned_onto_the_beta_base(self):
+        bases = {bc.STABLE: BASE1, bc.BETA: BASE2}
+        cases = [
+            (catalog_with(demo=[self.beta(), image_entry()]), {}),
+            (catalog_with(demo=[self.beta(base=BASE3), image_entry(base=BASE3)]), {}),
+            (catalog_with(demo=[image_entry(base=BASE2)]), {}),
+            (catalog_with(demo=[self.beta(channel="stable", base=BASE2), image_entry()]), {}),
+            (catalog_with(demo=[image_entry()]), {self.REPO: ["v2.0.1", "v2.1.0b1"]}),
+            (catalog_with(demo=[image_entry()]), {self.REPO: ["v2.0.0", "v2.1.0b1"]}),
+            (catalog_with(), {self.REPO: "v1.0.0"}),
+        ]
+        for catalog, releases in cases:
+            for rebuild_all in (False, True):
+                plan = builder.plan(catalog, bases, releases, rebuild_all=rebuild_all)
+                self.assert_channel_bases(catalog, bases, plan)
+
+        # A stable version that was (wrongly) built on the beta base moves back to the stable one.
+        plan = builder.plan(catalog_with(demo=[image_entry(base=BASE2)]), bases, {})
+        self.assertEqual([(i["tag"], i["reason"], i["base"]) for i in plan], [("v2.0.0", "rebuild", BASE1)])
+        # A promoted pre-release is stable: it follows the stable base, not the beta one.
+        promoted = catalog_with(demo=[self.beta(channel="stable", base=BASE2), image_entry()])
+        self.assertEqual([(i["tag"], i["base"]) for i in builder.plan(promoted, bases, {})], [("v2.1.0b1", BASE1)])
+        # New releases: a final release on the stable base, a pre-release on the beta base.
+        plan = builder.plan(catalog_with(demo=[image_entry()]), bases, {self.REPO: ["v2.0.1", "v2.1.0b1"]})
+        self.assertEqual([(i["tag"], i["base"]) for i in plan], [("v2.0.1", BASE1)])
+        plan = builder.plan(catalog_with(demo=[image_entry()]), bases, {self.REPO: ["v2.0.0", "v2.1.0b1"]})
+        self.assertEqual([(i["tag"], i["base"]) for i in plan], [("v2.1.0b1", BASE2)])
+
+    def test_beta_versions_follow_the_beta_base(self):
+        catalog = catalog_with(demo=[self.beta(), image_entry()])
+        plan = builder.plan(catalog, {bc.STABLE: BASE1, bc.BETA: BASE3}, {})
+        self.assertEqual([(i["tag"], i["reason"], i["base"]) for i in plan], [("v2.1.0b1", "rebuild", BASE3)])
+
+    def test_no_rebuilds_while_each_channel_is_on_its_base(self):
+        catalog = catalog_with(demo=[self.beta(base=BASE2), image_entry()],
+                               other=[image_entry("other")])
+        self.assertEqual(builder.plan(catalog, {bc.STABLE: BASE1, bc.BETA: BASE2}, {}), [])
+        # The beta base moving (a new pre-release SDK) touches only beta versions.
+        plan = builder.plan(catalog, {bc.STABLE: BASE1, bc.BETA: BASE3}, {})
+        self.assertEqual([(i["app"], i["tag"], i["base"]) for i in plan], [("demo", "v2.1.0b1", BASE3)])
+        # The old org's name for the same stable base is no reason to rebuild.
+        old_org = BASE1.replace(f"/{bc.ORG}/", "/blackdiamondlodge/")
+        self.assertEqual(builder.plan(catalog, {bc.STABLE: old_org, bc.BETA: BASE2}, {}), [])
+
+    def test_current_bases_falls_back_to_stable_without_a_beta_tag(self):
+        class Reg:
+            def __init__(self, tags, error="HTTP 404"):
+                self.tags, self.error = tags, error
+
+            def digest(self, ref):
+                tag = ref.rsplit(":", 1)[1]
+                if tag not in self.tags:
+                    raise registry.RegistryError(f"{ref}: {self.error}")
+                return self.tags[tag]
+
+        one, two = f"sha256:{'1' * 64}", f"sha256:{'2' * 64}"
+        api = f"hub-api-{builder.HUB_API}"
+        self.assertEqual(builder.current_bases(Reg({api: one, f"{api}-beta": two})),
+                         {bc.STABLE: BASE1, bc.BETA: BASE2})
+        self.assertEqual(builder.current_bases(Reg({api: one})), {bc.STABLE: BASE1, bc.BETA: BASE1})
+        with self.assertRaises(registry.RegistryError):
+            builder.current_bases(Reg({api: one}, error="HTTP 500"))
+
+    def test_pr_validation_keeps_stable_versions_on_the_stable_base(self):
+        check = validate.check_stable_bases
+        base = catalog_with(demo=[self.beta(base=BASE2), image_entry()])
+        promoted = copy.deepcopy(base)
+        promote.promote(promoted, "demo", "2.1.0b1")
+        self.assertTrue(any("stable runtime base" in e for e in check(promoted, base, BASE1)))
+        self.assertEqual(check(promoted, base, BASE2), [])
+        rebuilt_on_beta = catalog_with(demo=[self.beta(base=BASE2), image_entry(digest="e", base=BASE2)])
+        self.assertTrue(any("stable runtime base" in e for e in check(rebuilt_on_beta, base, BASE1)))
+        rebuilt = catalog_with(demo=[self.beta(base=BASE3), image_entry(digest="e", base=BASE1)])
+        self.assertEqual(check(rebuilt, base, BASE1), [])
+        added = catalog_with(demo=[image_entry("demo", "2.2.0", digest="c", base=BASE2), self.beta(base=BASE2),
+                                   image_entry()])
+        self.assertTrue(any("2.2.0" in e for e in check(added, base, BASE1)))
+        # Untouched stable versions on older bases are left alone.
+        self.assertEqual(check(base, base, BASE3), [])
+        self.assertEqual(check(base, None, BASE3), [])
+
+
 if __name__ == "__main__":
     unittest.main()

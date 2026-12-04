@@ -27,7 +27,10 @@ without ``--base``), checks their sha256, that the wheel's PluginSpec id and
 version match the entry, and runs ``gh attestation verify`` for versions
 that carry an attestation. For image entries it also verifies the image's
 attestation (signer: the builder workflow), its app/version labels, and that
-its layers start with its base's layers.
+its layers start with its base's layers. With ``--pr`` it also requires a
+version that becomes stable (added or promoted), and a stable version that is
+rebuilt, to be on the current stable runtime base
+(``bdh-app-runtime:hub-api-<N>``, never a pre-release bdh-sdk).
 """
 import argparse
 import json
@@ -225,6 +228,32 @@ def check_pr(catalog, base):
     return errors
 
 
+def check_stable_bases(catalog, base, stable_base):
+    """Rules for a pull request: a version that becomes stable (added,
+    promoted) or a stable version that is rebuilt must sit on the current
+    stable runtime base (bdh-app-runtime:hub-api-<N>, which only carries a
+    final bdh-sdk). The beta base may carry a pre-release SDK; a version built
+    on it reaches stable hubs only once rebuilt on the stable base."""
+    if base is None:
+        return []
+    errors = []
+    old = {(app_id, v["version"]): v for app_id, app in base.get("apps", {}).items()
+           for v in app.get("versions", [])}
+    for app_id, _app, v in changed_versions(catalog, base):
+        if not bc.is_image(v) or v.get("yanked") or bc.channel(v) != bc.STABLE:
+            continue
+        o = old.get((app_id, v["version"]))
+        if o is not None and bc.is_image(o) and bc.channel(o) == bc.STABLE \
+                and bc.digest(o["base"]) == bc.digest(v["base"]):
+            continue
+        if bc.digest(v["base"]) != bc.digest(stable_base):
+            errors.append(f"{app_id} {v['version']}: a stable version must be built on the stable runtime base "
+                          f"(bdh-app-runtime:hub-api-N, now {stable_base}), not {v['base']}: the beta base may carry "
+                          "a pre-release bdh-sdk. A beta built on it can be promoted once the SDK release is final "
+                          "and the builder has rebuilt it on the new base")
+    return errors
+
+
 def check_image(app_id, v, reg):
     """The registry side of an image entry: labels and the base layer prefix."""
     try:
@@ -344,6 +373,9 @@ def main(argv=None):
         errors += check_pr(catalog, base)
     if not errors and args.network:
         errors += check_network(catalog, base)
+    if not errors and args.pr and args.network:
+        import builder
+        errors += check_stable_bases(catalog, base, builder.current_bases()[bc.STABLE])
 
     for err in errors:
         print(f"::error file=catalog.json::{err}" if "GITHUB_ACTIONS" in os.environ else err)

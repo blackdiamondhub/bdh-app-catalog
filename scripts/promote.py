@@ -8,6 +8,11 @@ rebuild. Run it through .github/workflows/promote.yml, which opens the PR:
 
     gh workflow run promote.yml -f app=weather -f version=2.3.0b1
     python scripts/promote.py weather 2.3.0b1          # locally
+
+The PR's validation only passes if the version is built on the stable runtime
+base (bdh-app-runtime:hub-api-<N>): a beta built on hub-api-<N>-beta while that
+carries a pre-release bdh-sdk waits for the final SDK (and the builder's
+rebuild onto it) before it can be promoted.
 """
 import argparse
 import sys

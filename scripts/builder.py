@@ -2,13 +2,15 @@
 """The catalog side of the platform image builder (.github/workflows/build.yml).
 
     builder.py plan [--apps a,b] [--rebuild-all]
-        Decide what to build. Prints {"base": ..., "include": [...]} for a
-        job matrix: per app repo, the newest release that publishes
-        bdh-app.json and isn't in the catalog yet ("new"; GitHub
-        pre-releases count, so betas are built too), plus the newest image
-        version of each channel (stable, and beta if newer) whose base is
-        not the current bdh-app-runtime:hub-api-<N> ("rebuild").
-        --rebuild-all rebuilds each channel's newest image version.
+        Decide what to build. Prints {"bases": {"stable": ..., "beta": ...},
+        "include": [...]} for a job matrix: per app repo, the newest release
+        that publishes bdh-app.json and isn't in the catalog yet ("new";
+        GitHub pre-releases count, so betas are built too), plus the newest
+        image version of each channel (stable, and beta if newer) whose base
+        is not its channel's current base ("rebuild"). Stable versions use
+        bdh-app-runtime:hub-api-<N>, which only ever carries a final
+        bdh-sdk; beta versions use hub-api-<N>-beta. Each item names its
+        "base". --rebuild-all rebuilds each channel's newest image version.
 
     builder.py entry --artifacts DIR --repo R --tag T --image REF@DIGEST \\
             --base REF@DIGEST --build ID --attestation-url URL -o entry.json
@@ -113,11 +115,19 @@ def _short(repo):
     return repo.split("/", 1)[1]
 
 
-def plan(catalog, base, releases, apps=None, rebuild_all=False):
+def plan(catalog, bases, releases, apps=None, rebuild_all=False):
     """``releases`` maps repo -> the tags that publish bdh-app.json (the
     newest stable release and the newest pre-release; a single tag is
     accepted too). At most one new version per app is planned per run,
-    stable first; the next run picks up the other."""
+    stable first; the next run picks up the other.
+
+    ``bases`` maps channel -> runtime base (see current_bases(); a single
+    ref is used for both). A version is built on, and compared against, the
+    base of its channel, so a stable version never lands on the beta base
+    (which may carry a pre-release bdh-sdk). Each planned item carries its
+    ``base``."""
+    if isinstance(bases, str):
+        bases = {bc.STABLE: bases, bc.BETA: bases}
     include = []
     # Keyed by repo name without the org: entries made before the org rename
     # name the old org, the release list names the new one.
@@ -153,7 +163,8 @@ def plan(catalog, base, releases, apps=None, rebuild_all=False):
                and not any(v["version"] == t.removeprefix("v") for v in old["versions"])]
         if new:
             tag = min(new, key=lambda t: bc.is_prerelease(t.removeprefix("v")))
-            include.append({"repo": repo, "tag": tag, "app": app_id, "reason": "new"})
+            include.append({"repo": repo, "tag": tag, "app": app_id, "reason": "new",
+                            "base": bases[bc.channel_for(tag.removeprefix("v"))]})
     planned = {_short(i["repo"]) for i in include}
     for app_id, app in sorted(catalog["apps"].items()):
         if _short(app["repo"]) in planned or not selected(app["repo"], app_id):
@@ -170,16 +181,32 @@ def plan(catalog, base, releases, apps=None, rebuild_all=False):
                 if newest not in targets:
                     targets.append(newest)
         for newest in targets:
+            # The entry's channel, not its version: a promoted pre-release is stable.
+            base = bases[bc.channel(newest)]
             # By digest: a base under the old org is the same image.
             if rebuild_all or bc.digest(newest["base"]) != bc.digest(base):
                 include.append({"repo": bc.repo_with_org(app["repo"], bc.ORG), "tag": f"v{newest['version']}", "app": app_id,
-                                "reason": "rebuild"})
+                                "reason": "rebuild", "base": base})
     return include
 
 
-def current_base(reg=None):
+def current_bases(reg=None):
+    """The runtime base per channel, by digest: stable versions build on
+    bdh-app-runtime:hub-api-<N> (always a final bdh-sdk), beta versions on
+    hub-api-<N>-beta (falls back to hub-api-<N> while that tag doesn't exist)."""
     reg = reg or registry.Registry()
-    return f"{bc.BASE_REPO}@{reg.digest(f'{bc.BASE_REPO}:hub-api-{HUB_API}')}"
+
+    def resolve(tag):
+        return f"{bc.BASE_REPO}@{reg.digest(f'{bc.BASE_REPO}:{tag}')}"
+
+    stable = resolve(f"hub-api-{HUB_API}")
+    try:
+        beta = resolve(f"hub-api-{HUB_API}-beta")
+    except registry.RegistryError as exc:
+        if "HTTP 404" not in str(exc):
+            raise
+        beta = stable
+    return {bc.STABLE: stable, bc.BETA: beta}
 
 
 def app_info(wheel):
@@ -317,15 +344,15 @@ def main(argv=None):
 
     if args.cmd == "plan":
         catalog = bc.load_catalog(args.catalog)
-        base = current_base()
+        bases = current_bases()
         releases = {}
         for repo in app_repos():
             tags = latest_releases(repo)
             if tags:
                 releases[repo] = tags
         apps = [a.strip() for a in args.apps.split(",") if a.strip()]
-        include = plan(catalog, base, releases, apps, args.rebuild_all)
-        print(json.dumps({"base": base, "include": include}))
+        include = plan(catalog, bases, releases, apps, args.rebuild_all)
+        print(json.dumps({"bases": bases, "include": include}))
     elif args.cmd == "entry":
         Path(args.output).write_text(json.dumps(make_entry(args), indent=2) + "\n", encoding="utf-8")
         print(f"wrote {args.output}")
