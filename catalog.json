@@ -250,9 +250,41 @@
     "cameras": {
       "name": "Cameras",
       "description": "Live camera feeds via go2rtc and UniFi Protect",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b15/cameras/static/cameras/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b16/cameras/static/cameras/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-cameras",
       "versions": [
+        {
+          "version": "2.8.0b16",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-cameras@sha256:128deef845993b2dafc53de706876d5f0dde79f19165759cba6737c686291b72",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:a1190b7cc75300bc7788ef30bc2fb0593185fdd775f8aedd9c89adc8eb53f15f",
+          "build": "gh-47376576634.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-cameras/releases/download/v2.8.0b16/bdh_app_cameras-2.8.0b16-py3-none-any.whl",
+          "sha256": "5d7164849b110de8d11f0fe61b59a766ef21ab8171f6749166899578f5a93153",
+          "permissions": [
+            "alerts",
+            "events.subscribe:+/state/#",
+            "ha.read:*"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 192,
+          "companions": [
+            "go2rtc",
+            "aec"
+          ],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Pop-up poster: keep the blur, drop the A/B switches (#109) (#111)\n\nA/B on the MI UC Display (36 silent rings, 12 randomised blocks): the blurred\nstand-in reached live video as fast as black (median push->visible 1398 vs\n1414 ms, p=0.59) with the same startup drops (5 vs 4 median, p=0.9). The old\nsharp still was ~90 ms slower (p=0.02), from its ~52 KB inline payload.\nKeep blur as the only poster; ?poster=none stays for black. ?poster=sharp is\nremoved. 2.8.0b16.",
+          "released_at": "2026-12-04T16:27:23Z",
+          "built_at": "2026-12-04T16:31:40Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76465861",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.8.0b15",
           "kind": "image",
