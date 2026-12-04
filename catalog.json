@@ -250,9 +250,41 @@
     "cameras": {
       "name": "Cameras",
       "description": "Live camera feeds via go2rtc and UniFi Protect",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b14/cameras/static/cameras/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b15/cameras/static/cameras/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-cameras",
       "versions": [
+        {
+          "version": "2.8.0b15",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-cameras@sha256:d356bdc3d9c8ba0a77ed5143148b99099693b10fc07722c2e2785d7ddd6dfc36",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:a1190b7cc75300bc7788ef30bc2fb0593185fdd775f8aedd9c89adc8eb53f15f",
+          "build": "gh-47367820533.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-cameras/releases/download/v2.8.0b15/bdh_app_cameras-2.8.0b15-py3-none-any.whl",
+          "sha256": "ec50b278bd1e05f1a65569e13ae5a903640402a9cb0975f7d2f7efd19797717b",
+          "permissions": [
+            "alerts",
+            "events.subscribe:+/state/#",
+            "ha.read:*"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 192,
+          "companions": [
+            "go2rtc",
+            "aec"
+          ],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Pop-up opens on a blurred stand-in, not a sharp stale still (#109) (#110)\n\nThe doorbell pop-up painted the cached 640 px live still until video\narrived. It now paints a 32 px, Gaussian-blurred copy that the browser\nstretches (no CSS filter, so no per-frame cost), and removes it the\nmoment any player first shows video, so nothing sits under live video\nand a reconnect never brings it back.\n\n- frames.live_derived caches the blur against the exact live still; a\n  refresh, expiry, eviction or clear never serves an old blur and a late\n  conversion never replaces a newer one. One conversion at a time.\n- Cold/expired cache or a bad still: black (and warm once), never the\n  source or an error. ?poster=none does no poster work.\n- ?poster=none|sharp, ?perf=N and ?trial= are A/B switches for #109;\n  sharp goes once the default is decided.\n- Cameras page posters are unchanged.\n\nVersion 2.8.0b15.",
+          "released_at": "2026-12-04T15:40:12Z",
+          "built_at": "2026-12-04T15:44:16Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76442791",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.8.0b14",
           "kind": "image",
