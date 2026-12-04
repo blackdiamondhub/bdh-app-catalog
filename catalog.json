@@ -5555,6 +5555,31 @@
       "repo": "blackdiamondhub/bdh-app-petkit",
       "versions": [
         {
+          "version": "0.2.0b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-petkit@sha256:4e03df2fc752fedfea02614b69a7f5ba39ca91d937e5aa41500ca32aa71ebc2c",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:abf0fb7cbb7fda9fafcf8100187d2c080eb7cce7bf73b1f246b9f96a5a4e3f30",
+          "build": "gh-47444506293.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-petkit/releases/download/v0.2.0b1/bdh_app_petkit-0.2.0b1-py3-none-any.whl",
+          "sha256": "afd40073f8a0c814d36d6e3aefccf9c6fab92c3dace82df803d817143343f0d1",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "on_demand",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Petkit: inline amounts + 3-second hold feed (0.2.0b1) (#6)\n\n* Petkit: inline amounts and 3-second hold feed (0.2.0b1)\n\nManual feed is now one gesture: five inline portion chips (cups underneath,\ndefault = last amount) and one SDK data-bdh-hold bar button (3 s). The\nconfirm dialogs are gone. The voice confirm page uses the same hold.\n\n- Server: POST feed/ with single-use claim, expiry and 2-minute cooldown\n  (cooldown_until in state); DeviceGate.last_portions; low food allowed.\n- UI: cooldown countdown replaces the button, low-food warning, night theme,\n  no instructional text.\n- Fixes: Online badge class clash, \"Not measured grams\", repeated model\n  name, sub-16px kiosk text, 47 px phone tab, phone overflow.\n- Tests for each bug class (class-prefix guard, forbidden phrases, font\n  floor, touch size, overflow), cups formatting, default amount, cooldown,\n  reuse; Playwright mouse hold tests.\n- CI pins sdk_ref v0.63.0b1 (hold component).\n\nRefs #5\n\n* Pin the hub zone in the night-theme test (hub CI runs in another zone)\n\nRefs #5\n\n* Address PR #6 review (reviewer R1-R9, UX A-H)\n\n- Feed intent bound to feeder/account/amount (HMAC scope), single-use\n  intent draft, compare-and-set cooldown: at most one cloud send on\n  replay, restart, settings change and concurrent Today/voice clients\n- Voice drafts bound to the first screen session that opens them\n- Unknown food warns, never blocks (cached and live preflight)\n- Cooldown reconciled across surfaces: status polling, stale-response\n  guard, hold cancelled when feeding becomes unavailable\n- last_portions recorded only at send stage; picked amount per feeder\n- Strict no-send contract (err only on recognised app no-send reply,\n  else maybe) with toasts on both surfaces\n- Chromium 134 fallbacks (replaceChildren, AbortController); touch/pen\n  hold and cancel tests\n- \"Today\" computed in the feeder's zone; schedule shows the zone label;\n  Updated/history times in hub zone\n- Day hold uses SDK hub blue; amber Unknown food; voice food line and\n  spoken sentence; \"1 meal\"; phone facts as rows; voice Cancel aligned;\n  320 px feed heading on one line\n- UI guards: chip width at all phone widths, model-name dedupe, badge\n  contrast, voice warning spacing\n\nRefs #5\n\n* Tests: use America/Los_Angeles; BC is permanent UTC-7 in current tzdata\n\nRefs #5\n\n* Release the cooldown after a definite no-send preflight refusal\n\nA refusal guaranteed to have sent nothing (state never reached sending)\ngives the 2-minute cooldown back, only if the gate still holds this\nclaim. Accepted and uncertain outcomes keep it. Document the accepted\nfirst-opener limit on voice drafts.\n\nRefs #5\n\n* Refs #5: cooldown release only on atomic checking->rejected; cooldown for feeds only; new PetKit icon",
+          "released_at": "2026-12-04T23:07:20Z",
+          "built_at": "2026-12-04T23:12:01Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76637020",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "0.1.0b4",
           "kind": "image",
           "channel": "beta",
