@@ -8547,6 +8547,36 @@
       "repo": "blackdiamondhub/bdh-app-voice",
       "versions": [
         {
+          "version": "0.3.0b13",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-voice@sha256:74f59e10102e74475dca27bd736ad947bb5c8b15b94a09c807755d8ce85d779f",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:abf0fb7cbb7fda9fafcf8100187d2c080eb7cce7bf73b1f246b9f96a5a4e3f30",
+          "build": "gh-47447314581.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-voice/releases/download/v0.3.0b13/bdh_app_voice-0.3.0b13-py3-none-any.whl",
+          "sha256": "09a61012f89c4e4eeb546888cf5e7c0e6a483bc532e83830af0eadcf5c3815de",
+          "permissions": [
+            "assistant.control",
+            "events.subscribe:sentinel/sync",
+            "stays.read",
+            "tools"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 256,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "AI review: fix Speech alternates and no-words labels (0.3.0b13) (#29)\n\n* voice 0.3.0b13: AI review reads live Speech results; no-words clips that woke the assistant need you\n\n- Azure Speech sends low-confidence other guesses (NBest[1:]) with words even\n  under InitialSilenceTimeout. b12 rejected those as unreadable (4 errors on MI).\n  The transcript is now DisplayText + NBest[0]; other guesses are only used to\n  keep a clip from a negative when one sounds like the wake phrase.\n- decide(): a clip with no words is Needs you unless score < 0.5, not fired and\n  no conversation, however quiet it is (f382dc8f, quiet + fired, was labelled false).\n- AI_VERSION 4: b12's AI verdicts and labels are dropped and redone; human labels kept.\n- Live payload fixtures from the MI clips; tests for both regressions.\n\n* voice 0.3.0b13: other guesses veto a negative in any form; verbatim live inventory; UX strings\n\n- Review blocker 1: an other guess's Display, Lexical, ITN and MaskedITN all count\n  for the near-miss check (the wake phrase in Lexical alone no longer ends up false).\n  A guess only stops a negative: it is never the transcript, never a true wake,\n  and never changes another decision.\n- Review blocker 2: voice/tests/speech_live.py lists all 28 recorded calls by shape\n  (6 shapes: message sequence, status, NBest entries, fields with words) and holds\n  a verbatim call of every shape; tests replay them message by message.\n- UX: 'then you spoke' replaces 'a conversation followed'; the detector line gives\n  the score as a percent, rounded like the Score column; new About paragraph.",
+          "released_at": "2026-12-04T23:28:31Z",
+          "built_at": "2026-12-04T23:32:23Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76644234",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "0.3.0b12",
           "kind": "image",
           "channel": "beta",
