@@ -98,6 +98,21 @@ class CatalogTest(unittest.TestCase):
         self.assertIn("displays.read", catalog["apps"]["demo"]["versions"][0]["permissions"])
         self.assertEqual(validate.check_schema(catalog), [])
 
+    def test_contract_read_permissions(self):
+        # reads:<contract id> (bdh_sdk PluginSpec reads=[{"contract", "why"}]).
+        plugin = ("from bdh_sdk import PluginSpec\n"
+                  "spec = PluginSpec(id=\"demo\", app=\"demo\", permissions=[\"alerts\"])\n")
+        catalog = self.add(make_wheel(self.tmp.name, plugin=plugin))
+        perms = catalog["apps"]["demo"]["versions"][0]["permissions"]
+        for good in ("reads:calendar.upcoming/1", "reads:flights.upcoming/12", "reads:a.b_c.d/0"):
+            perms[:] = [good]
+            self.assertEqual(validate.check_schema(catalog), [], good)
+        for bad in ("reads:calendar/1", "reads:calendar.upcoming", "reads:Calendar.upcoming/1",
+                    "reads:calendar.upcoming/v1", "reads:1cal.upcoming/1", "reads:calendar.up-coming/1",
+                    "reads:", "reads:calendar.upcoming/1/2"):
+            perms[:] = [bad]
+            self.assertTrue(validate.check_schema(catalog), bad)
+
     @staticmethod
     def schema_enums(field):
         schema = json.loads((Path(__file__).resolve().parents[1] / "schema" / "catalog.schema.json").read_text())
