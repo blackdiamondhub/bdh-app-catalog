@@ -5395,6 +5395,31 @@
       "repo": "blackdiamondhub/bdh-app-petkit",
       "versions": [
         {
+          "version": "0.1.0b4",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-petkit@sha256:7c8da8b2557d37aa114656ad2a6cf8054dd5b9930c18d726c92d8a3c68701309",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:a1190b7cc75300bc7788ef30bc2fb0593185fdd775f8aedd9c89adc8eb53f15f",
+          "build": "gh-47349566987.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-petkit/releases/download/v0.1.0b4/bdh_app_petkit-0.1.0b4-py3-none-any.whl",
+          "sha256": "7c9dcf6e1179329bd31f3b29bff8832cc311c123392723a453d8fb3297e9f62a",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "on_demand",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Fix PETKIT sign-in status and device sync (0.1.0b4) (#4)\n\n- StrictClient._prepare_tasks accepted no device_id, so pypetkitapi 1.31.1\n  crashed with TypeError on every refresh: device reads never worked.\n- Unexpected worker errors now keep the binding, so the page shows the error\n  instead of a vague \"waiting for discovery\".\n- Settings feeder list and the app page show the account sign-in state.\n- Email is a plain (visible) setting; falls back to the old secret.\n- Test: every override must accept every call signature of the pinned\n  library, plus a real upstream refresh through our tasks.",
+          "released_at": "2026-12-04T14:00:01Z",
+          "built_at": "2026-12-04T14:03:06Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76397873",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "0.1.0b3",
           "kind": "image",
           "channel": "beta",
