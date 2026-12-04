@@ -8,7 +8,9 @@ for that version, each repo holds one app id, image entries name
 blackdiamondhub), and a hub API 2+ version is
 an image (a hub API 2+ wheel may only remain as a yanked entry), and a
 pre-release version (aN/bN/rcN) declares its ``channel`` while a final
-version is never beta.
+version is never beta. App names are plain text and not made up from the id
+(``DEFAULT_NAME_OK`` lists the ids whose id-derived name is right; while
+``ENFORCE_NAMES`` is off that rule only warns).
 
 ``--base OLD.json`` also enforces immutability: a published version keeps its
 wheel_url, sha256 and manifest and is never removed (set ``yanked``
@@ -48,6 +50,21 @@ import registry  # noqa: E402
 
 # Fields of a published version that may still change.
 MUTABLE = {"changelog", "yanked", "attestation"}
+
+# App names are curated (scripts/set_name.py, build.yml -f name=): a name
+# that is only the id reformatted ("Sunpeaks Events", "Rheem Hpwh") is a
+# placeholder the builder made up. These ids were checked and their
+# id-derived name IS the right one. Add an id here only after checking the
+# brand's own casing.
+DEFAULT_NAME_OK = frozenset({
+    "announcements", "cameras", "feedback", "fireplace", "flights", "gemstone",
+    "inventory", "lift_status", "pagliacci", "restaurants", "sentinel", "shuttle",
+    "speakers", "stays", "timers", "vacation_mode", "voice", "weather",
+})
+
+# While False, id-derived names are warnings, not errors (the renames land
+# first, one app per PR; then this flips to True).
+ENFORCE_NAMES = False
 
 # Ids the hub keeps for itself (vault and settings owner "hub", built-in
 # Django apps). Mirrors broker.models.RESERVED_APP_IDS in BlackDiamondHub.
@@ -131,6 +148,27 @@ def check_semantics(catalog):
         if keys != sorted(keys, reverse=True):
             errors.append(f"{app_id}: versions must be ordered newest first")
     return errors
+
+
+def check_names(catalog):
+    """Display names: plain text, and not made up from the id unless the id
+    is in DEFAULT_NAME_OK. Offline: needs nothing but catalog.json, so it
+    also covers metadata-only PRs (renames). Retired apps are skipped."""
+    problems = []
+    for app_id, app in catalog.get("apps", {}).items():
+        if bc.retired(app):
+            continue
+        name = app.get("name", "")
+        problem = bc.name_problem(name)
+        if problem:
+            problems.append(f"{app_id}: {problem}")
+        elif bc.id_derived(app_id, name) and app_id not in DEFAULT_NAME_OK:
+            problems.append(
+                f"{app_id}: name {name!r} is made up from the id; give it its brand name "
+                f"(existing app: gh workflow run rename.yml -f app={app_id} -f name=...; new app: "
+                f"gh workflow run build.yml -f apps={app_id} -f name=...), or, if {name!r} is right, "
+                f"add {app_id!r} to DEFAULT_NAME_OK in scripts/validate.py")
+    return problems
 
 
 def check_immutable(catalog, base):
@@ -361,6 +399,13 @@ def main(argv=None):
     errors = check_schema(catalog)
     if not errors:
         errors += check_semantics(catalog)
+    warnings = []
+    if not errors:
+        names = check_names(catalog)
+        # Empty or markup names are always errors; id-derived ones wait for the gate.
+        hard = [n for n in names if "made up from the id" not in n]
+        errors += hard + ([n for n in names if n not in hard] if ENFORCE_NAMES else [])
+        warnings = [] if ENFORCE_NAMES else [n for n in names if n not in hard]
     if not errors:
         text = Path(args.catalog).read_text(encoding="utf-8")
         if text != bc.render_catalog(json.loads(text)):
@@ -377,6 +422,8 @@ def main(argv=None):
         import builder
         errors += check_stable_bases(catalog, base, builder.current_bases()[bc.STABLE])
 
+    for warn in warnings:
+        print(f"::warning file=catalog.json::{warn}" if "GITHUB_ACTIONS" in os.environ else f"warning: {warn}")
     for err in errors:
         print(f"::error file=catalog.json::{err}" if "GITHUB_ACTIONS" in os.environ else err)
     if errors:

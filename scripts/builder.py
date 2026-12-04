@@ -253,14 +253,20 @@ def make_entry(args):
         "built_at": now(),
         "attestation": {"url": args.attestation_url, "signer_workflow": bc.BUILDER_WORKFLOW},
     }
+    # The name only seeds a NEW app (see apply): a curated name given to the
+    # build (build.yml -f name=), else the first tile's title, else the id.
+    name = (getattr(args, "name", "") or "").strip()
+    if name and bc.name_problem(name):
+        raise SystemExit(f"--name {name!r}: {bc.name_problem(name)}")
     app = {
-        "name": info.get("title") or config["id"].replace("_", " ").title(),
+        "name": name or info.get("title") or bc.default_name(config["id"]),
         "description": _description(info.get("summary") or ""),
         "repo": args.repo,
     }
     if info.get("icon_path"):
         app["icon"] = f"https://raw.githubusercontent.com/{args.repo}/{args.tag}/{info['icon_path']}"
-    return {"app_id": config["id"], "app": app, "entry": entry}
+    return {"app_id": config["id"], "app": app, "entry": entry,
+            "tile_title": info.get("title"), "name_given": bool(name)}
 
 
 def _description(summary):
@@ -273,7 +279,12 @@ def _description(summary):
 
 
 def apply(catalog, built):
-    """Merge built entries into ``catalog``; returns (kind, changed apps)."""
+    """Merge built entries into ``catalog``; returns (rebuilds, news).
+
+    A new app takes the built entry's name. After that the catalog owns the
+    name: builds, rebuilds and promotions never change it, whatever the
+    app's tiles say (rename with scripts/set_name.py or rename.yml).
+    Description and icon follow the newest version."""
     rebuilds, news = [], []
     for item in built:
         app_id, entry = item["app_id"], item["entry"]
@@ -294,7 +305,7 @@ def apply(catalog, built):
             news.append(app_id)
             newest = max(app["versions"], key=lambda v: bc.version_key(v["version"]))
             if newest is entry:
-                for key in ("name", "description", "icon"):
+                for key in ("description", "icon"):
                     if item["app"].get(key):
                         app[key] = item["app"][key]
         app["versions"].sort(key=lambda v: bc.version_key(v["version"]), reverse=True)
@@ -315,7 +326,26 @@ def outputs(base_catalog, catalog, built, rebuilds, news):
         digest = next(iter(entries.values()))["base"].rsplit(":", 1)[1][:12]
         branch = f"builder/base-{digest}"
         title = f"Rebuild {', '.join(sorted(set(rebuilds)))} on base {digest}"
-    return {"branch": branch, "title": title}
+    return {"branch": branch, "title": title, "note": name_note(base_catalog, catalog, built)}
+
+
+def name_note(base_catalog, catalog, built):
+    """One line for the PR body when a build's tile title differs from the
+    app's catalog name (the build keeps the catalog name), or a new app's name
+    is made up from its id. Empty when there is nothing to say."""
+    notes = []
+    for item in built:
+        app_id = item["app_id"]
+        name = catalog["apps"].get(app_id, {}).get("name", "")
+        tile = item.get("tile_title")
+        if app_id not in base_catalog.get("apps", {}):
+            if bc.id_derived(app_id, name):
+                notes.append(f"New app {app_id} is named {name!r}, made up from its id: give it its "
+                             f"brand name (gh workflow run build.yml -f apps={app_id} -f name=...).")
+        elif tile and tile != name:
+            notes.append(f"{app_id}: the tile says {tile!r}; the catalog keeps the name {name!r} "
+                         f"(rename: gh workflow run rename.yml -f app={app_id} -f name=...).")
+    return " ".join(dict.fromkeys(notes))
 
 
 def main(argv=None):
@@ -335,6 +365,7 @@ def main(argv=None):
     en.add_argument("--attestation-url", required=True)
     en.add_argument("--changelog", default="")
     en.add_argument("--released-at", default=now())
+    en.add_argument("--name", default="", help="display name for a NEW app (ignored for existing apps)")
     en.add_argument("-o", "--output", required=True)
     ap = sub.add_parser("apply")
     ap.add_argument("entries", nargs="+")

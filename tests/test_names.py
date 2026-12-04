@@ -1,0 +1,269 @@
+"""App names are curated by the catalog (#483): builds, rebuilds, promotions
+and add_version never rename an app; set_name.py / rename.yml do; a new app
+gets its name from build.yml -f name=, its tile title or (flagged) its id;
+validate.py refuses id-derived names unless the id is in DEFAULT_NAME_OK."""
+import copy
+import io
+import json
+import sys
+import tempfile
+import unittest
+import zipfile
+from contextlib import redirect_stderr, redirect_stdout
+from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+import add_version  # noqa: E402
+import bdhcatalog as bc  # noqa: E402
+import builder  # noqa: E402
+import promote  # noqa: E402
+import set_name  # noqa: E402
+import validate  # noqa: E402
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from test_catalog import REPO as WHEEL_REPO, make_wheel  # noqa: E402
+from test_images import BASE1, BASE2, catalog_with, image_entry, valid  # noqa: E402
+
+TILED = '''\
+from bdh_sdk import PluginSpec, Tile
+spec = PluginSpec(id="demo", app="demo",
+                  tiles=(Tile(title="{title}", url_name="demo", icon="demo/hub/icon.svg"),))
+'''
+TILELESS = 'from bdh_sdk import PluginSpec\nspec = PluginSpec(id="demo", app="demo")\n'
+
+
+def one_app(app_id, name, **extra):
+    """A valid catalog holding ``app_id`` (repo names use hyphens) named ``name``."""
+    catalog = catalog_with(**{app_id: [image_entry(app_id, **extra)]})
+    app = catalog["apps"][app_id]
+    hyphen = app_id.replace("_", "-")
+    app["repo"] = f"{bc.ORG}/bdh-app-{hyphen}"
+    for v in app["versions"]:
+        v["wheel_url"] = v["wheel_url"].replace(f"/bdh-app-{app_id}/", f"/bdh-app-{hyphen}/")
+    app["name"] = name
+    return catalog
+
+
+def built(app_id="demo", version="2.1.0", digest="c", tile_title=None, name=None, base=BASE1, **extra):
+    """A builder item as make_entry would return it."""
+    app = {"name": name or tile_title or bc.default_name(app_id), "description": "A demo",
+           "repo": f"{bc.ORG}/bdh-app-{app_id}",
+           "icon": f"https://raw.githubusercontent.com/{bc.ORG}/bdh-app-{app_id}/v{version}/{app_id}/static/{app_id}/hub/icon.svg"}
+    return {"app_id": app_id, "app": app, "tile_title": tile_title, "name_given": bool(name),
+            "entry": image_entry(app_id, version=version, digest=digest, base=base, **extra)}
+
+
+class NameHelpersTest(unittest.TestCase):
+    def test_id_derived_forms(self):
+        for name in ("Sunpeaks Events", "sunpeaks_events", "sunpeaks events", "sunpeaks-events"):
+            self.assertTrue(bc.id_derived("sunpeaks_events", name), name)
+        for app_id, name in (("sunpeaks_events", "Sun Peaks Events"), ("rheem_hpwh", "Rheem Water Heater"),
+                             ("petkit", "PetKit"), ("unifi_screens", "UniFi Screens"),
+                             ("arctic", "Arctic Heat Pumps")):
+            self.assertFalse(bc.id_derived(app_id, name), name)
+        self.assertEqual(bc.default_name("rheem_hpwh"), "Rheem Hpwh")
+
+    def test_name_problems(self):
+        self.assertIsNone(bc.name_problem("Lights & Scenes"))
+        for bad in ("", "  ", " X", "A\nB", "<b>X</b>", "x" * (bc.NAME_MAX + 1), None):
+            self.assertIsNotNone(bc.name_problem(bad), repr(bad))
+
+
+class BuilderKeepsNamesTest(unittest.TestCase):
+    def setUp(self):
+        self.catalog = catalog_with(demo=[image_entry()])
+        self.catalog["apps"]["demo"]["name"] = "Demo Curated"
+
+    def test_new_tileless_version_keeps_the_name(self):
+        builder.apply(self.catalog, [built(tile_title=None)])
+        app = self.catalog["apps"]["demo"]
+        self.assertEqual(app["name"], "Demo Curated")
+        # Description and icon still follow the newest version.
+        self.assertEqual(app["description"], "A demo")
+        self.assertIn("/v2.1.0/", app["icon"])
+
+    def test_tile_added_or_retitled_later_keeps_the_name_and_notes_it(self):
+        before = copy.deepcopy(self.catalog)
+        item = built(tile_title="Demo Tile")
+        rebuilds, news = builder.apply(self.catalog, [item])
+        self.assertEqual(self.catalog["apps"]["demo"]["name"], "Demo Curated")
+        out = builder.outputs(before, self.catalog, [item], rebuilds, news)
+        self.assertIn("the tile says 'Demo Tile'", out["note"])
+        self.assertIn("rename.yml", out["note"])
+        # Removing the tile again: still the curated name, nothing to note.
+        item = built(version="2.2.0", digest="d", tile_title=None)
+        rebuilds, news = builder.apply(self.catalog, [item])
+        self.assertEqual(self.catalog["apps"]["demo"]["name"], "Demo Curated")
+        self.assertEqual(builder.outputs(before, self.catalog, [item], rebuilds, news)["note"], "")
+
+    def test_a_name_given_to_the_build_does_not_rename_an_existing_app(self):
+        builder.apply(self.catalog, [built(name="Something Else")])
+        self.assertEqual(self.catalog["apps"]["demo"]["name"], "Demo Curated")
+
+    def test_same_version_rebuild_keeps_the_name(self):
+        before = copy.deepcopy(self.catalog)
+        item = built(version="2.0.0", digest="e", base=BASE2, tile_title="Other")
+        self.assertEqual(builder.apply(self.catalog, [item]), (["demo"], []))
+        self.assertEqual(self.catalog["apps"]["demo"]["name"], "Demo Curated")
+        # A base bump stays a base bump: app metadata is untouched.
+        self.assertTrue(validate.is_base_bump(self.catalog, before))
+        self.assertEqual(validate.check_pr(self.catalog, before), [])
+
+    def test_promotion_keeps_the_name(self):
+        builder.apply(self.catalog, [built(version="2.1.0b1", channel="beta")])
+        promote.promote(self.catalog, "demo", "2.1.0b1")
+        self.assertEqual(self.catalog["apps"]["demo"]["name"], "Demo Curated")
+
+    def test_new_app_takes_the_given_name_then_the_tile_title_then_the_id(self):
+        for item, want, flagged in ((built("newapp", name="New App", tile_title="Tile"), "New App", False),
+                                    (built("newapp", tile_title="New Tile"), "New Tile", False),
+                                    (built("newapp"), "Newapp", True)):
+            catalog = catalog_with(demo=[image_entry()])
+            base = copy.deepcopy(catalog)
+            rebuilds, news = builder.apply(catalog, [item])
+            self.assertEqual(catalog["apps"]["newapp"]["name"], want)
+            note = builder.outputs(base, catalog, [item], rebuilds, news)["note"]
+            self.assertEqual("made up from its id" in note, flagged, note)
+            self.assertEqual(any("newapp" in p for p in validate.check_names(catalog)), flagged)
+
+    def test_make_entry_name_argument(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            (d / "bdh_app_demo-2.0.0-py3-none-any.whl").write_bytes(b"x")
+            (d / "bdh-app.json").write_text(json.dumps({
+                "id": "demo", "version": "2.0.0", "wheel": "bdh_app_demo-2.0.0-py3-none-any.whl",
+                "manifest": {"id": "demo", "api_version": 2}}))
+            args = SimpleNamespace(artifacts=tmp, repo=f"{bc.ORG}/bdh-app-demo", tag="v2.0.0",
+                                   image=f"{bc.image_repo('demo')}@sha256:{'a' * 64}", base=BASE1,
+                                   build="gh-5.1", attestation_url="u", changelog="",
+                                   released_at="2026-01-01T00:00:00Z", name="")
+            with mock.patch.object(builder, "app_info", return_value={"title": "Demo Tile"}):
+                self.assertEqual(builder.make_entry(args)["app"]["name"], "Demo Tile")
+                self.assertEqual(builder.make_entry(args)["tile_title"], "Demo Tile")
+                args.name = "Demo Brand"
+                self.assertEqual(builder.make_entry(args)["app"]["name"], "Demo Brand")
+                args.name = "<script>"
+                with self.assertRaises(SystemExit):
+                    builder.make_entry(args)
+            args.name = ""
+            with mock.patch.object(builder, "app_info", return_value={}):
+                self.assertEqual(builder.make_entry(args)["app"]["name"], "Demo")
+
+
+class AddVersionKeepsNamesTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.catalog = Path(self.tmp.name) / "catalog.json"
+
+    def add(self, version, plugin, *extra):
+        wheel = make_wheel(self.tmp.name, version=version, plugin=plugin)
+        with redirect_stdout(io.StringIO()):
+            add_version.main(["--wheel", str(wheel), "--repo", WHEEL_REPO, "--catalog", str(self.catalog),
+                              "--released-at", "2026-01-01T00:00:00Z", *extra])
+        return json.loads(self.catalog.read_text())["apps"]["demo"]
+
+    def test_new_app_takes_the_tile_title_and_later_versions_keep_the_name(self):
+        self.assertEqual(self.add("1.0.0", TILED.format(title="Demo One"))["name"], "Demo One")
+        self.assertEqual(self.add("1.1.0", TILED.format(title="Demo Two"))["name"], "Demo One")
+        self.assertEqual(self.add("1.2.0", TILELESS)["name"], "Demo One")
+        self.assertEqual(self.add("1.3.0", TILELESS, "--name", "Demo Brand")["name"], "Demo Brand")
+        self.assertEqual(self.add("1.4.0", TILED.format(title="Demo Three"))["name"], "Demo Brand")
+
+    def test_tileless_new_app_gets_the_conventional_icon(self):
+        app = self.add("1.0.0", TILELESS)
+        self.assertEqual(app["name"], "Demo")
+        self.assertTrue(app["icon"].endswith("/v1.0.0/demo/static/demo/hub/icon.svg"), app["icon"])
+
+
+class ReadWheelIconTest(unittest.TestCase):
+    def test_conventional_icon_only_when_it_is_in_the_wheel(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            info = bc.read_wheel(make_wheel(tmp, plugin=TILELESS))
+            self.assertEqual((info["title"], info["icon_path"]), (None, "demo/static/demo/hub/icon.svg"))
+            path = make_wheel(tmp, version="1.0.1", plugin=TILELESS)
+            stripped = Path(tmp) / "stripped.whl"
+            with zipfile.ZipFile(path) as src, zipfile.ZipFile(stripped, "w") as dst:
+                for n in src.namelist():
+                    if not n.endswith("icon.svg"):
+                        dst.writestr(n, src.read(n))
+            self.assertIsNone(bc.read_wheel(stripped)["icon_path"])
+
+
+class SetNameTest(unittest.TestCase):
+    def test_rename_is_a_one_app_metadata_change(self):
+        base = one_app("sunpeaks_events", "Sunpeaks Events")
+        catalog = copy.deepcopy(base)
+        with redirect_stderr(io.StringIO()):
+            self.assertEqual(set_name.set_name(catalog, "sunpeaks_events", "Sun Peaks Events"), "Sunpeaks Events")
+        self.assertEqual(catalog["apps"]["sunpeaks_events"]["name"], "Sun Peaks Events")
+        self.assertEqual(valid(catalog) + validate.check_immutable(catalog, base)
+                         + validate.check_pr(catalog, base) + validate.check_names(catalog), [])
+        self.assertTrue(validate.check_names(base))
+
+    def test_rejects_unknown_apps_and_bad_names(self):
+        catalog = catalog_with(demo=[image_entry()])
+        for args in (("nope", "Nope"), ("demo", ""), ("demo", "<i>Demo</i>"), ("demo", "A\tB")):
+            with self.assertRaises(SystemExit, msg=args):
+                set_name.set_name(catalog, *args)
+
+    def test_cli_round_trip(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "catalog.json"
+            bc.dump_catalog(catalog_with(petkit=[image_entry("petkit")]), path)
+            with redirect_stdout(io.StringIO()):
+                set_name.main(["petkit", "PetKit", "--catalog", str(path)])
+            self.assertEqual(bc.load_catalog(path)["apps"]["petkit"]["name"], "PetKit")
+
+
+class CheckNamesTest(unittest.TestCase):
+    def test_id_derived_names_need_the_allowlist(self):
+        catalog = catalog_with(rheem_hpwh=[image_entry("rheem_hpwh")], weather=[image_entry("weather")])
+        catalog["apps"]["rheem_hpwh"]["name"] = "Rheem Hpwh"
+        catalog["apps"]["weather"]["name"] = "Weather"
+        problems = validate.check_names(catalog)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("rheem_hpwh", problems[0])
+        self.assertIn("rename.yml", problems[0])
+        catalog["apps"]["rheem_hpwh"]["name"] = "Rheem Water Heater"
+        self.assertEqual(validate.check_names(catalog), [])
+
+    def test_pagliacci_is_allowed_and_retired_apps_are_skipped(self):
+        self.assertIn("pagliacci", validate.DEFAULT_NAME_OK)
+        catalog = catalog_with(scenes=[image_entry("scenes", yanked=True)])
+        self.assertEqual(validate.check_names(catalog), [])
+
+    def run_main(self, catalog, enforce):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "catalog.json"
+            bc.dump_catalog(catalog, path)
+            out, err = io.StringIO(), io.StringIO()
+            with mock.patch.object(validate, "ENFORCE_NAMES", enforce), \
+                    mock.patch.dict("os.environ", {}, clear=False), redirect_stdout(out), redirect_stderr(err):
+                import os
+                os.environ.pop("GITHUB_ACTIONS", None)
+                return validate.main([str(path)]), out.getvalue()
+
+    def test_gate_off_warns_gate_on_fails_markup_always_fails(self):
+        catalog = one_app("rheem_hpwh", "Rheem Hpwh")
+        rc, out = self.run_main(catalog, enforce=False)
+        self.assertEqual(rc, 0)
+        self.assertIn("warning: rheem_hpwh: name 'Rheem Hpwh'", out)
+        self.assertEqual(self.run_main(catalog, enforce=True)[0], 1)
+        catalog["apps"]["rheem_hpwh"]["name"] = "Rheem <b>"
+        self.assertEqual(self.run_main(catalog, enforce=False)[0], 1)
+
+    def test_the_live_catalog_passes_once_the_gate_is_on(self):
+        problems = validate.check_names(bc.load_catalog())
+        if validate.ENFORCE_NAMES:
+            self.assertEqual(problems, [])
+        else:
+            # Before the gate: only the apps whose renames are staged.
+            pending = {p.split(":", 1)[0] for p in problems}
+            self.assertLessEqual(pending, {"sunpeaks_events", "rheem_hpwh", "unifi_screens", "arctic", "petkit"})
+
+
+if __name__ == "__main__":
+    unittest.main()

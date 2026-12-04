@@ -196,6 +196,39 @@ def retired(app):
     return bool(versions) and all(v.get("yanked") for v in versions)
 
 
+def default_name(app_id):
+    """The name a builder would make up from an id ("sunpeaks_events" ->
+    "Sunpeaks Events"). Only a placeholder: a catalog name is curated."""
+    return app_id.replace("_", " ").replace("-", " ").title()
+
+
+def id_derived(app_id, name):
+    """Whether ``name`` is just ``app_id`` reformatted (the id itself, or its
+    words title-cased or lower-cased). A brand casing such as "PetKit" for
+    ``petkit`` is a curated name, not a derived one."""
+    words = app_id.replace("-", "_").split("_")
+    forms = {app_id, default_name(app_id), " ".join(words), "-".join(words), "_".join(words)}
+    return name.strip() in forms
+
+
+NAME_MAX = 40
+
+
+def name_problem(name):
+    """Why ``name`` can't be a display name (None if it can). Names are plain
+    text: the hub escapes them, but control characters and markup never
+    belong in one."""
+    if not isinstance(name, str) or not name.strip():
+        return "name is empty"
+    if name != name.strip():
+        return "name has leading or trailing spaces"
+    if len(name) > NAME_MAX:
+        return f"name is longer than {NAME_MAX} characters"
+    if any(ord(c) < 32 or ord(c) == 127 for c in name) or "<" in name or ">" in name:
+        return "name has control characters or markup"
+    return None
+
+
 def release_url_prefix(repo):
     return f"https://github.com/{repo}/releases/download/"
 
@@ -355,6 +388,12 @@ def read_wheel(path):
         icon_path = None
         if isinstance(icon, str) and "/" in icon:
             candidate = f"{module.split('.', 1)[0]}/static/{icon}"
+            if candidate in names:
+                icon_path = candidate
+        if icon_path is None:
+            # Tile-less apps (connectors, quick actions) still ship the
+            # conventional tile icon for the Store and Settings.
+            candidate = f"{module.split('.', 1)[0]}/static/{spec_id}/hub/icon.svg"
             if candidate in names:
                 icon_path = candidate
 
