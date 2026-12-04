@@ -2865,6 +2865,35 @@
       "repo": "blackdiamondhub/bdh-app-flights",
       "versions": [
         {
+          "version": "0.3.0b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-flights@sha256:f16a898995292b1f3c388d5da86cf21ec0556eb0b97f67b72461a21f427fd11f",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:e6bf0d2cc97c5432a2886cf5bb8cfdcf2ba65dde64fb9f77e2bb4d0aa22d650e",
+          "build": "gh-47260217266.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-flights/releases/download/v0.3.0b1/bdh_app_flights-0.3.0b1-py3-none-any.whl",
+          "sha256": "3507343d61d01efe46b03a2ac105e0d9719257ce7cb4bb6f402cd8954f398559",
+          "permissions": [
+            "alerts",
+            "ha.call:notify.*",
+            "reads:calendar.upcoming/1"
+          ],
+          "network": "outbound",
+          "lifecycle": "on_demand",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Track the flights in your calendar (beta, 0.3.0b1) (#14)\n\nReads the calendar.upcoming/1 contract from Calendar, finds flight numbers in\nevent titles, checks each against FlightAware (event start +-12 h UTC, exactly\none departure within +-3 h, route must match when the title gives one) and\ntracks it with popups on. Removed calendar flights stay removed (flight key +\nevent key, kept 7 days past departure). Caps: 10 lookups/day, 10 calendar\nflights, stops at 80% of the AeroAPI budget, persisted error backoff.\nSettings switch, Calendar settings page and admin banners for declined /\nno provider / nothing shared / no phone target.",
+          "released_at": "2026-12-04T03:32:21Z",
+          "built_at": "2026-12-04T03:36:03Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76169947",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "0.2.0b1",
           "kind": "image",
           "channel": "beta",
