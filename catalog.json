@@ -250,9 +250,41 @@
     "cameras": {
       "name": "Cameras",
       "description": "Live camera feeds via go2rtc and UniFi Protect",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b16/cameras/static/cameras/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b17/cameras/static/cameras/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-cameras",
       "versions": [
+        {
+          "version": "2.8.0b17",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-cameras@sha256:6091845dad60855968ddcb67c99033c2cc39f4ebf3d5ac69e3c25f5a1a80b9c2",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:a1190b7cc75300bc7788ef30bc2fb0593185fdd775f8aedd9c89adc8eb53f15f",
+          "build": "gh-47382975376.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-cameras/releases/download/v2.8.0b17/bdh_app_cameras-2.8.0b17-py3-none-any.whl",
+          "sha256": "28a61b9fbfd514b26044d7f40b2881be7b5f5e346b34d0156511cac989a3a7a1",
+          "permissions": [
+            "alerts",
+            "events.subscribe:+/state/#",
+            "ha.read:*"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 192,
+          "companions": [
+            "go2rtc",
+            "aec"
+          ],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Pop-up poster: black for odd stills, one Protect fetch per camera (#109) (#113)\n\n- frames.blurred rejects, before decoding, any still over 8192 px a side\n  or outside 1:4..4:1 (a valid 1x60000 JPEG asked for a 32x1,920,000\n  resize). Those pop-ups are black.\n- Cold or expired pop-ups warm the still through the per-key refresh\n  guard (frames.live_warm): one Protect fetch however many open at once.\n- live_derived publishes the blur before freeing its slot and re-checks\n  under it, so one still is converted once.\n- Selenium: poster handoff through WebRTC (asserts the player's mode) and\n  through the low player first.\n- 2.8.0b17.",
+          "released_at": "2026-12-04T16:56:52Z",
+          "built_at": "2026-12-04T17:05:47Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76481529",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.8.0b16",
           "kind": "image",
