@@ -132,8 +132,13 @@ builder. Every 6 hours, or on demand
    included: those become beta versions; when a new stable and a new beta are
    both waiting, the stable goes first and the beta follows on the next run),
    plus a rebuild of every app whose newest image of each channel isn't on
-   the current `bdh-app-runtime:hub-api-2` digest (so a base bump rebuilds
-   every app);
+   that channel's current base (so a base bump rebuilds that channel's apps).
+   There are two bases: stable versions (including promoted pre-releases)
+   build on `bdh-app-runtime:hub-api-2`, which `bdh-supervisor` only moves to
+   a final `bdh-sdk`; beta versions build on `hub-api-2-beta`, which follows
+   the supervisor's `main` and may carry a pre-release SDK (`hub-api-2` is
+   used while `hub-api-2-beta` doesn't exist). So a pre-release SDK reaches
+   beta hubs only, and stable hubs move when the SDK goes final;
 2. per app: downloads the release artifacts and verifies their attestations
    (signer: the SDK's `app-release.yml`), builds the image from the SDK's
    template (`builder/build_app.sh`, FROM the base by digest), smoke-tests it
@@ -142,7 +147,7 @@ builder. Every 6 hours, or on demand
    `ghcr.io/blackdiamondhub/bdh-app-<id>:<version>` and attests it with
    `actions/attest-build-provenance` (pushed to the registry);
 3. opens catalog PRs: one per new app version (`builder/<id>-<version>`) and
-   one for all rebuilds (`builder/base-<digest>`). PRs that need no human
+   one per base for the rebuilds (`builder/base-<digest>`). PRs that need no human
    review auto-merge once `validate` passes.
 
 With an optional `CATALOG_PR_TOKEN` repo secret (a fine-grained PAT or App
@@ -220,6 +225,11 @@ On pull requests (`--pr`):
   exception.
 - no label is needed for new or widened permissions, network or companions:
   the hub admin approves those when installing or updating the app.
+- **stable stays on a final SDK** (with `--network`): a version that becomes
+  stable (a new final version or a promotion) and a rebuilt stable version must
+  be on the current stable base `bdh-app-runtime:hub-api-2`. A beta built on
+  `hub-api-2-beta` while that carries a pre-release `bdh-sdk` can't be promoted
+  until the SDK release is final and the builder has rebuilt it.
 - the image repo must be `ghcr.io/blackdiamondhub/bdh-app-<same id>` (or the old org's)
   (enforced on every run).
 

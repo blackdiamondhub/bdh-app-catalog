@@ -2,12 +2,15 @@ name: Build app images
 
 # The platform image builder. App repos publish only a wheel, bdh-lock.txt
 # and bdh-app.json (bdh-sdk's app-release workflow, which attests them);
-# this workflow builds every app image FROM the bdh-app-runtime base with the
+# this workflow builds every app image FROM a bdh-app-runtime base with the
 # SDK's template, smoke-tests it, pushes ghcr.io/blackdiamondhub/bdh-app-<id>,
 # attests it, and opens the catalog PR. App repos never push images.
+# Stable versions build on bdh-app-runtime:hub-api-N (only ever a final
+# bdh-sdk), beta versions on hub-api-N-beta; each matrix item carries its base.
 #
-# Runs on a schedule (new app releases, and a rebuild of every app when the
-# base image moves) and on demand: `gh workflow run build.yml -f apps=cameras`.
+# Runs on a schedule (new app releases, and a rebuild of each channel's apps
+# when that channel's base moves) and on demand:
+# `gh workflow run build.yml -f apps=cameras`.
 
 on:
   workflow_dispatch:
@@ -37,7 +40,7 @@ jobs:
   plan:
     runs-on: ubuntu-latest
     outputs:
-      base: ${{ steps.plan.outputs.base }}
+      bases: ${{ steps.plan.outputs.bases }}
       matrix: ${{ steps.plan.outputs.matrix }}
       any: ${{ steps.plan.outputs.any }}
     steps:
@@ -53,7 +56,7 @@ jobs:
           [ "${{ inputs.rebuild_all }}" = true ] && args+=(--rebuild-all)
           python scripts/builder.py plan "${args[@]}" > plan.json
           cat plan.json
-          echo "base=$(jq -r .base plan.json)" >> "$GITHUB_OUTPUT"
+          echo "bases=$(jq -c .bases plan.json)" >> "$GITHUB_OUTPUT"
           echo "matrix=$(jq -c '{include: .include}' plan.json)" >> "$GITHUB_OUTPUT"
           echo "any=$(jq -r '(.include | length) > 0' plan.json)" >> "$GITHUB_OUTPUT"
 
@@ -73,7 +76,8 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       REPO: ${{ matrix.repo }}
       TAG: ${{ matrix.tag }}
-      BASE: ${{ needs.plan.outputs.base }}
+      # Per item: stable versions build on hub-api-N, betas on hub-api-N-beta.
+      BASE: ${{ matrix.base }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -187,8 +191,14 @@ jobs:
           shopt -s nullglob
           groups=()
           for f in entries/new-*.json; do groups+=("$f"); done
-          rebuilds=(entries/rebuild-*.json)
-          [ ${#rebuilds[@]} -eq 0 ] || groups+=("${rebuilds[*]}")
+          # One rebuild PR per base (the stable and the beta base move separately).
+          for b in $(cat entries/rebuild-*.json /dev/null | jq -r .entry.base | sort -u); do
+            group=()
+            for f in entries/rebuild-*.json; do
+              if [ "$(jq -r .entry.base "$f")" = "$b" ]; then group+=("$f"); fi
+            done
+            groups+=("${group[*]}")
+          done
           for group in "${groups[@]}"; do
             git checkout -q -f main
             git reset -q --hard origin/main
