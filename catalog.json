@@ -8522,6 +8522,36 @@
       "repo": "blackdiamondhub/bdh-app-voice",
       "versions": [
         {
+          "version": "0.3.0b12",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-voice@sha256:48777d3446e2f57e18889f179d98b84c9ffe48a8d50680497281ea7811ce7238",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:abf0fb7cbb7fda9fafcf8100187d2c080eb7cce7bf73b1f246b9f96a5a4e3f30",
+          "build": "gh-47441228727.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-voice/releases/download/v0.3.0b12/bdh_app_voice-0.3.0b12-py3-none-any.whl",
+          "sha256": "6520ecee827f51e55806e5953cf0542dd1c92599b743aa41e9f0584b6ff1a483",
+          "permissions": [
+            "assistant.control",
+            "events.subscribe:sentinel/sync",
+            "stays.read",
+            "tools"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 256,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Review with AI: one Azure Speech transcription per clip (0.3.0b12) (#28)\n\n* Review with AI: one Azure Speech transcription per clip (0.3.0b12)\n\nThe realtime model said \"no audio\" about clips with clear speech (7 of 21\non MI, among them \"Hey Juniper\" at 0.974) and its answers varied between\nasks, and a near miss (\"Hey Jennifer\") became a negative label.\n\n- ai_review: each unlabelled clip is transcribed once by Azure Speech\n  (websocket protocol, the wake phrase as a phrase list; no SDK). Only a\n  failed call is repeated. decide() labels from the transcript, the clip\n  level and the detector: the wake phrase -> true (quiet -> Needs you),\n  close words -> Needs you, detector sure or a conversation followed ->\n  Needs you, sound but no words -> Needs you, else false.\n- Settings: \"Azure Speech key\" (secret speech_key) and region; the\n  realtime review model setting is gone.\n- dataset: AI_VERSION 3; older AI verdicts and AI labels are cleared on\n  start (human labels kept); export keeps reset clips unlabelled.\n- Clips and conversations pages show times in the hub's zone with a note.\n- Reason lines for the new reasons; no confidence percentage.\n\n* Review with AI: fail closed on Speech protocol errors; no-words false only for low, unwoken clips\n\n- A turn without a speech.phrase result, an unknown status or an unreadable\n  result is a per-clip error (retried, no label); the run goes on and still\n  stops after errors in a row.\n- Sound but no words is a false wake only when the score is under 50%, the\n  clip didn't wake the assistant and nobody spoke; otherwise Needs you.\n- About text: bdh-ux wording for Needs you. The no-key note is red again\n  (.vd-ai .txt small out-ranked .vd-no).\n- README: the websocket protocol is undocumented; its failure mode.\n\n* Review with AI: strict Speech results (EndOfDictation skipped), Retry-After and per-clip budget, atomic Clear, explicit UTC zone, greeting near-miss guard\n\n* Review with AI: disagreeing transcript fields are an error, Retry-After on the last try (and HTTP dates) stops the run, bounded teardown of a timed-out socket\n\n* Review with AI: one total no-words rule across every transcript field; a repeated or unreadable Retry-After stops the run",
+          "released_at": "2026-12-04T22:44:16Z",
+          "built_at": "2026-12-04T22:48:44Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76628415",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "0.3.0b11",
           "kind": "image",
           "channel": "stable",
