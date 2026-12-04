@@ -2865,6 +2865,34 @@
       "repo": "blackdiamondhub/bdh-app-flights",
       "versions": [
         {
+          "version": "0.2.0b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-flights@sha256:3c4b99084d1083390c6ba679426f970f60e5bf196e12e9aea6136c5d1dce1706",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:e6bf0d2cc97c5432a2886cf5bb8cfdcf2ba65dde64fb9f77e2bb4d0aa22d650e",
+          "build": "gh-47254805111.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-flights/releases/download/v0.2.0b1/bdh_app_flights-0.2.0b1-py3-none-any.whl",
+          "sha256": "7be280281775071babf2fc58730da4ee0c193a995b1162ebc6db1eba9a40b31a",
+          "permissions": [
+            "alerts",
+            "ha.call:notify.*"
+          ],
+          "network": "outbound",
+          "lifecycle": "on_demand",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Sleep between flights: hold awake from 2 h before departure until landing (#13)\n\non_demand instead of always. store.awake_plan works out a hold (until the\nflight lands, at most 30 min past its arrival estimate) and a wake (the\nnext flight's window or its next scheduled poll); worker.sync_lifecycle\ntells the hub only when they change, capped to the hub's 24 h / 30 day\nlimits. Needs bdh-sdk 0.62.0b1 (bdh_sdk.lifecycle).",
+          "released_at": "2026-12-04T02:49:57Z",
+          "built_at": "2026-12-04T02:53:57Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76155968",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "0.1.3b9",
           "kind": "image",
           "channel": "stable",
