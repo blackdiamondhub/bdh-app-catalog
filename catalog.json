@@ -4,8 +4,36 @@
     "announcements": {
       "name": "Announcements",
       "description": "One-tap spoken announcements on Sonos and Alexa speakers",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-announcements/v2.1.0b6/announcements/static/announcements/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-announcements",
       "versions": [
+        {
+          "version": "2.1.0b6",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-announcements@sha256:4be7aedb3c37484db2e42ebad2cd12ad1ccaa04bf87dc936087bf4bbca41e92d",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:e4de679a1312969e88bb77344c1daa8e90a9a451b92f1c16045d1d767f27607d",
+          "build": "gh-47493840885.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-announcements/releases/download/v2.1.0b6/bdh_app_announcements-2.1.0b6-py3-none-any.whl",
+          "sha256": "95f3cb20d4684bb3543d593cf25e5e1c03df1094ed37ab2d91bae0f9e708b285",
+          "permissions": [
+            "speakers"
+          ],
+          "network": "none",
+          "lifecycle": "on_demand",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Add the hub tile icon (2.1.0b6) (#12)\n\nSettings, the Store and What guests see draw announcements/hub/icon.svg through the catalog (blackdiamondhub/BlackDiamondHub#482). Green #5CC98A to #23794F, white megaphone at stroke 2.6; white is 2.06:1 on the top stop. A test checks the icon ships in the package and follows the tile rules.",
+          "released_at": "2026-12-05T07:22:53Z",
+          "built_at": "2026-12-05T07:25:15Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76763548",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.1.0b5",
           "kind": "image",
