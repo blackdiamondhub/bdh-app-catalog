@@ -6294,7 +6294,7 @@
       ]
     },
     "rheem_hpwh": {
-      "name": "Rheem Hpwh",
+      "name": "Rheem Water Heater",
       "description": "Black Diamond Hub connector: the Rheem ProTerra heat pump water heater read through an esphome-econet board",
       "repo": "blackdiamondhub/bdh-connector-rheem-hpwh",
       "versions": [
