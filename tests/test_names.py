@@ -60,10 +60,14 @@ class NameHelpersTest(unittest.TestCase):
         for name in ("Sunpeaks Events", "sunpeaks_events", "sunpeaks events", "sunpeaks-events"):
             self.assertTrue(bc.id_derived("sunpeaks_events", name), name)
         for app_id, name in (("sunpeaks_events", "Sun Peaks Events"), ("rheem_hpwh", "Rheem Water Heater"),
-                             ("petkit", "PetKit"), ("unifi_screens", "UniFi Screens"),
+                             ("petkit", "PETKIT"), ("unifi_screens", "UniFi Screens"),
                              ("arctic", "Arctic Heat Pumps")):
             self.assertFalse(bc.id_derived(app_id, name), name)
         self.assertEqual(bc.default_name("rheem_hpwh"), "Rheem Hpwh")
+        # An all-caps brand is curated, not derived: only the id and its
+        # title/lower-case forms are placeholders.
+        self.assertTrue(bc.id_derived("petkit", "Petkit"))
+        self.assertFalse(bc.id_derived("petkit", "PETKIT"))
 
     def test_name_problems(self):
         self.assertIsNone(bc.name_problem("Lights & Scenes"))
@@ -214,8 +218,8 @@ class SetNameTest(unittest.TestCase):
             path = Path(tmp) / "catalog.json"
             bc.dump_catalog(catalog_with(petkit=[image_entry("petkit")]), path)
             with redirect_stdout(io.StringIO()):
-                set_name.main(["petkit", "PetKit", "--catalog", str(path)])
-            self.assertEqual(bc.load_catalog(path)["apps"]["petkit"]["name"], "PetKit")
+                set_name.main(["petkit", "PETKIT", "--catalog", str(path)])
+            self.assertEqual(bc.load_catalog(path)["apps"]["petkit"]["name"], "PETKIT")
 
 
 class CheckNamesTest(unittest.TestCase):

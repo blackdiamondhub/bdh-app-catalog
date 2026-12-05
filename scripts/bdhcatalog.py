@@ -205,7 +205,7 @@ def default_name(app_id):
 
 def id_derived(app_id, name):
     """Whether ``name`` is just ``app_id`` reformatted (the id itself, or its
-    words title-cased or lower-cased). A brand casing such as "PetKit" for
+    words title-cased or lower-cased). A brand casing such as "PETKIT" for
     ``petkit`` is a curated name, not a derived one."""
     words = app_id.replace("-", "_").split("_")
     forms = {app_id, default_name(app_id), " ".join(words), "-".join(words), "_".join(words)}

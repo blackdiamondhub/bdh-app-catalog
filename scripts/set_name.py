@@ -8,7 +8,7 @@ The catalog owns app names: the builder names a new app once (from
 ``build.yml -f name=``, else its first tile title, else its id) and never
 renames it afterwards. This is the way to change a name later; CI runs it
 from .github/workflows/rename.yml. Names are plain text in the brand's own
-casing ("PetKit", "UniFi Screens"), never the id reformatted.
+casing ("PETKIT", "UniFi Screens"), never the id reformatted.
 
 ``--description`` fixes the Store text now; it follows the newest version's
 wheel summary, so change the app's summary too or the next build brings the
