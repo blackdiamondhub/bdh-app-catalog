@@ -250,9 +250,41 @@
     "cameras": {
       "name": "Cameras",
       "description": "Live camera feeds via go2rtc and UniFi Protect",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b19/cameras/static/cameras/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b20/cameras/static/cameras/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-cameras",
       "versions": [
+        {
+          "version": "2.8.0b20",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-cameras@sha256:eb5b1157b42a46220920de52619f1d13717888816867e55dbc3b3795bad00fce",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:abf0fb7cbb7fda9fafcf8100187d2c080eb7cce7bf73b1f246b9f96a5a4e3f30",
+          "build": "gh-47458763694.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-cameras/releases/download/v2.8.0b20/bdh_app_cameras-2.8.0b20-py3-none-any.whl",
+          "sha256": "f35b3b78c5be672cf514b431edb57ab6daa5b3196f22a516782b4190edf0b00d",
+          "permissions": [
+            "alerts",
+            "events.subscribe:+/state/#",
+            "ha.read:*"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 192,
+          "companions": [
+            "go2rtc",
+            "aec"
+          ],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Cameras page: blurred stills, A/B build (#118, 2.8.0b20) (#122)\n\n* Cameras page: blurred stills instead of sharp, with A/B trial hooks (#118, 2.8.0b20)\n\nInline posters and the cold ?live=blur fallback are the tiny pre-blurred copy of the live still; reconnects show a script-made blur of the last frame seen; tab return is grey CONNECTING. Live cache: single-flight fetches with admission limits, LRU byte bounds, epoch. Trial-only (removed in b21): ?trial= load ids, report endpoint, harness control ops, cameras_trial command.\n\n* Selenium: one request at a time on the live server, deterministic tab-return and trial timing; tab return says CONNECTING from first paint\n\n* PR #122 review fixes (items 1-6)\n\n5: serve only fresh, eligible bytes. The sharp arm needs a fresh,\nin-window JPEG; live_derive checks the history window against the entry\nit serves and never returns a conversion overtaken by a refresh, clear or\neviction; stills over 2 MB are failed fetches; a stale-epoch fetch is\nneither cached nor returned; the backoff map is pruned and capped at 256.\n6: the reconnect blur is captured synchronously (data URL) in go2rtc's\nonclose/onopen and the watchdog path, before the source swap empties the\nvideo; an unplanned high-res loss shows RECONNECTING on that blur, and\nrevealing high-res no longer flips the badge to CONNECTING.\n1: the trial reporter marks windows it couldn't observe (hidden page,\nno counters, replaced player, short, no frame) incomplete, and records\nposter paint and rAF gaps.\n4: the trial store takes an interprocess flock and writes by atomic\nrename; reports with NaN/Infinity are refused; the trial page is\nno-store and no-referrer.\n\n* Trial requests never create the store and fail closed on an unusable data dir\n\nCI's /data isn't writable: ?trial=nope took the store lock, which creates\nthe lock file, and 500ed. A request now checks the store exists before\nlocking, and an OSError is no credential (default page / 404), never a 500.\n\n* Stopped players never drive the badge; WebRTC reconnects say RECONNECTING\n\nCI (WebRTC) showed two holes: a stopped player's dead WebRTC source still\nfires timeupdate, which flipped a left tab back to LIVE; and over WebRTC\ngo2rtc reconnects a failed peer connection without onclose, so only onopen\nsees it. watchState ignores inactive players, and a second onopen on a\ndisplayed player captures the blur and marks RECONNECTING. The socket-drop\ntest now drops whichever transport is playing.\n\n* WebRTC reconnect: take the blur before VideoRTC closes the playing peer connection; tab-return test waits for the badge\n\n* Review 2 (#118): drop-source guards, per-tile reporter cutoff, publish-time freshness, int clamps, load roster info\n\n- WebRTC/MSE source drop keeps the pre-close blur through the gap; a dropped\n  attempt can't hand off or go LIVE (item 1)\n- live_derive rechecks freshness at publication; overlap test (item 2)\n- trialReporter: per-tile 20 s cutoff, counter reads before source changes,\n  final read on send, reset detection, visible gap_ms (item 3)\n- loads record site + cameras, reports say whether stored filters hid tiles\n  (item 5, for the harness's checks)\n- _num clamps ints without float() (item 6)\n\n* Cameras page: stopped players never hand off; poster exposure recorded when visible, censored gaps; site-scoped trial control (PR #122 review 3)\n\n* tests: reset cookies+storage via CDP between Selenium tests (site-tab cookie leaked across about:blank), tab-return asserts the badge went LIVE, pop-up config tests fail loudly on an undrained event loop",
+          "released_at": "2026-12-05T00:57:16Z",
+          "built_at": "2026-12-05T01:04:44Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76677710",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.8.0b19",
           "kind": "image",
