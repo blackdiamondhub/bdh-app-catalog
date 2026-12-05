@@ -83,9 +83,9 @@ DEFAULT_NAME_OK = {
     "weather": "Weather",
 }
 
-# While False, id-derived names are warnings, not errors (the renames land
-# first, one app per PR; then this flips to True).
-ENFORCE_NAMES = False
+# Id-derived names are errors unless the id is in DEFAULT_NAME_OK: a new
+# app needs its brand name before it reaches the Store.
+ENFORCE_NAMES = True
 
 # Ids the hub keeps for itself (vault and settings owner "hub", built-in
 # Django apps). Mirrors broker.models.RESERVED_APP_IDS in BlackDiamondHub.
