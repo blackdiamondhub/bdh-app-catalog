@@ -80,13 +80,14 @@ a hub API 2 wheel entry may only remain yanked):
   "attestation": {                   // provenance of the image, signed by the builder
     "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/…",
     "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
-  }
+  },
+  "lock_sha256": "…"                 // optional: sha256 of /opt/bdh/bdh-lock.txt in this image
 }
 ```
 
 An image version may be **rebuilt** (a new runtime base, or a builder fix):
-`image`, `base`, `build`, `built_at` and `attestation` change together and
-everything else stays. The supervisor treats a changed digest as an upgrade.
+`image`, `base`, `build`, `built_at`, `attestation` and `lock_sha256` change
+together and everything else stays. The supervisor treats a changed digest as an upgrade.
 
 Field notes:
 
@@ -209,7 +210,12 @@ an app change:
 
    [`promote.yml`](.github/workflows/promote.yml) runs
    `scripts/promote.py <app> <version>` and opens a PR that flips the entry
-   to `stable` (auto-merged once `validate` passes). It is the same image,
+   to `stable` (auto-merged once `validate` passes). Before that it audits
+   the candidate's dependencies: it copies `/opt/bdh/bdh-lock.txt` out of
+   the entry's image (by digest), checks it against the entry's
+   `lock_sha256` ([`scripts/lock_check.py`](scripts/lock_check.py); a
+   mismatch always fails) and runs bdh-sdk's `builder/audit.sh` on it with
+   today's advisories and [`audit-exceptions.json`](audit-exceptions.json). It is the same image,
    digest and all; nothing is rebuilt, so stable hubs get exactly what beta
    hubs ran. The version keeps its `bN` suffix; release a clean `X.Y.Z` later
    only if you want one (it is added as a new stable version).
@@ -224,12 +230,50 @@ is added as stable and is newer than every stable version.
 newest stable release and newest pre-release of each repo: wheel-only releases
 go through `add_version.py`, releases with `bdh-app.json` dispatch the builder.
 
+### Dependency audit
+
+Every build audits the lock it builds from (`bdh-lock.txt`, so a rebuild onto
+a new base is audited again) and every promotion audits the lock inside the
+candidate image, with bdh-sdk's
+[`builder/audit.sh`](https://github.com/blackdiamondhub/bdh-sdk/blob/main/builder/audit.sh)
+(pip-audit against OSV). `AUDIT_MODE` at the top of `build.yml` and
+`promote.yml` is `warn` (findings are annotations) until every app's locks
+have been clean for 7 days in a row, as the daily
+[`audit-report.yml`](.github/workflows/audit-report.yml) summary shows; then
+both flip to `fail`. Images built before the SDK template kept its lock have
+no `lock_sha256`: in `fail` mode they can't be promoted until rebuilt.
+
+`audit-exceptions.json` accepts an advisory for a package at exact locked
+versions, for one app or `*`. Each names who approved it and when, and lasts
+at most 90 days; `validate.py` rejects longer ones and warns about expired
+ones, which the audit no longer honours:
+
+```json
+{"id": "GHSA-…", "app": "weather", "package": "urllib3", "version": "1.26.4",
+ "reason": "Not reachable: the app never follows redirects.",
+ "approved_by": "sslivins", "approved": "2026-12-01", "expires": "2027-02-01"}
+```
+
+### Egress baseline
+
+[`egress-baseline.json`](egress-baseline.json) lists, per app, the
+registrable domains it is expected to connect to. Hubs fetch it with the
+catalog and mark those domains "catalog" in the app's *Talks to* list, so they
+raise no notice. Domains are in the canonical form
+([`scripts/egress_names.py`](scripts/egress_names.py), the same file the
+gateway and the hub use: lower case, IDNA A-labels, or an IP literal),
+sorted, and the app must be in the catalog:
+
+```json
+{"v": 1, "apps": {"weather": {"domains": ["open-meteo.com"], "note": "forecast API"}}}
+```
+
 ## Validation
 
 ```sh
 pip install "jsonschema>=4.18"
 python -m unittest discover -s tests
-python scripts/validate.py                                       # schema + rules
+python scripts/validate.py                                       # schema + rules (+ both policy files)
 python scripts/validate.py --base old.json --network             # what CI runs
 ```
 

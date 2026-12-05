@@ -54,6 +54,9 @@ permissions:
 
 env:
   SDK_REF: v0
+  # Dependency audit of each lock this run builds from (bdh-sdk builder/audit.sh):
+  # warn until the exit gate in bdh-sdk builder/README.md, then fail.
+  AUDIT_MODE: warn
 
 jobs:
   plan:
@@ -159,10 +162,32 @@ jobs:
           fi
           echo "APP=$app" >> "$GITHUB_ENV"
           echo "IMAGE=ghcr.io/blackdiamondhub/bdh-app-$app" >> "$GITHUB_ENV"
+      - name: Dependency audit
+        # The exact lock this image is built from, against today's advisories
+        # (so a rebuild onto a new base is re-audited too), with this
+        # checkout's audit-exceptions.json.
+        env:
+          BDH_AUDIT_EXCEPTIONS: audit-exceptions.json
+        run: |
+          if [ ! -f .sdk/builder/audit.sh ]; then
+            echo "::notice title=Dependency audit::bdh-sdk $SDK_REF has no builder/audit.sh yet; skipped"; exit 0
+          fi
+          bash .sdk/builder/audit.sh art/bdh-lock.txt "$APP" "$AUDIT_MODE" build
       - name: Build
         run: |
           docker pull -q "$BASE"
           bash .sdk/builder/build_app.sh art "$BASE" "bdh-app-$APP:candidate"
+      - name: Lock kept in the image
+        # The SDK template copies bdh-lock.txt to /opt/bdh/bdh-lock.txt; the
+        # entry records its sha256 (lock_sha256) and promotion audits that copy.
+        run: |
+          cid=$(docker create "bdh-app-$APP:candidate")
+          if docker cp "$cid:/opt/bdh/bdh-lock.txt" image-lock.txt 2>/dev/null; then
+            echo "IMAGE_LOCK=image-lock.txt" >> "$GITHUB_ENV"
+          else
+            echo "::notice title=Lock::the image keeps no /opt/bdh/bdh-lock.txt (bdh-sdk $SDK_REF template predates it); no lock_sha256 recorded"
+          fi
+          docker rm -f "$cid" >/dev/null
       - name: Smoke test
         run: bash .sdk/builder/smoke.sh "bdh-app-$APP:candidate" smoke.json && cat smoke.json
       - name: Push
@@ -193,7 +218,7 @@ jobs:
             --build "gh-${{ github.run_id }}.${{ github.run_attempt }}" \
             --attestation-url "${{ steps.attest.outputs.attestation-url }}" \
             --changelog "$notes" --released-at "$(jq -r .publishedAt <<<"$rel" | sed 's/\.000//')" \
-            --name "$NAME" \
+            --name "$NAME" ${IMAGE_LOCK:+--image-lock "$IMAGE_LOCK"} \
             -o "out/${{ matrix.reason }}-$APP-${TAG#v}.json"
           cp smoke.json "out/smoke-$APP-${TAG#v}.json"
           cat "out/${{ matrix.reason }}-$APP-${TAG#v}.json"

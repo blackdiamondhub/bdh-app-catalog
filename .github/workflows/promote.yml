@@ -22,12 +22,18 @@ on:
 concurrency:
   group: promote-${{ inputs.app }}-${{ inputs.version }}
 
+env:
+  # Dependency audit of the candidate's lock: warn until the exit gate in
+  # bdh-sdk builder/README.md, then fail.
+  AUDIT_MODE: warn
+
 jobs:
   promote:
     runs-on: ubuntu-latest
     permissions:
       contents: write
       pull-requests: write
+      packages: read
     steps:
       # Optional CATALOG_PR_TOKEN (see build.yml): with it the PR runs
       # `validate` and can auto-merge; without it the branch is pushed and the
@@ -39,6 +45,37 @@ jobs:
         with:
           python-version: "3.13"
       - run: python -m pip install -q "jsonschema>=4.18"
+      - uses: actions/checkout@v4
+        with:
+          repository: blackdiamondhub/bdh-sdk
+          ref: v0
+          path: .sdk
+      - name: Audit the candidate's own lock
+        # The lock inside the beta's image (by digest), checked against the
+        # lock_sha256 the builder recorded, audited with today's advisories.
+        # Never a release asset: that can be replaced after the build.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP: ${{ inputs.app }}
+          VERSION: ${{ inputs.version }}
+          BDH_AUDIT_EXCEPTIONS: audit-exceptions.json
+        run: |
+          set -uo pipefail
+          echo "$GH_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          lock="$RUNNER_TEMP/bdh-lock.txt"
+          python scripts/lock_check.py "$APP" "${VERSION#v}" -o "$lock"
+          case $? in
+            0) ;;
+            3) if [ "$AUDIT_MODE" = fail ]; then
+                 echo "::error title=Dependency audit::no authenticated lock in the image; rebuild it with the current builder"; exit 1
+               fi
+               echo "::warning title=Dependency audit::no authenticated lock in the image; not audited (warn mode)"; exit 0 ;;
+            *) echo "::error title=Dependency audit::the image's lock doesn't match the catalog entry"; exit 1 ;;
+          esac
+          if [ ! -f .sdk/builder/audit.sh ]; then
+            echo "::notice title=Dependency audit::bdh-sdk v0 has no builder/audit.sh yet; skipped"; exit 0
+          fi
+          bash .sdk/builder/audit.sh "$lock" "$APP" "$AUDIT_MODE" promote
       - name: Open the promotion PR
         env:
           GH_TOKEN: ${{ secrets.CATALOG_PR_TOKEN || github.token }}

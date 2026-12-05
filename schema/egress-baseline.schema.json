@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Connection baseline",
+  "description": "Per app, the registrable domains (eTLD+1) it is expected to connect to, across versions and sites. A hub marks these 'catalog' in an app's Talks to list and raises no notice for them. Domains are canonical (scripts/egress_names.py), sorted and unique; ids are catalog app ids.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["v", "apps"],
+  "properties": {
+    "v": {"const": 1},
+    "apps": {
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z0-9][a-z0-9_-]{0,63}$"},
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["domains"],
+        "properties": {
+          "domains": {
+            "type": "array",
+            "maxItems": 200,
+            "uniqueItems": true,
+            "items": {"type": "string", "minLength": 1, "maxLength": 253}
+          },
+          "note": {"type": "string", "maxLength": 300}
+        }
+      }
+    }
+  }
+}

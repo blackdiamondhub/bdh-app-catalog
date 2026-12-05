@@ -1,0 +1,41 @@
+name: Dependency audit report
+
+# Once a day: audits the lock of every app's newest stable and beta version,
+# and the runtime base's, against OSV (bdh-sdk builder/audit.py, warn mode,
+# this repo's audit-exceptions.json) and writes one table to the run summary.
+# The switch from warn to fail reads it: every row clean 7 days in a row.
+# Changes nothing.
+
+on:
+  schedule:
+    - cron: "41 14 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: blackdiamondhub/bdh-sdk
+          ref: v0
+          path: .sdk
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Audit every app
+        run: |
+          if [ ! -f .sdk/builder/audit-requirements.txt ]; then
+            echo "::notice::bdh-sdk v0 has no builder/audit.py yet; nothing to report"; exit 0
+          fi
+          python -m venv "$RUNNER_TEMP/audit"
+          "$RUNNER_TEMP/audit/bin/pip" install -q --disable-pip-version-check --require-hashes \
+            -r .sdk/builder/audit-requirements.txt
+          python scripts/audit_report.py --sdk .sdk --pip-audit "$RUNNER_TEMP/audit/bin/python -m pip_audit"

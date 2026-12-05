@@ -265,6 +265,8 @@ class RenameWorkflowTest(unittest.TestCase):
         seed = tmp / "seed"
         shutil.copytree(self.ROOT / "scripts", seed / "scripts", ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copytree(self.ROOT / "schema", seed / "schema")
+        for policy_file in ("egress-baseline.json", "audit-exceptions.json"):
+            shutil.copy(self.ROOT / policy_file, seed / policy_file)
         catalog = one_app("petkit", "PETKIT")
         catalog["apps"]["petkit"]["description"] = "Feeders and litter boxes"
         bc.dump_catalog(catalog, seed / "catalog.json")
