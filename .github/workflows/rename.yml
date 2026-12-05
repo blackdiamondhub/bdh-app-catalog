@@ -56,6 +56,11 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           if [ -z "$NAME$DESCRIPTION" ]; then echo "::error::give a name, a description, or both"; exit 1; fi
           python scripts/set_name.py "$APP" "$NAME" --description "$DESCRIPTION"
+          if git diff --quiet -- catalog.json; then
+            echo "::notice::$APP already has that name and description; nothing to change, no PR"
+            echo "- $APP: nothing to change (the catalog already says that), no PR" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           git show origin/main:catalog.json > "$RUNNER_TEMP/base.json"
           python scripts/validate.py --base "$RUNNER_TEMP/base.json" --pr
           branch="rename/$APP"

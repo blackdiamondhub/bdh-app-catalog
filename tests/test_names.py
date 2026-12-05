@@ -5,6 +5,9 @@ validate.py refuses id-derived names unless the id is in DEFAULT_NAME_OK."""
 import copy
 import io
 import json
+import os
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -220,6 +223,92 @@ class SetNameTest(unittest.TestCase):
             with redirect_stdout(io.StringIO()):
                 set_name.main(["petkit", "PETKIT", "--catalog", str(path)])
             self.assertEqual(bc.load_catalog(path)["apps"]["petkit"]["name"], "PETKIT")
+
+    def test_asking_for_what_is_already_there_changes_nothing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "catalog.json"
+            catalog = one_app("petkit", "PETKIT")
+            catalog["apps"]["petkit"]["description"] = "Feeders and litter boxes"
+            bc.dump_catalog(catalog, path)
+            for argv in (["petkit", "PETKIT"], ["petkit", "--description", " Feeders  and litter boxes"],
+                         ["petkit", "PETKIT", "--description", "Feeders and litter boxes"]):
+                out = io.StringIO()
+                with mock.patch.object(bc, "dump_catalog") as dump, redirect_stdout(out):
+                    set_name.main([*argv, "--catalog", str(path)])
+                dump.assert_not_called()
+                self.assertIn("nothing to change", out.getvalue(), argv)
+
+
+@unittest.skipUnless(shutil.which("bash") and shutil.which("git"), "needs bash and git")
+class RenameWorkflowTest(unittest.TestCase):
+    """Runs rename.yml's own step script in a scratch clone with a fake ``gh``:
+    a no-op request must succeed without a commit, push or PR; a real rename
+    must still push the branch and open the PR."""
+
+    ROOT = Path(__file__).resolve().parent.parent
+
+    def step_script(self):
+        lines = (self.ROOT / ".github" / "workflows" / "rename.yml").read_text(encoding="utf-8").splitlines()
+        start = next(i for i, l in enumerate(lines) if l.strip() == "- name: Open the rename PR")
+        run = next(i for i in range(start, len(lines)) if lines[i].strip() == "run: |")
+        indent = len(lines[run + 1]) - len(lines[run + 1].lstrip())
+        body = []
+        for line in lines[run + 1:]:
+            if line.strip() and len(line) - len(line.lstrip()) < indent:
+                break
+            body.append(line[indent:])
+        return "\n".join(body) + "\n"
+
+    def run_step(self, app, name="", description=""):
+        tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        git = lambda *a, cwd: subprocess.run(["git", *a], cwd=cwd, check=True, capture_output=True)  # noqa: E731
+        seed = tmp / "seed"
+        shutil.copytree(self.ROOT / "scripts", seed / "scripts", ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copytree(self.ROOT / "schema", seed / "schema")
+        catalog = one_app("petkit", "PETKIT")
+        catalog["apps"]["petkit"]["description"] = "Feeders and litter boxes"
+        bc.dump_catalog(catalog, seed / "catalog.json")
+        git("init", "-q", "-b", "main", cwd=seed)
+        git("-c", "user.name=t", "-c", "user.email=t@t", "add", "-A", cwd=seed)
+        git("-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "seed", cwd=seed)
+        git("clone", "-q", "--bare", str(seed), str(tmp / "origin.git"), cwd=tmp)
+        git("clone", "-q", str(tmp / "origin.git"), str(tmp / "work"), cwd=tmp)
+        bin_dir = tmp / "bin"
+        bin_dir.mkdir()
+        gh = bin_dir / "gh"
+        gh.write_text('#!/bin/sh\necho "$*" >> "$GH_LOG"\n'
+                      'case "$2" in create) echo https://github.com/x/y/pull/1;; esac\n', encoding="utf-8")
+        gh.chmod(0o755)
+        (tmp / "runner").mkdir()
+        env = {**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}",
+               "APP": app, "NAME": name, "DESCRIPTION": description, "HAVE_PR_TOKEN": "true",
+               "GH_LOG": str(tmp / "gh.log"), "GITHUB_STEP_SUMMARY": str(tmp / "summary.md"),
+               "RUNNER_TEMP": str(tmp / "runner"), "GITHUB_SERVER_URL": "https://github.com",
+               "GITHUB_REPOSITORY": "x/y", "GITHUB_RUN_ID": "1", "GITHUB_ACTOR": "t"}
+        proc = subprocess.run(["bash", "-c", self.step_script()], cwd=tmp / "work", env=env,
+                              capture_output=True, text=True)
+        branches = subprocess.run(["git", "branch", "--list"], cwd=tmp / "origin.git",
+                                  capture_output=True, text=True, check=True).stdout.split()
+        read = lambda p: p.read_text(encoding="utf-8") if p.exists() else ""  # noqa: E731
+        return proc, branches, read(tmp / "gh.log"), read(tmp / "summary.md")
+
+    def test_nothing_to_change_exits_0_without_a_pr(self):
+        for name, description in (("PETKIT", ""), ("", "Feeders and litter boxes"),
+                                  ("PETKIT", "Feeders and litter boxes")):
+            proc, branches, gh_log, summary = self.run_step("petkit", name, description)
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertIn("::notice::", proc.stdout)
+            self.assertIn("nothing to change", summary)
+            self.assertNotIn("rename/petkit", branches)
+            self.assertEqual(gh_log, "")
+
+    def test_a_real_rename_still_opens_the_pr(self):
+        proc, branches, gh_log, summary = self.run_step("petkit", "PetKit Feeders")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        self.assertIn("rename/petkit", branches)
+        self.assertIn("pr create", gh_log)
+        self.assertIn("pr merge", gh_log)
+        self.assertIn("Rename petkit to PetKit Feeders", summary)
 
 
 class CheckNamesTest(unittest.TestCase):
