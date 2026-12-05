@@ -61,12 +61,20 @@ def main(argv=None):
     if not args.name and not args.description:
         p.error("give a name, --description, or both")
     catalog = bc.load_catalog(args.catalog)
+    changed = False
     if args.name:
         old = set_name(catalog, args.app, args.name)
+        changed |= old != args.name
         print(f"{args.app}: {old!r} -> {args.name!r}")
     if args.description:
         old = set_description(catalog, args.app, args.description)
+        changed |= old != catalog["apps"][args.app]["description"]
         print(f"{args.app} description: {old!r} -> {catalog['apps'][args.app]['description']!r}")
+    if not changed:
+        # Asking for what the catalog already says is not an error: say so and
+        # leave catalog.json alone (rename.yml then opens no PR).
+        print(f"{args.app}: nothing to change, the catalog already says that")
+        return
     bc.dump_catalog(catalog, args.catalog)
 
 
