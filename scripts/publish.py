@@ -74,6 +74,22 @@ class PublishError(Exception):
     pass
 
 
+class Budget:
+    """Seconds left until a fixed deadline, recomputed on every call (pass a
+    call as each command's timeout). Raises PublishError once used up."""
+
+    def __init__(self, seconds, clock=time.monotonic, what="budget"):
+        self.seconds, self.clock, self.what = seconds, clock, what
+        self.deadline = clock() + seconds
+
+    def __call__(self):
+        left = self.deadline - self.clock()
+        if left <= 0:
+            raise PublishError(f"{self.what} budget ({self.seconds:.0f}s) used up; "
+                               "the rest is left for the next reconcile")
+        return left
+
+
 def branch_name(group, run_id, attempt):
     return f"{PREFIX}{group}-r{run_id}-a{attempt}"
 
@@ -202,12 +218,14 @@ class GitHub:
                                    "state,mergeStateStatus,autoMergeRequest,statusCheckRollup,headRefOid",
                                    timeout=timeout).stdout)
 
-    def pr_close(self, number, timeout=60):
+    def pr_close(self, number, left=None):
         """Disarm and close, leaving the branch (the caller deletes it by
         lease). Returns the state GitHub reports afterwards."""
-        self._gh("pr", "merge", str(number), "--disable-auto", check=False, timeout=timeout)
-        self._gh("pr", "close", str(number), check=False, timeout=timeout)
-        r = self._gh("pr", "view", str(number), "--json", "state", check=False, timeout=timeout)
+        left = left or Budget(180, what="close")
+        # The time left is recomputed for each command; PublishError once it is used up.
+        self._gh("pr", "merge", str(number), "--disable-auto", check=False, timeout=left())
+        self._gh("pr", "close", str(number), check=False, timeout=left())
+        r = self._gh("pr", "view", str(number), "--json", "state", check=False, timeout=left())
         try:
             return json.loads(r.stdout)["state"]
         except (ValueError, KeyError):
@@ -350,13 +368,18 @@ class Publisher:
 
     def _abandon(self, branch, number, url):
         """Close our PR and, only once GitHub says it is closed, delete the
-        branch by lease against our last push."""
-        state = self.gh.pr_close(number)
-        if state not in GONE:
-            self.log(f"::warning::{url}: still {state} after closing; {branch} left for the next reconcile")
-            return
-        if not self.git.delete(branch, self.head):
-            self.log(f"{branch}: not deleted (moved or already gone)")
+        branch by lease against our last push. Its own small budget, since
+        the run's may be spent; what it can't do is left for cleanup."""
+        left = Budget(180, self.clock, what="close")
+        try:
+            state = self.gh.pr_close(number, left=left)
+            if state not in GONE:
+                self.log(f"::warning::{url}: still {state} after closing; {branch} left for the next reconcile")
+                return
+            if not self.git.delete(branch, self.head, timeout=left()):
+                self.log(f"{branch}: not deleted (moved or already gone)")
+        except PublishError as exc:
+            self.log(f"::warning::{url}: {exc}")
 
     def _left(self):
         left = self.deadline - self.clock()
@@ -438,19 +461,21 @@ class Publisher:
 
 # --- cleanup and reconcile ---------------------------------------------------
 
-def _close(git, gh, branch, sha, pr, log, why, timeout=60):
+def _close(git, gh, branch, sha, pr, log, why, left=None):
     """Close ``pr`` and delete ``branch`` by lease against ``sha``. True only
-    when both are done (or weren't there)."""
+    when both are done (or weren't there). ``left`` (a Budget) bounds each
+    command and raises PublishError once it is used up."""
+    left = left or Budget(180, what="close")
     if pr is not None and sha is not None and pr.get("headRefOid") not in (None, sha):
         log(f"keep {branch}: PR #{pr['number']} head and the branch differ (moving)")
         return False
     if pr is not None:
         log(f"close #{pr['number']} ({branch}): {why}")
-        state = gh.pr_close(pr["number"], timeout=timeout)
+        state = gh.pr_close(pr["number"], left=left)
         if state not in GONE:
             log(f"::warning::#{pr['number']} ({branch}): still {state} after closing; branch left")
             return False
-    if sha is not None and not git.delete(branch, sha, timeout=timeout):
+    if sha is not None and not git.delete(branch, sha, timeout=left()):
         log(f"{branch}: not deleted (moved since it was listed, or already gone)")
         return False
     return True
@@ -458,15 +483,10 @@ def _close(git, gh, branch, sha, pr, log, why, timeout=60):
 
 def cleanup(git, gh, run_id, attempt, log=print, budget=300, clock=time.monotonic):
     """This attempt's leftovers, within its own ``budget`` (seconds), apart
-    from the publish budget: what it can't finish is left for the next
-    run's reconcile."""
-    deadline = clock() + budget
-
-    def left():
-        s = deadline - clock()
-        if s <= 0:
-            raise PublishError(f"cleanup budget ({budget}s) spent; the rest is left for the next reconcile")
-        return s
+    from the publish budget. The time left is recomputed before every
+    command; once it is used up the rest is left for the next run's
+    reconcile."""
+    left = Budget(budget, clock, what="cleanup")
 
     try:
         refs = git.builder_refs(timeout=left())
@@ -483,7 +503,7 @@ def cleanup(git, gh, run_id, attempt, log=print, budget=300, clock=time.monotoni
             if owner(branch, message) != (run_id, attempt):
                 log(f"keep {branch}: its Builder-Run trailer does not name this attempt")
                 continue
-            _close(git, gh, branch, sha, prs.get(branch), log, "this attempt is ending", timeout=left())
+            _close(git, gh, branch, sha, prs.get(branch), log, "this attempt is ending", left=left)
     except PublishError as exc:
         log(f"::warning::{exc}")
         return False
@@ -521,7 +541,12 @@ def reconcile(git, gh, current_run=None, log=print):
         if active:
             log(f"keep {branch}: run {run_id} is {info['status']}")
             continue
-        if _close(git, gh, branch, sha, pr, log, f"run {run_id} attempt {attempt or '?'} has finished"):
+        try:
+            done = _close(git, gh, branch, sha, pr, log, f"run {run_id} attempt {attempt or '?'} has finished")
+        except PublishError as exc:
+            log(f"::warning::{branch}: {exc}")
+            continue
+        if done:
             closed.append(branch)
     return closed
 

@@ -153,7 +153,7 @@ class FakeGitHub:
         self.timeouts.append(timeout)
         self.prs[number]["armed"] = True
 
-    def pr_close(self, number, timeout=None):
+    def pr_close(self, number, left=None):
         # Like gh pr close without --delete-branch: the branch stays.
         self.calls.append(("close", number))
         pr = self.prs[number]
@@ -682,24 +682,70 @@ class ReconcileTest(unittest.TestCase):
         self.assertEqual(publish.reconcile(self.git, self.gh, log=lambda *_: None), ["builder/base-aaa-r20-a1"])
         self.assertEqual(self.gh.prs[100]["state"], "CLOSED")
 
-    def test_cleanup_has_its_own_budget(self):
+    def gh_cli(self, clock, cost):
+        """The real publish.GitHub adapter, with only the gh binary faked: each
+        gh command takes ``cost`` seconds on ``clock`` and is recorded with
+        the timeout it was given. git runs for real."""
+        real_run = subprocess.run
+        calls = []
+
+        def run(cmd, *a, **kw):
+            if cmd[0] != "gh":
+                return real_run(cmd, *a, **kw)
+            args = cmd[1:]
+            calls.append((" ".join(args[:2]) + (" --disable-auto" if "--disable-auto" in args else ""),
+                          kw.get("timeout")))
+            clock.t += cost
+            out = ""
+            if args[:2] == ["pr", "list"]:
+                out = json.dumps([{"number": n, "headRefName": p["branch"], "body": p["body"],
+                                   "headRefOid": self.w.sha(f"refs/heads/{p['branch']}"),
+                                   "isCrossRepository": False}
+                                  for n, p in self.gh.prs.items() if p["state"] == "OPEN"])
+            elif args[:2] == ["pr", "close"]:
+                self.gh.prs[int(args[2])]["state"] = "CLOSED"
+            elif args[:2] == ["pr", "view"]:
+                out = json.dumps({"state": self.gh.prs[int(args[2])]["state"]})
+            return subprocess.CompletedProcess(cmd, 0, out, "")
+        return mock.patch.object(publish.subprocess, "run", run), calls
+
+    def test_cleanup_budget_is_recomputed_per_command(self):
+        # Each gh command takes 30 s of a 100 s cleanup budget: the PR listing gets 100, disarm
+        # 70, close 40, the state lookup 10; the ref delete then finds the budget used up.
         self.branch("builder/base-aaa-r70-a1", pr=True)
         self.branch("builder/base-bbb-r70-a1", pr=True)
         clock = Clock()
-        real = self.gh.pr_close
-
-        def slow_close(number, timeout=None):
-            self.assertTrue(timeout is not None and 0 < timeout <= 100, timeout)
-            clock.t += 101  # the first close uses up the cleanup budget
-            return real(number, timeout)
-        self.gh.pr_close = slow_close
+        patch, calls = self.gh_cli(clock, 30)
         logs = []
-        self.assertFalse(publish.cleanup(self.git, self.gh, 70, 1, log=logs.append, budget=100, clock=clock))
+        with patch:
+            done = publish.cleanup(self.git, publish.GitHub(), 70, 1, log=logs.append, budget=100, clock=clock)
+        self.assertFalse(done)
+        self.assertEqual(calls, [("pr list", 100), ("pr merge --disable-auto", 70), ("pr close", 40),
+                                 ("pr view", 10)])
         states = {p["branch"]: p["state"] for p in self.gh.prs.values()}
         self.assertEqual(states, {"builder/base-aaa-r70-a1": "CLOSED", "builder/base-bbb-r70-a1": "OPEN"})
-        self.assertTrue(any("cleanup budget" in line for line in logs), logs)
-        # The second branch is left for the next run's reconcile.
+        # Closed but not deleted, and the second never touched: both left for the next reconcile.
+        self.assertIsNotNone(self.w.sha("refs/heads/builder/base-aaa-r70-a1"))
         self.assertIsNotNone(self.w.sha("refs/heads/builder/base-bbb-r70-a1"))
+        self.assertTrue(any("cleanup budget (100s) used up" in line for line in logs), logs)
+        # The next run's reconcile finishes the job.
+        self.gh.runs = {70: {"status": "completed", "attempt": 1}}
+        self.assertEqual(sorted(publish.reconcile(self.git, self.gh, log=logs.append)),
+                         ["builder/base-aaa-r70-a1", "builder/base-bbb-r70-a1"])
+
+    def test_cleanup_within_budget_closes_and_deletes_with_shrinking_timeouts(self):
+        self.branch("builder/base-aaa-r71-a1", pr=True)
+        self.branch("builder/base-bbb-r71-a1", pr=True)
+        clock = Clock()
+        patch, calls = self.gh_cli(clock, 5)
+        with patch:
+            self.assertTrue(publish.cleanup(self.git, publish.GitHub(), 71, 1, log=lambda *_: None,
+                                            budget=300, clock=clock))
+        self.assertEqual(len(calls), 7)  # pr list + 2 x (disarm, close, state)
+        self.assertEqual([t for _, t in calls], [300 - 5 * i for i in range(7)])
+        self.assertEqual({p["state"] for p in self.gh.prs.values()}, {"CLOSED"})
+        self.assertIsNone(self.w.sha("refs/heads/builder/base-aaa-r71-a1"))
+        self.assertIsNone(self.w.sha("refs/heads/builder/base-bbb-r71-a1"))
 
     def test_a_contradicting_trailer_is_left_alone(self):
         self.gh.runs = {40: {"status": "completed", "attempt": 1}, 41: {"status": "completed", "attempt": 1}}
