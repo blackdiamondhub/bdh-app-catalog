@@ -66,9 +66,9 @@
           "kind": "image",
           "channel": "stable",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-announcements@sha256:6f62a87a171458fe0936592087061e99a67567965cdae97fa34f8e34963aec08",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-announcements@sha256:5c9f1078593b7d1d83ee2258b6a5f32cb7b6d4bfde024340a6b2d4dd27c299ed",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d24769f22be7e50c5d0094c1311ba94d1acb0ceb27205859a8d311412afee86d",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-announcements/releases/download/v2.1.0b4/bdh_app_announcements-2.1.0b4-py3-none-any.whl",
           "sha256": "adabfe81fc08c003939ec198db7ea34df0f428b0db93ac3a90418bd1aef7783e",
           "permissions": [
@@ -82,9 +82,9 @@
           "custom_base": false,
           "changelog": "Build on bdh-sdk 0.57 (2.1.0b4) (#10)\n\nRequires bdh-sdk 0.57 (the admin/guest roles), so this app's image is built on\nthe 0.57 runtime and the hub can stop translating the old owner/dashboard\nmode names. No behaviour change.",
           "released_at": "2026-12-01T23:39:22Z",
-          "built_at": "2026-12-05T20:42:02Z",
+          "built_at": "2026-12-05T22:25:40Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914151",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933576",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -224,9 +224,9 @@
           "kind": "image",
           "channel": "stable",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-arctic@sha256:f53fc93fd4eadd0e4b0c0da9c885ba2c2eb5628b47c17a76542fc0b2ccdc5702",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-arctic@sha256:69c80b9c2b782bce16e812a2c385e03c57f2d546d3ee95db94ac7c0621029309",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d24769f22be7e50c5d0094c1311ba94d1acb0ceb27205859a8d311412afee86d",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-connector-arctic/releases/download/v0.1.0b2/bdh_connector_arctic-0.1.0b2-py3-none-any.whl",
           "sha256": "b2beb9c938175fe04949ca2bf515e4b95f20a841a9c78ef63f834e09f84d7853",
           "permissions": [
@@ -240,9 +240,9 @@
           "custom_base": false,
           "changelog": "fix: end the stream cleanly when stopped mid-read (0.1.0b2) (#1)\n\nStopping a link (settings change or shutdown) closed the WebSocket under a blocked recv, which then crashed the link thread with AttributeError. recv now raises ConnectionError for a closed stream, so the session ends normally. Also normalizes the sources to LF.",
           "released_at": "2026-12-03T00:58:29Z",
-          "built_at": "2026-12-05T20:42:04Z",
+          "built_at": "2026-12-05T22:25:50Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914154",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933620",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -510,9 +510,9 @@
           "kind": "image",
           "channel": "stable",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-cameras@sha256:0b6d7fc609a94c1384250d360602b3fee4b71425dc42302365d9115b4e1e5bb3",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-cameras@sha256:61fb7ecb3fe0a7355ec2ed45d4125376a814f7d400e1cb8088d87d4cab980d8d",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d24769f22be7e50c5d0094c1311ba94d1acb0ceb27205859a8d311412afee86d",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-cameras/releases/download/v2.8.0b14/bdh_app_cameras-2.8.0b14-py3-none-any.whl",
           "sha256": "7934105549b35d57c4c260ec99c3dd1eef56147b3f4ef01146da9045eb9b5f1f",
           "permissions": [
@@ -531,9 +531,9 @@
           "custom_base": false,
           "changelog": "Popup: ?aec=0 debug switch to time the camera's own stream (#98) (#108)\n\nThe pop-up starts with the mic off, so the echo canceller has nothing to do\nuntil Talk. This A/B checks how much the _aec path costs the start-up.\nThe timing log now carries the main stream's name.",
           "released_at": "2026-12-03T05:20:44Z",
-          "built_at": "2026-12-05T20:42:09Z",
+          "built_at": "2026-12-05T22:26:40Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914170",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933858",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -2328,9 +2328,9 @@
           "kind": "image",
           "channel": "stable",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-device_control@sha256:5b8e65d28d0f71a2be11cb41b53942c49efa964627f1f3f571a489857592917b",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-device_control@sha256:5c2756c00a0e8df57607c3c9b1582f09f509fb5ddfa27b1f80aa1b87ae498629",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d24769f22be7e50c5d0094c1311ba94d1acb0ceb27205859a8d311412afee86d",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-device-control/releases/download/v2.6.0b4/bdh_app_device_control-2.6.0b4-py3-none-any.whl",
           "sha256": "57381e8f23f46ca6961eb2b3751308c97dd69116486ffe84f87bb569aabb553f",
           "permissions": [
@@ -2358,9 +2358,9 @@
           "custom_base": false,
           "changelog": "Build on bdh-sdk 0.59 (2.6.0b4) (#21)\n\nThe tests no longer expect the pre-0.57 role names (owner/dashboard) or the\nlegacy \"owner\" stay key, which bdh-sdk 0.59 removed. No behaviour change.",
           "released_at": "2026-12-02T02:19:05Z",
-          "built_at": "2026-12-05T20:42:47Z",
+          "built_at": "2026-12-05T22:26:32Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914290",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933831",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -2883,9 +2883,9 @@
           "kind": "image",
           "channel": "stable",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-feedback@sha256:bbf2499074f32be194a484ec8888120ad4aae1e5affd6719ee7221974c0c8de5",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-feedback@sha256:7d3eee9f705a66bf0fab467a3c7a6d2e0072bdbe15fe5994089be7e951429b42",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d24769f22be7e50c5d0094c1311ba94d1acb0ceb27205859a8d311412afee86d",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-feedback/releases/download/v1.0.1b1/bdh_app_feedback-1.0.1b1-py3-none-any.whl",
           "sha256": "30be4ae48b9a7745cb285b4f4fb099b758d69b3d34d26eac7ce491fa28758558",
           "permissions": [],
@@ -2897,9 +2897,9 @@
           "custom_base": false,
           "changelog": "Build on bdh-sdk 0.57 (1.0.1b1) (#4)\n\nRequires bdh-sdk 0.57 (the admin/guest roles), so this app's image is built on\nthe 0.57 runtime and the hub can stop translating the old owner/dashboard\nmode names. No behaviour change.",
           "released_at": "2026-12-01T23:38:45Z",
-          "built_at": "2026-12-05T20:42:03Z",
+          "built_at": "2026-12-05T22:26:37Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914152",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933846",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -2939,9 +2939,9 @@
           "kind": "image",
           "channel": "stable",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-fireplace@sha256:9e4d03b2427420c118d20bd83435a756a1db3c7a3af225594918289c1d61c6da",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-fireplace@sha256:f0e6716248d31727870e06e118a738d9a77ee0c8329fd43d3154edf6c7e1b640",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d24769f22be7e50c5d0094c1311ba94d1acb0ceb27205859a8d311412afee86d",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-fireplace/releases/download/v1.2.0b5/bdh_app_fireplace-1.2.0b5-py3-none-any.whl",
           "sha256": "2bf1e8c3a1418d6223ea1f01b933a818befd54691383ddfd89ff634417197cae",
           "permissions": [],
@@ -2953,9 +2953,9 @@
           "custom_base": false,
           "changelog": "Drop the pre-0.57 role names (1.2.0b5) (#8)\n\nGuest/admin presets read the role as the hub now sends it. The hub sends roles only (guest/admin) from\nBlackDiamondHub#434, so the owner/dashboard fallbacks go. Works on bdh-sdk\n0.57 and 0.58.",
           "released_at": "2026-12-02T00:26:54Z",
-          "built_at": "2026-12-05T20:43:37Z",
+          "built_at": "2026-12-05T22:26:29Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914423",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933824",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -3121,9 +3121,9 @@
           "kind": "image",
           "channel": "stable",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-flights@sha256:3f4dc6b250195af8f1a8b6db9f818bfd29f774aa65a6a837147db1ae0b058d28",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-flights@sha256:8455b1b2155d4a34332997c53b61756b2dc4b9694ec9dfe2c75c6ac49562bf9f",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d24769f22be7e50c5d0094c1311ba94d1acb0ceb27205859a8d311412afee86d",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-flights/releases/download/v0.3.0b2/bdh_app_flights-0.3.0b2-py3-none-any.whl",
           "sha256": "2650f6cd9817309f6693006a2b9eed750c61eeaeb5b19db10e5e0a5df4ef3e77",
           "permissions": [
@@ -3139,9 +3139,9 @@
           "custom_base": false,
           "changelog": "Fill airport names and time zones for schedule-only flights (#15)\n\nFlights found from airline schedules (incl. calendar-added ones like\nAS2152) only carry airport codes, so the page showed blank names and\nused the hub's time zone. The bundled airport list now has a tz column\n(build_airports.py, timezonefinder at build time), aeroapi fills blank\nname/city/icao/tz from it, and stored flights are filled on load.",
           "released_at": "2026-12-04T04:26:21Z",
-          "built_at": "2026-12-05T20:42:00Z",
+          "built_at": "2026-12-05T22:25:52Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914144",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933629",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -3548,9 +3548,9 @@
           "kind": "image",
           "channel": "stable",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-frame@sha256:784ae87c50924034e590d71bce2c4d2ad381fb11286b954a92e66d2a4926f1ea",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-frame@sha256:3710e6040c94927efdd2e6f4f6cdbb553aa9fc7355c14ef5b5e4300c09f2f218",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d24769f22be7e50c5d0094c1311ba94d1acb0ceb27205859a8d311412afee86d",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-frame/releases/download/v1.0.0b26/bdh_app_frame-1.0.0b26-py3-none-any.whl",
           "sha256": "91a298e6756825e9250d14b08eba422aa1368e15be55104983e543fb24614211",
           "permissions": [
@@ -3567,9 +3567,9 @@
           "custom_base": false,
           "changelog": "1.0.0b26: admin stays (bdh-sdk 0.57) (#26)\n\nReads Stay.admin; an admin stay starting ends a guest stay. Text says\nadmin stay.",
           "released_at": "2026-12-01T18:32:47Z",
-          "built_at": "2026-12-05T20:44:34Z",
+          "built_at": "2026-12-05T22:25:46Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914541",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933602",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -4212,9 +4212,9 @@
           "kind": "image",
           "channel": "stable",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-gemstone@sha256:722752019c4fd0d159b6cc0b81becd198402aaf1d84db765cb7c52647e70cc91",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-gemstone@sha256:a575bcba29b9ae715ef469f6d8e833a8010679736cf0a3a80943f5b799966835",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d24769f22be7e50c5d0094c1311ba94d1acb0ceb27205859a8d311412afee86d",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-gemstone/releases/download/v0.2.0b3/bdh_app_gemstone-0.2.0b3-py3-none-any.whl",
           "sha256": "62450447dc46ac900a5e302836a9347e035205a37e898410135be0061a6c734a",
           "permissions": [],
@@ -4226,9 +4226,9 @@
           "custom_base": false,
           "changelog": "Drop the pre-0.57 role names (0.2.0b3) (#29)\n\nLight limits read the role as the hub now sends it. The hub sends roles only (guest/admin) from\nBlackDiamondHub#434, so the owner/dashboard fallbacks go. Works on bdh-sdk\n0.57 and 0.58.",
           "released_at": "2026-12-02T00:27:04Z",
-          "built_at": "2026-12-05T20:42:15Z",
+          "built_at": "2026-12-05T22:25:52Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914186",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933636",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -4870,9 +4870,9 @@
           "kind": "image",
           "channel": "stable",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-hub_calendar@sha256:e8da88a939b73181cc16dbd6b9a7e0a3c1411d13c0f8886bdedc7c6b72f82f3b",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-hub_calendar@sha256:e56fd78f5e2bcb58571b0e56f88c91a44d77f05464dfd72d495012a3b0a9cddc",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d24769f22be7e50c5d0094c1311ba94d1acb0ceb27205859a8d311412afee86d",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-calendar/releases/download/v2.4.0b1/bdh_app_calendar-2.4.0b1-py3-none-any.whl",
           "sha256": "c5645cf0427afa6387b8db1b2f391d6afdb96d3ff28eaa91b2e3051228270b7f",
           "permissions": [],
@@ -4884,9 +4884,9 @@
           "custom_base": false,
           "changelog": "Share upcoming events with other apps (calendar.upcoming/1, 2.4.0b1) (#21)\n\nPublishes the calendar.upcoming/1 data contract (bdh-sdk 0.62 contracts):\nevents from now-1 day to now+30 days from feeds with the new per-feed\n'Share with other apps' switch (off by default; never app-supplied or\nhidden feeds) and hub events (never guests'). Rows are keyed by stable\nids (f<feed>:<UID>, local:<pk>) plus the recurrence occurrence. Publishes\nafter feed refreshes, event and feed changes, on start and every wake;\nthe SDK dedupes and coalesces rate limits, failures are only logged.",
           "released_at": "2026-12-04T02:36:03Z",
-          "built_at": "2026-12-05T20:43:48Z",
+          "built_at": "2026-12-05T22:25:45Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914453",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933599",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -5317,9 +5317,9 @@
           "kind": "image",
           "channel": "stable",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-lift_status@sha256:f132518ce89311ebedc43d38bfe7b6b52a7ea14742185a70840a4596e878f029",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-lift_status@sha256:c76ad315376e7e9ced25dbdeeaa7a4e7c029528187b1c57a895478bbde4daa33",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d24769f22be7e50c5d0094c1311ba94d1acb0ceb27205859a8d311412afee86d",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-lift-status/releases/download/v2.1.0b2/bdh_app_lift_status-2.1.0b2-py3-none-any.whl",
           "sha256": "a9b635a98af42a52ce471805299ee03ccff270bf66e4f43d028a5658969add9f",
           "permissions": [],
@@ -5334,9 +5334,9 @@
           "custom_base": false,
           "changelog": "Build on bdh-sdk 0.57 (2.1.0b2) (#14)\n\nRequires bdh-sdk 0.57 (the admin/guest roles), so this app's image is built on\nthe 0.57 runtime and the hub can stop translating the old owner/dashboard\nmode names. No behaviour change.",
           "released_at": "2026-12-01T23:38:47Z",
-          "built_at": "2026-12-05T20:44:20Z",
+          "built_at": "2026-12-05T22:25:40Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914515",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933579",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -5513,9 +5513,9 @@
           "kind": "image",
           "channel": "stable",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-pagliacci@sha256:436840bcfa0ee5f71c08b3d1a0c665d8c253513b43e0cf4d68afd48322006754",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-pagliacci@sha256:af244fca4d6c9fc71164c6208f6efcdd62a8f7dc3591e5183bc0a20519b24fd9",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d24769f22be7e50c5d0094c1311ba94d1acb0ceb27205859a8d311412afee86d",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-pagliacci/releases/download/v0.1.0b10/bdh_app_pagliacci-0.1.0b10-py3-none-any.whl",
           "sha256": "8741f1df4cde9f9607247b3d1b670a1e4daf9cbcf919224d25017bb8f45d740d",
           "permissions": [
@@ -5529,9 +5529,9 @@
           "custom_base": false,
           "changelog": "Drop the pre-0.57 role names (0.1.0b10) (#10)\n\nThe guest PIN rule reads the role as the hub now sends it. The hub sends roles only (guest/admin) from\nBlackDiamondHub#434, so the owner/dashboard fallbacks go. Works on bdh-sdk\n0.57 and 0.58.",
           "released_at": "2026-12-02T00:26:31Z",
-          "built_at": "2026-12-05T20:42:52Z",
+          "built_at": "2026-12-05T22:25:48Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914306",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933617",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -5651,9 +5651,9 @@
           "kind": "image",
           "channel": "stable",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-petkit@sha256:8fc69f8ad4c6a1f34fc19c2104c59f09d9aac71116d4b90ab9c1c58d8c112747",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-petkit@sha256:fe68f72fac58eca847f81c27a52aa17afe8c9777c4af02d0b670b02eba50003a",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d24769f22be7e50c5d0094c1311ba94d1acb0ceb27205859a8d311412afee86d",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-petkit/releases/download/v0.2.0/bdh_app_petkit-0.2.0-py3-none-any.whl",
           "sha256": "62b79c69aaa212212f128e2a71784be8d72538acd937a6203943997e278db5c6",
           "permissions": [],
@@ -5665,9 +5665,9 @@
           "custom_base": false,
           "changelog": "chore(release): PETKIT 0.2.0 stable (#11)",
           "released_at": "2026-12-05T01:57:17Z",
-          "built_at": "2026-12-05T20:43:39Z",
+          "built_at": "2026-12-05T22:25:52Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914429",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933634",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -5961,9 +5961,9 @@
           "kind": "image",
           "channel": "stable",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-radiant@sha256:e5b1b1636fbe8966a9cbd7bfcabadf9dfdc64f587a3b710a081b80d9085ed396",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-radiant@sha256:5868b85ea2fb7ea5988fb43234b33c053c28dfac52be6f518e5ac3db09b4ce76",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d24769f22be7e50c5d0094c1311ba94d1acb0ceb27205859a8d311412afee86d",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-radiant/releases/download/v2.1.0b3/bdh_app_radiant-2.1.0b3-py3-none-any.whl",
           "sha256": "b3fa01c7b9a82e7f6ce308a552c9019f7ac447d950b661e03538b3afdffc09e9",
           "permissions": [
@@ -5991,9 +5991,9 @@
           "custom_base": false,
           "changelog": "Drop the pre-0.57 role names (2.1.0b3) (#11)\n\nTemperature limits read the role as the hub now sends it. The hub sends roles only (guest/admin) from\nBlackDiamondHub#434, so the owner/dashboard fallbacks go. Works on bdh-sdk\n0.57 and 0.58.",
           "released_at": "2026-12-02T00:26:31Z",
-          "built_at": "2026-12-05T20:43:21Z",
+          "built_at": "2026-12-05T22:25:41Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914374",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933585",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -6189,9 +6189,9 @@
           "kind": "image",
           "channel": "stable",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-restaurants@sha256:2979666d1bfe16dd7c9d3ff910e68819e2e40f388c3605cfad5149acbc7ce550",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-restaurants@sha256:690117bfbfeda69a6056e26244178178911317bc7b52782d5b3da397e64ce679",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d24769f22be7e50c5d0094c1311ba94d1acb0ceb27205859a8d311412afee86d",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-restaurants/releases/download/v2.1.0b3/bdh_app_restaurants-2.1.0b3-py3-none-any.whl",
           "sha256": "3136b03964f25013da8acc501c8c55f4d83c3984f66d3e1410b1ec91e70a4344",
           "permissions": [],
@@ -6203,9 +6203,9 @@
           "custom_base": false,
           "changelog": "Drop the pre-0.57 role names (2.1.0b3) (#21)\n\nDrops the old /<slug>/owner/ edit URL; pages post to /<slug>/edit/. The hub sends roles only (guest/admin) from\nBlackDiamondHub#434, so the owner/dashboard fallbacks go. Works on bdh-sdk\n0.57 and 0.58.",
           "released_at": "2026-12-02T00:27:43Z",
-          "built_at": "2026-12-05T20:42:47Z",
+          "built_at": "2026-12-05T22:25:48Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914293",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933614",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -6363,9 +6363,9 @@
           "kind": "image",
           "channel": "stable",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-rheem_hpwh@sha256:3b0b48e910096b7c9d0c7a65f5f162fc56891935d859059255043ff3fce6bc16",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-rheem_hpwh@sha256:c54b7b55e4bb4506148e2fc7ea8c8971c206e9ba7ee4ece55a4cb7601f43ef2f",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d24769f22be7e50c5d0094c1311ba94d1acb0ceb27205859a8d311412afee86d",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-connector-rheem-hpwh/releases/download/v0.1.0b3/bdh_connector_rheem_hpwh-0.1.0b3-py3-none-any.whl",
           "sha256": "b99ca4146c0843ce688f38533e15e2e43590139586b1bed8462b849a43ed767c",
           "permissions": [
@@ -6379,9 +6379,9 @@
           "custom_base": false,
           "changelog": "Headless: run without Django on the SDK's headless runtime (0.1.0b3) (#2)\n\nPluginSpec(headless=True) with bdh-sdk 0.61.0b1: the runtime serves the\nconnector's /_bdh/ endpoints without importing Django (about 35 MB RSS instead\nof 58 MB). apps.py (the Django AppConfig) is gone; CI and release use the beta\nSDK (sdk_ref v0.61.0b1).",
           "released_at": "2026-12-02T22:54:18Z",
-          "built_at": "2026-12-05T20:44:29Z",
+          "built_at": "2026-12-05T22:25:43Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914532",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933587",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -6479,9 +6479,9 @@
           "kind": "image",
           "channel": "stable",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-sentinel@sha256:180072c6015f64814a5a3ed81365d6d84d4f9baaa5f42b2de0591708a4bdd235",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-sentinel@sha256:052755129d61b685d6ea86362391306f8bea7cfd4fe91b952d4fa679875fbf32",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d24769f22be7e50c5d0094c1311ba94d1acb0ceb27205859a8d311412afee86d",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-sentinel/releases/download/v0.1.0b4/bdh_app_sentinel-0.1.0b4-py3-none-any.whl",
           "sha256": "076f37c51306c4a99b703ca6b219653f88cb7e8d2508abd7a2ef6d16fe538ec8",
           "permissions": [
@@ -6499,9 +6499,9 @@
           "custom_base": false,
           "changelog": "Drop the pre-0.57 role names (0.1.0b4) (#4)\n\nStored sessions and events are migrated to the admin/guest names; the rules match the roles only. The hub sends roles only (guest/admin) from\nBlackDiamondHub#434, so the owner/dashboard fallbacks go. Works on bdh-sdk\n0.57 and 0.58.",
           "released_at": "2026-12-02T00:26:57Z",
-          "built_at": "2026-12-05T20:43:01Z",
+          "built_at": "2026-12-05T22:26:33Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914328",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933836",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -6611,9 +6611,9 @@
           "kind": "image",
           "channel": "stable",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-shuttle@sha256:0e7bd5bf93919e581b831bbf0b127851a93d5425f209418f0033b8f38af4c3b3",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-shuttle@sha256:0f4ff203ce99a1659741a502dd3bb7e93e1b9b5cf72299704712e7f44503e740",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d24769f22be7e50c5d0094c1311ba94d1acb0ceb27205859a8d311412afee86d",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-shuttle/releases/download/v2.2.0b3/bdh_app_shuttle-2.2.0b3-py3-none-any.whl",
           "sha256": "1c9f168df8fe4ffea867d359bb5563e3f29da654d50778aee02e31ba598f0bc2",
           "permissions": [
@@ -6628,9 +6628,9 @@
           "custom_base": false,
           "changelog": "Build on bdh-sdk 0.57 (2.2.0b3) (#17)\n\nRequires bdh-sdk 0.57 (the admin/guest roles), so this app's image is built on\nthe 0.57 runtime and the hub can stop translating the old owner/dashboard\nmode names. No behaviour change.",
           "released_at": "2026-12-01T23:41:20Z",
-          "built_at": "2026-12-05T20:43:46Z",
+          "built_at": "2026-12-05T22:26:22Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914445",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933803",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -6963,9 +6963,9 @@
           "kind": "image",
           "channel": "stable",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-snow_report@sha256:3632d66ff7ac06c403b97d4964411e9ff3c8da93f6ff779b2b1d05c260ecf90f",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-snow_report@sha256:e9d02f7fb30fb2af585d2546a7a0ccb6b8fa8c0eac2212ccaf1fdbeea7281391",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d24769f22be7e50c5d0094c1311ba94d1acb0ceb27205859a8d311412afee86d",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-snow-report/releases/download/v3.3.0b2/bdh_app_snow_report-3.3.0b2-py3-none-any.whl",
           "sha256": "2f3e71d6f51b6a19876e74019b2dc420a7523ba2864e0fa75d4530015ebb1bfb",
           "permissions": [],
@@ -6979,9 +6979,9 @@
           "custom_base": false,
           "changelog": "Build on bdh-sdk 0.57 (3.3.0b2) (#19)\n\nRequires bdh-sdk 0.57 (the admin/guest roles), so this app's image is built on\nthe 0.57 runtime and the hub can stop translating the old owner/dashboard\nmode names. No behaviour change.",
           "released_at": "2026-12-01T23:38:50Z",
-          "built_at": "2026-12-05T20:42:00Z",
+          "built_at": "2026-12-05T22:25:43Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914146",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933590",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -7256,9 +7256,9 @@
           "kind": "image",
           "channel": "stable",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-speakers@sha256:f48f15d1fcb33d846972f7239a6291ae0f02dc1868454911d576a98637515410",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-speakers@sha256:a1baf3ca2443511bbd7346d211a60fa6cc508cd7d4c41d007a4ba3a10b6da612",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d24769f22be7e50c5d0094c1311ba94d1acb0ceb27205859a8d311412afee86d",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-speakers/releases/download/v3.3.0b4/bdh_app_speakers-3.3.0b4-py3-none-any.whl",
           "sha256": "980d18b89d56ff629535c14ec2dfa20dc6485e8011f05f1548752fefa0afe503",
           "permissions": [
@@ -7274,9 +7274,9 @@
           "custom_base": false,
           "changelog": "Drop the pre-0.57 role names (3.3.0b4) (#21)\n\nThe volume cap reads the role as the hub now sends it. The hub sends roles only (guest/admin) from\nBlackDiamondHub#434, so the owner/dashboard fallbacks go. Works on bdh-sdk\n0.57 and 0.58.",
           "released_at": "2026-12-02T00:26:21Z",
-          "built_at": "2026-12-05T20:43:41Z",
+          "built_at": "2026-12-05T22:25:41Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914437",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933586",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -7591,9 +7591,9 @@
           "kind": "image",
           "channel": "stable",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-stays@sha256:3fded00eff9292c9e82e149d0963aee49be7bc4928f5f712d1bf75b9b5b18aef",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-stays@sha256:827d46a8a46fc8f8fd76a76e51cb7210065d463d7971a79ca6ec66036d21ee0c",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d24769f22be7e50c5d0094c1311ba94d1acb0ceb27205859a8d311412afee86d",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-stays/releases/download/v3.0.0b6/bdh_app_stays-3.0.0b6-py3-none-any.whl",
           "sha256": "e0c0eb805456c9f70dc9216acb0bd36b005d7ca2c898be28df7bdbf2594c3e73",
           "permissions": [
@@ -7614,9 +7614,9 @@
           "custom_base": false,
           "changelog": "Test the admin stay flag on bdh-sdk 0.59 (3.0.0b6) (#13)\n\nSDK 0.59 dropped Stay.owner; the app already reports admin=. Pin bdh-sdk>=0.59.",
           "released_at": "2026-12-02T02:47:14Z",
-          "built_at": "2026-12-05T20:44:27Z",
+          "built_at": "2026-12-05T22:25:48Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914527",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933610",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -7936,9 +7936,9 @@
           "kind": "image",
           "channel": "stable",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-sunpeaks_events@sha256:798dace195e447ab461332be017143684c39f7acfe530c783bd738deb5b96b01",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-sunpeaks_events@sha256:84a6f8392c9d5d93b78afa906b0466f395b5acb6cf65915d468d58196f5320ff",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d24769f22be7e50c5d0094c1311ba94d1acb0ceb27205859a8d311412afee86d",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-sunpeaks-events/releases/download/v1.2.0b2/bdh_app_sunpeaks_events-1.2.0b2-py3-none-any.whl",
           "sha256": "04beb08484ff37f3a886ddebefebb9af4feee1c0f5e5b5c705d1921b2b1d8c4f",
           "permissions": [],
@@ -7952,9 +7952,9 @@
           "custom_base": false,
           "changelog": "Build on bdh-sdk 0.57 (1.2.0b2) (#7)\n\nRequires bdh-sdk 0.57 (the admin/guest roles), so this app's image is built on\nthe 0.57 runtime and the hub can stop translating the old owner/dashboard\nmode names. No behaviour change.",
           "released_at": "2026-12-01T23:39:38Z",
-          "built_at": "2026-12-05T20:44:38Z",
+          "built_at": "2026-12-05T22:26:49Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914548",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933893",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -8073,9 +8073,9 @@
           "kind": "image",
           "channel": "stable",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-sunpeaks_webcams@sha256:e62703e75cd1341995bd085766c673ce447a9e508fc421bd159a2ee2bdc8368b",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-sunpeaks_webcams@sha256:d6fdac1db5443f45a6ce9c846dc3ffa782de4bf8e42105704067ef49bcfc52e2",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d24769f22be7e50c5d0094c1311ba94d1acb0ceb27205859a8d311412afee86d",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-sunpeaks-webcams/releases/download/v2.1.0b2/bdh_app_sunpeaks_webcams-2.1.0b2-py3-none-any.whl",
           "sha256": "af588b8a1fa022d4d6eeb04ec0979a3eccf9677680dffbb6f02e41cee3e66867",
           "permissions": [],
@@ -8089,9 +8089,9 @@
           "custom_base": false,
           "changelog": "Build on bdh-sdk 0.57 (2.1.0b2) (#14)\n\nRequires bdh-sdk 0.57 (the admin/guest roles), so this app's image is built on\nthe 0.57 runtime and the hub can stop translating the old owner/dashboard\nmode names. No behaviour change.",
           "released_at": "2026-12-01T23:39:29Z",
-          "built_at": "2026-12-05T20:43:54Z",
+          "built_at": "2026-12-05T22:26:49Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914463",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933890",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -8292,9 +8292,9 @@
           "kind": "image",
           "channel": "stable",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-timers@sha256:f7968200340dab5e9d1e4681f5063a680108675131763ac46ff479e6f593ad4b",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-timers@sha256:847d76be9c7a52d1d0c4ce4efce0094ea1481277742c108b5ebece9a161c27d4",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d24769f22be7e50c5d0094c1311ba94d1acb0ceb27205859a8d311412afee86d",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-timers/releases/download/v2.1.1b2/bdh_app_timers-2.1.1b2-py3-none-any.whl",
           "sha256": "8aa8c29fb1253cb1ce19282a61631fd55280bbe93c8bd6c6eb8a28e06605bced",
           "permissions": [
@@ -8309,9 +8309,9 @@
           "custom_base": false,
           "changelog": "Build on bdh-sdk 0.57 (2.1.1b2) (#18)\n\nRequires bdh-sdk 0.57 (the admin/guest roles), so this app's image is built on\nthe 0.57 runtime and the hub can stop translating the old owner/dashboard\nmode names. No behaviour change.",
           "released_at": "2026-12-01T23:40:11Z",
-          "built_at": "2026-12-05T20:41:58Z",
+          "built_at": "2026-12-05T22:26:50Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914140",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933895",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -8593,9 +8593,9 @@
           "kind": "image",
           "channel": "stable",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-unifi_screens@sha256:dad22a8afd619b93fd8fe07dc2ab52b36f93b8406e6efa2e7886f159543b47f3",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-unifi_screens@sha256:22effa742795efe658cccd2bf3e302e621be9c044b834e1ef78a89af7f84c80b",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d24769f22be7e50c5d0094c1311ba94d1acb0ceb27205859a8d311412afee86d",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-unifi-screens/releases/download/v0.1.0b3/bdh_app_unifi_screens-0.1.0b3-py3-none-any.whl",
           "sha256": "2ec4b8f94793912714c79c04eda33b93324f70bd01090df7f2f7666bc9664ce8",
           "permissions": [
@@ -8611,9 +8611,9 @@
           "custom_base": false,
           "changelog": "Build on bdh-sdk 0.57 (0.1.0b3) (#3)\n\nRequires bdh-sdk 0.57 (the admin/guest roles), so this app's image is built on\nthe 0.57 runtime and the hub can stop translating the old owner/dashboard\nmode names. No behaviour change.",
           "released_at": "2026-12-01T23:39:31Z",
-          "built_at": "2026-12-05T20:43:44Z",
+          "built_at": "2026-12-05T22:26:42Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914442",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933871",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -8688,9 +8688,9 @@
           "kind": "image",
           "channel": "stable",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-vacation_mode@sha256:fd342a23f6f36bbc719e23ca495c9f2ac3b17b6c228843e2b2a821669a393d26",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-vacation_mode@sha256:e08a2e0021cbc67984b6ee08fcb9609ae97d06b5cf3bfffbc15dd093112594c2",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d24769f22be7e50c5d0094c1311ba94d1acb0ceb27205859a8d311412afee86d",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-vacation-mode/releases/download/v2.0.2b1/bdh_app_vacation_mode-2.0.2b1-py3-none-any.whl",
           "sha256": "a2e7039d3ce2eee460d0a74ab06e0bb986447062a5de51ca0c4f5f8336600520",
           "permissions": [
@@ -8716,9 +8716,9 @@
           "custom_base": false,
           "changelog": "2.0.2b1: ADMIN_ONLY tile (bdh-sdk 0.57) (#10)",
           "released_at": "2026-12-01T18:35:26Z",
-          "built_at": "2026-12-05T20:44:22Z",
+          "built_at": "2026-12-05T22:27:20Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914522",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933976",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -8919,9 +8919,9 @@
           "kind": "image",
           "channel": "stable",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-voice@sha256:ea69a68b45a6757ea2e3174ec6cd5f7628d0740c5c984199cff0758973ab101f",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-voice@sha256:9c2ae23804a140859789ccf1e6127842b82036754fba75ece1228cddc7ec9179",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d24769f22be7e50c5d0094c1311ba94d1acb0ceb27205859a8d311412afee86d",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-voice/releases/download/v0.3.0b11/bdh_app_voice-0.3.0b11-py3-none-any.whl",
           "sha256": "1c062c2483ad24b0aeb8c65f6a7dd0a6ace636ebc3694bb5f5858fec3e35cbdf",
           "permissions": [
@@ -8938,9 +8938,9 @@
           "custom_base": false,
           "changelog": "Carry on from the last conversation on the same screen (#24)\n\nA conversation that starts within memory_minutes (default 10) of the last one\non the same screen, in the same stay and guest/admin mode, gets what was said\nin it as context, so follow-up questions work. RAM only; forgotten on restart.",
           "released_at": "2026-12-02T22:12:39Z",
-          "built_at": "2026-12-05T20:44:37Z",
+          "built_at": "2026-12-05T22:26:41Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914545",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933870",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -9662,9 +9662,9 @@
           "kind": "image",
           "channel": "stable",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-weather@sha256:af949bc745ec9e5948599b115c3790b4c85f6a12c773a807a79609e64c006624",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-weather@sha256:6fced9d916c86ef30f915d57583b37c3ee8e0c4be49d3be209f67f0e459ef749",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d24769f22be7e50c5d0094c1311ba94d1acb0ceb27205859a8d311412afee86d",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-weather/releases/download/v2.1.0b3/bdh_app_weather-2.1.0b3-py3-none-any.whl",
           "sha256": "fec102221ba025d2c23dbc9255d4108bf7c3585db12de229d663ede8d7c1e27b",
           "permissions": [],
@@ -9678,9 +9678,9 @@
           "custom_base": false,
           "changelog": "Build on bdh-sdk 0.59 (2.1.0b3) (#17)\n\nThe tests no longer expect the pre-0.57 role names (owner/dashboard) or the\nlegacy \"owner\" stay key, which bdh-sdk 0.59 removed. No behaviour change.",
           "released_at": "2026-12-02T02:16:35Z",
-          "built_at": "2026-12-05T20:42:54Z",
+          "built_at": "2026-12-05T22:26:54Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914308",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933908",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -9850,9 +9850,9 @@
           "kind": "image",
           "channel": "stable",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-wifi@sha256:5c4a388c6b078807a758beccb092b5fc7f070063b2953d403e5b3e2abddaf9c2",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-wifi@sha256:c51beda5dc99ef9b8acdeaf0c016a897eb533ba87b721991aecab60f5371d087",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d24769f22be7e50c5d0094c1311ba94d1acb0ceb27205859a8d311412afee86d",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-wifi/releases/download/v2.3.0b2/bdh_app_wifi-2.3.0b2-py3-none-any.whl",
           "sha256": "0ae34d5c18b2ec6048c7dbda845082946a7522f0e1fb4fcc621d2a48f885085a",
           "permissions": [],
@@ -9864,9 +9864,9 @@
           "custom_base": false,
           "changelog": "Build on bdh-sdk 0.57 (2.3.0b2) (#17)\n\nRequires bdh-sdk 0.57 (the admin/guest roles), so this app's image is built on\nthe 0.57 runtime and the hub can stop translating the old owner/dashboard\nmode names. No behaviour change.",
           "released_at": "2026-12-01T23:40:40Z",
-          "built_at": "2026-12-05T20:42:49Z",
+          "built_at": "2026-12-05T22:27:16Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914300",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933968",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
