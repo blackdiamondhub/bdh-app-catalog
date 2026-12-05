@@ -8,7 +8,13 @@ for that version, each repo holds one app id, image entries name
 blackdiamondhub), and a hub API 2+ version is
 an image (a hub API 2+ wheel may only remain as a yanked entry), and a
 pre-release version (aN/bN/rcN) declares its ``channel`` while a final
-version is never beta.
+version is never beta. App names are plain text and not made up from the id
+(``DEFAULT_NAME_OK`` lists the ids whose id-derived name is right, each in
+its reviewed spelling), and names and descriptions never use the retired
+role words "owner(s)" or "dashboard(s)" (the hub's test_role_names rule:
+the Store shows this text to people). While ``ENFORCE_NAMES`` is off the
+id-derived and role-word rules only warn, so a new app's first builder PR
+or an unrelated build is never blocked; markup or empty names always fail.
 
 ``--base OLD.json`` also enforces immutability: a published version keeps its
 wheel_url, sha256 and manifest and is never removed (set ``yanked``
@@ -35,6 +41,7 @@ rebuilt, to be on the current stable runtime base
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -48,6 +55,37 @@ import registry  # noqa: E402
 
 # Fields of a published version that may still change.
 MUTABLE = {"changelog", "yanked", "attestation"}
+
+# App names are curated (scripts/set_name.py, build.yml -f name=): a name
+# that is only the id reformatted ("Sunpeaks Events", "Rheem Hpwh") is a
+# placeholder the builder made up. These ids were checked and their
+# id-derived name IS the right one, in exactly the spelling given (an
+# exception covers that spelling only). Add an id here only after checking
+# the brand's own casing.
+DEFAULT_NAME_OK = {
+    "announcements": "Announcements",
+    "cameras": "Cameras",
+    "feedback": "Feedback",
+    "fireplace": "Fireplace",
+    "flights": "Flights",
+    "gemstone": "Gemstone",
+    "inventory": "Inventory",
+    "lift_status": "Lift Status",
+    "pagliacci": "Pagliacci",
+    "restaurants": "Restaurants",
+    "sentinel": "Sentinel",
+    "shuttle": "Shuttle",
+    "speakers": "Speakers",
+    "stays": "Stays",
+    "timers": "Timers",
+    "vacation_mode": "Vacation Mode",
+    "voice": "Voice",
+    "weather": "Weather",
+}
+
+# While False, id-derived names are warnings, not errors (the renames land
+# first, one app per PR; then this flips to True).
+ENFORCE_NAMES = False
 
 # Ids the hub keeps for itself (vault and settings owner "hub", built-in
 # Django apps). Mirrors broker.models.RESERVED_APP_IDS in BlackDiamondHub.
@@ -85,9 +123,8 @@ def check_semantics(catalog):
             if name in repos:
                 errors.append(f"{app_id}: repo {repo} already holds app {repos[name]!r}")
             repos[name] = app_id
-        icon = app.get("icon")
-        if icon and not icon.startswith(tuple(f"https://raw.githubusercontent.com/{r}/" for r in alts)):
-            errors.append(f"{app_id}: icon is not from {repo}")
+        if "icon" in app and bc.icon_problem(app["icon"], repo):
+            errors.append(f"{app_id}: {bc.icon_problem(app['icon'], repo)}")
 
         seen = set()
         keys = []
@@ -131,6 +168,50 @@ def check_semantics(catalog):
         if keys != sorted(keys, reverse=True):
             errors.append(f"{app_id}: versions must be ordered newest first")
     return errors
+
+
+def check_names(catalog):
+    """Display names: plain text, and not made up from the id unless the id
+    is in DEFAULT_NAME_OK. Offline: needs nothing but catalog.json, so it
+    also covers metadata-only PRs (renames). Retired apps are skipped."""
+    problems = []
+    for app_id, app in catalog.get("apps", {}).items():
+        if bc.retired(app):
+            continue
+        name = app.get("name", "")
+        problem = bc.name_problem(name)
+        if problem:
+            problems.append(f"{app_id}: {problem}")
+        elif bc.id_derived(app_id, name) and DEFAULT_NAME_OK.get(app_id) != name:
+            problems.append(
+                f"{app_id}: name {name!r} is made up from the id; give it its brand name "
+                f"(existing app: gh workflow run rename.yml -f app={app_id} -f name=...; new app: "
+                f"gh workflow run build.yml -f apps={app_id} -f name=...), or, if {name!r} is right, "
+                f"add {app_id!r}: {name!r} to DEFAULT_NAME_OK in scripts/validate.py")
+    return problems
+
+
+# The hub's roles are "guest" and "admin" (bdh_sdk.plugins.ROLES); it once had
+# "owner" and "dashboard" modes. Mirrors BlackDiamondHub hub/tests/test_role_names.py.
+ROLE_WORDS = re.compile(r"\b(owner(?:s|'s)?|dashboards?)\b", re.IGNORECASE)
+ROLE_WORD_HINT = "retired role word"
+
+
+def check_words(catalog):
+    """Names and descriptions people read in the Store: no "owner(s)" or
+    "dashboard(s)" (say admin or staff; status or overview). Offline."""
+    problems = []
+    for app_id, app in catalog.get("apps", {}).items():
+        if bc.retired(app):
+            continue
+        for field in ("name", "description"):
+            text = app.get(field)
+            m = ROLE_WORDS.search(text) if isinstance(text, str) else None
+            if m:
+                problems.append(f"{app_id}: {field} uses the {ROLE_WORD_HINT} {m.group(0)!r}: {text!r} "
+                                f"(say admin or staff, status or overview; fix the app's summary too, "
+                                f"or the next build brings it back)")
+    return problems
 
 
 def check_immutable(catalog, base):
@@ -361,6 +442,13 @@ def main(argv=None):
     errors = check_schema(catalog)
     if not errors:
         errors += check_semantics(catalog)
+    warnings = []
+    if not errors:
+        names = check_names(catalog) + check_words(catalog)
+        # Empty or markup names are always errors; id-derived names and role words wait for the gate.
+        hard = [n for n in names if "made up from the id" not in n and ROLE_WORD_HINT not in n]
+        errors += hard + ([n for n in names if n not in hard] if ENFORCE_NAMES else [])
+        warnings = [] if ENFORCE_NAMES else [n for n in names if n not in hard]
     if not errors:
         text = Path(args.catalog).read_text(encoding="utf-8")
         if text != bc.render_catalog(json.loads(text)):
@@ -377,6 +465,8 @@ def main(argv=None):
         import builder
         errors += check_stable_bases(catalog, base, builder.current_bases()[bc.STABLE])
 
+    for warn in warnings:
+        print(f"::warning file=catalog.json::{warn}" if "GITHUB_ACTIONS" in os.environ else f"warning: {warn}")
     for err in errors:
         print(f"::error file=catalog.json::{err}" if "GITHUB_ACTIONS" in os.environ else err)
     if errors:

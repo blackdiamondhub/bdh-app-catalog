@@ -23,6 +23,10 @@ on:
         description: "Rebuild every app's newest image version (per channel)"
         type: boolean
         default: false
+      name:
+        description: "Display name for a NEW app (exactly one app in apps; existing apps rename with rename.yml)"
+        required: false
+        default: ""
   schedule:
     - cron: "17 */6 * * *"
 
@@ -51,8 +55,13 @@ jobs:
       - id: plan
         env:
           GH_TOKEN: ${{ github.token }}
+          APPS: ${{ inputs.apps }}
+          NAME: ${{ inputs.name }}
         run: |
-          args=(--apps "${{ inputs.apps }}")
+          if [ -n "$NAME" ] && [ "$(tr ',' '\n' <<<"$APPS" | grep -c .)" != 1 ]; then
+            echo "::error::name needs exactly one app in apps"; exit 1
+          fi
+          args=(--apps "$APPS")
           [ "${{ inputs.rebuild_all }}" = true ] && args+=(--rebuild-all)
           python scripts/builder.py plan "${args[@]}" > plan.json
           cat plan.json
@@ -78,6 +87,8 @@ jobs:
       TAG: ${{ matrix.tag }}
       # Per item: stable versions build on hub-api-N, betas on hub-api-N-beta.
       BASE: ${{ matrix.base }}
+      # A curated name for a new app (the plan step allows it for one app only).
+      NAME: ${{ inputs.name }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/checkout@v4
@@ -142,6 +153,7 @@ jobs:
             --build "gh-${{ github.run_id }}.${{ github.run_attempt }}" \
             --attestation-url "${{ steps.attest.outputs.attestation-url }}" \
             --changelog "$notes" --released-at "$(jq -r .publishedAt <<<"$rel" | sed 's/\.000//')" \
+            --name "$NAME" \
             -o "out/${{ matrix.reason }}-$APP-${TAG#v}.json"
           cp smoke.json "out/smoke-$APP-${TAG#v}.json"
           cat "out/${{ matrix.reason }}-$APP-${TAG#v}.json"
@@ -206,6 +218,7 @@ jobs:
             python scripts/builder.py apply $group --github-output out.env
             branch=$(grep '^branch=' out.env | cut -d= -f2-)
             title=$(grep '^title=' out.env | cut -d= -f2-)
+            note=$(grep '^note=' out.env | cut -d= -f2- || true)
             rm out.env
             git show origin/main:catalog.json > "$RUNNER_TEMP/base.json"
             python scripts/validate.py --base "$RUNNER_TEMP/base.json"
@@ -213,6 +226,9 @@ jobs:
             git commit -qam "$title" -m "Built by $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
             git push -qf origin "$branch"
             body="Built by $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID (smoke reports in the run summary)."
+            if [ -n "$note" ]; then
+              body="$body Name: $note"
+            fi
             url=$(gh pr list --head "$branch" --json url --jq '.[0].url' || true)
             if [ -z "$url" ]; then
               url=$(gh pr create --head "$branch" --base main --title "$title" --body "$body" 2>&1) || {

@@ -110,13 +110,26 @@ def add_version(args):
     app["versions"].append(entry)
 
     newest = max(app["versions"], key=lambda v: bc.version_key(v["version"]))
+    # The catalog owns the name: it is set once, when the app is added (or
+    # explicitly with --name / scripts/set_name.py); a new tile title later
+    # does not rename the app.
+    if args.name:
+        if bc.name_problem(args.name):
+            raise SystemExit(f"--name {args.name!r}: {bc.name_problem(args.name)}")
+        app["name"] = args.name
+    elif not app["name"]:
+        app["name"] = info["title"] or bc.default_name(info["id"])
     if newest is entry:
-        app["name"] = args.name or info["title"] or app["name"] or info["id"].replace("_", " ").title()
         app["description"] = args.description or _description(info["summary"]) or app["description"]
-        if info["icon_path"]:
-            app["icon"] = f"https://raw.githubusercontent.com/{args.repo}/{tag}/{info['icon_path']}"
-        # Keep keys in a stable, readable order.
-        apps[info["id"]] = {k: app[k] for k in ("name", "description", "icon", "repo", "versions") if k in app}
+        # The wheel was read (read_wheel raises otherwise), so no icon means none:
+        # drop an older version's icon rather than keep one the app no longer ships.
+        icon = bc.icon_url(args.repo, tag, info["icon_path"])
+        if icon:
+            app["icon"] = icon
+        else:
+            app.pop("icon", None)
+    # Keep keys in a stable, readable order.
+    apps[info["id"]] = {k: app[k] for k in ("name", "description", "icon", "repo", "versions") if k in app}
 
     bc.dump_catalog(catalog, args.catalog)
     action = "updated" if existing is not None else "added"
@@ -132,7 +145,7 @@ def main(argv=None):
     p.add_argument("--url", help="wheel URL (default: the release asset URL)")
     p.add_argument("--released-at", default=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
     p.add_argument("--changelog", default="")
-    p.add_argument("--name", help="display name (default: first tile title)")
+    p.add_argument("--name", help="display name (default for a new app: first tile title; an existing app keeps its name)")
     p.add_argument("--description", help="description (default: wheel Summary)")
     p.add_argument("--attestation-url")
     p.add_argument("--signer-workflow", default=bc.SIGNER_WORKFLOW)

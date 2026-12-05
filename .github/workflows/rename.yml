@@ -1,0 +1,80 @@
+name: Rename an app
+
+# Sets an app's display name in catalog.json (scripts/set_name.py) and opens
+# the catalog PR (auto-merged once `validate` passes, like promote.yml). The
+# catalog owns names: builds never rename an app, so this is how a name
+# changes after the app is added.
+#
+#   gh workflow run rename.yml -R blackdiamondhub/bdh-app-catalog -f app=sunpeaks_events -f name="Sun Peaks Events"
+#   gh workflow run rename.yml -R blackdiamondhub/bdh-app-catalog -f app=stays -f description="..."
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: "App id (e.g. sunpeaks_events)"
+        required: true
+      name:
+        description: "Display name, in the brand's own casing (e.g. Sun Peaks Events); empty keeps it"
+        required: false
+        default: ""
+      description:
+        description: "New Store description (optional; also fix the app's summary)"
+        required: false
+        default: ""
+
+concurrency:
+  group: rename-${{ inputs.app }}
+
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      # Optional CATALOG_PR_TOKEN (see build.yml): with it the PR runs
+      # `validate` and can auto-merge; without it the branch is pushed and the
+      # step summary links it for a human to open the PR.
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.CATALOG_PR_TOKEN || github.token }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install -q "jsonschema>=4.18"
+      - name: Open the rename PR
+        env:
+          GH_TOKEN: ${{ secrets.CATALOG_PR_TOKEN || github.token }}
+          HAVE_PR_TOKEN: ${{ secrets.CATALOG_PR_TOKEN != '' }}
+          APP: ${{ inputs.app }}
+          NAME: ${{ inputs.name }}
+          DESCRIPTION: ${{ inputs.description }}
+        run: |
+          set -euo pipefail
+          git config user.name "bdh-builder[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if [ -z "$NAME$DESCRIPTION" ]; then echo "::error::give a name, a description, or both"; exit 1; fi
+          python scripts/set_name.py "$APP" "$NAME" --description "$DESCRIPTION"
+          git show origin/main:catalog.json > "$RUNNER_TEMP/base.json"
+          python scripts/validate.py --base "$RUNNER_TEMP/base.json" --pr
+          branch="rename/$APP"
+          if [ -n "$NAME" ]; then title="Rename $APP to $NAME"; else title="Update $APP description"; fi
+          git checkout -q -B "$branch"
+          git commit -qam "$title" -m "Renamed by $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          git push -qf origin "$branch"
+          body="$title (catalog metadata only; no version changes). Requested by @$GITHUB_ACTOR in $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID."
+          url=$(gh pr list --head "$branch" --json url --jq '.[0].url' || true)
+          if [ -z "$url" ]; then
+            url=$(gh pr create --head "$branch" --base main --title "$title" --body "$body" 2>&1) || {
+              if [ "$HAVE_PR_TOKEN" = true ]; then
+                echo "::error::CATALOG_PR_TOKEN could not open the PR for $branch: $url"
+                exit 1
+              fi
+              echo "::warning::could not open the PR ($url); open it from $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch"
+              echo "- [$title]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1) (open the PR by hand)" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            }
+          fi
+          echo "- [$title]($url)" >> "$GITHUB_STEP_SUMMARY"
+          gh pr merge "$url" --squash --auto --delete-branch || true

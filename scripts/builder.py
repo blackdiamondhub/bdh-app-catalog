@@ -210,13 +210,15 @@ def current_bases(reg=None):
 
 
 def app_info(wheel):
-    """Display name, description and icon from the wheel (best effort)."""
+    """Display name, description and icon from the wheel (best effort).
+    ``read`` says whether the wheel was read: an unreadable wheel says
+    nothing about the icon, a readable one without an icon says "none"."""
     try:
         info = bc.read_wheel(wheel)
     except (bc.WheelError, zipfile.BadZipFile) as exc:
         print(f"warning: {exc}", file=sys.stderr)
-        return {}
-    return info
+        return {"read": False}
+    return {**info, "read": True}
 
 
 def make_entry(args):
@@ -253,14 +255,25 @@ def make_entry(args):
         "built_at": now(),
         "attestation": {"url": args.attestation_url, "signer_workflow": bc.BUILDER_WORKFLOW},
     }
+    # The name only seeds a NEW app (see apply): a curated name given to the
+    # build (build.yml -f name=), else the first tile's title, else the id.
+    name = (getattr(args, "name", "") or "").strip()
+    if name and bc.name_problem(name):
+        raise SystemExit(f"--name {name!r}: {bc.name_problem(name)}")
     app = {
-        "name": info.get("title") or config["id"].replace("_", " ").title(),
+        "name": name or info.get("title") or bc.default_name(config["id"]),
         "description": _description(info.get("summary") or ""),
         "repo": args.repo,
     }
-    if info.get("icon_path"):
-        app["icon"] = f"https://raw.githubusercontent.com/{args.repo}/{args.tag}/{info['icon_path']}"
-    return {"app_id": config["id"], "app": app, "entry": entry}
+    icon = bc.icon_url(args.repo, args.tag, info.get("icon_path"))
+    if info.get("icon_path") and not icon:
+        print(f"warning: {config['id']}: icon {info['icon_path']!r} is not one the hub draws; no icon",
+              file=sys.stderr)
+    if icon:
+        app["icon"] = icon
+    return {"app_id": config["id"], "app": app, "entry": entry,
+            "tile_title": info.get("title"), "name_given": bool(name),
+            "icon_known": bool(info.get("read"))}
 
 
 def _description(summary):
@@ -273,7 +286,14 @@ def _description(summary):
 
 
 def apply(catalog, built):
-    """Merge built entries into ``catalog``; returns (kind, changed apps)."""
+    """Merge built entries into ``catalog``; returns (rebuilds, news).
+
+    A new app takes the built entry's name. After that the catalog owns the
+    name: builds, rebuilds and promotions never change it, whatever the
+    app's tiles say (rename with scripts/set_name.py or rename.yml).
+    Description and icon follow the newest version: when the newest wheel
+    was read and has no icon, the old icon goes (it would show an icon the
+    app dropped); when the wheel couldn't be read, both are left alone."""
     rebuilds, news = [], []
     for item in built:
         app_id, entry = item["app_id"], item["entry"]
@@ -294,9 +314,12 @@ def apply(catalog, built):
             news.append(app_id)
             newest = max(app["versions"], key=lambda v: bc.version_key(v["version"]))
             if newest is entry:
-                for key in ("name", "description", "icon"):
-                    if item["app"].get(key):
-                        app[key] = item["app"][key]
+                if item["app"].get("description"):
+                    app["description"] = item["app"]["description"]
+                if item["app"].get("icon"):
+                    app["icon"] = item["app"]["icon"]
+                elif item.get("icon_known"):
+                    app.pop("icon", None)
         app["versions"].sort(key=lambda v: bc.version_key(v["version"]), reverse=True)
         app["versions"] = [{k: v[k] for k in ENTRY_KEYS if k in v} if bc.is_image(v) else v
                            for v in app["versions"]]
@@ -315,7 +338,26 @@ def outputs(base_catalog, catalog, built, rebuilds, news):
         digest = next(iter(entries.values()))["base"].rsplit(":", 1)[1][:12]
         branch = f"builder/base-{digest}"
         title = f"Rebuild {', '.join(sorted(set(rebuilds)))} on base {digest}"
-    return {"branch": branch, "title": title}
+    return {"branch": branch, "title": title, "note": name_note(base_catalog, catalog, built)}
+
+
+def name_note(base_catalog, catalog, built):
+    """One line for the PR body when a build's tile title differs from the
+    app's catalog name (the build keeps the catalog name), or a new app's name
+    is made up from its id. Empty when there is nothing to say."""
+    notes = []
+    for item in built:
+        app_id = item["app_id"]
+        name = catalog["apps"].get(app_id, {}).get("name", "")
+        tile = item.get("tile_title")
+        if app_id not in base_catalog.get("apps", {}):
+            if bc.id_derived(app_id, name):
+                notes.append(f"New app {app_id} is named {name!r}, made up from its id: give it its "
+                             f"brand name (gh workflow run build.yml -f apps={app_id} -f name=...).")
+        elif tile and tile != name:
+            notes.append(f"{app_id}: the tile says {tile!r}; the catalog keeps the name {name!r} "
+                         f"(rename: gh workflow run rename.yml -f app={app_id} -f name=...).")
+    return " ".join(dict.fromkeys(notes))
 
 
 def main(argv=None):
@@ -335,6 +377,7 @@ def main(argv=None):
     en.add_argument("--attestation-url", required=True)
     en.add_argument("--changelog", default="")
     en.add_argument("--released-at", default=now())
+    en.add_argument("--name", default="", help="display name for a NEW app (ignored for existing apps)")
     en.add_argument("-o", "--output", required=True)
     ap = sub.add_parser("apply")
     ap.add_argument("entries", nargs="+")
