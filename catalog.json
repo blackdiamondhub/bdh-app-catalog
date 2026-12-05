@@ -5587,6 +5587,31 @@
       "repo": "blackdiamondhub/bdh-app-petkit",
       "versions": [
         {
+          "version": "0.2.0",
+          "kind": "image",
+          "channel": "stable",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-petkit@sha256:f3f7422fbb7587b25ecc7f8454270a89172bba8a2e8f1f1a593ee3d365b68559",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:c1800602f07edaf6606b08d41a830f39ea568ea2b8763e78dbcc3579f1419e63",
+          "build": "gh-47464836486.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-petkit/releases/download/v0.2.0/bdh_app_petkit-0.2.0-py3-none-any.whl",
+          "sha256": "62b79c69aaa212212f128e2a71784be8d72538acd937a6203943997e278db5c6",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "on_demand",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "chore(release): PETKIT 0.2.0 stable (#11)",
+          "released_at": "2026-12-05T01:57:17Z",
+          "built_at": "2026-12-05T02:01:50Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76696429",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "0.2.0b2",
           "kind": "image",
           "channel": "beta",
