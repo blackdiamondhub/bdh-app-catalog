@@ -5901,9 +5901,9 @@
           "kind": "image",
           "channel": "stable",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-radiant@sha256:157d820dbc56b44c2276aa3e31bdc342f5d48de032f4fd56d3fa77d53ba4cad7",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:a1190b7cc75300bc7788ef30bc2fb0593185fdd775f8aedd9c89adc8eb53f15f",
-          "build": "gh-47271769040.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-radiant@sha256:25a6089728ee7e52d28a62b25b47b8b5aba7f7cc5c8a6b8c592c0e92940c2be5",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:c1800602f07edaf6606b08d41a830f39ea568ea2b8763e78dbcc3579f1419e63",
+          "build": "gh-47466390292.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-radiant/releases/download/v2.1.0b3/bdh_app_radiant-2.1.0b3-py3-none-any.whl",
           "sha256": "b3fa01c7b9a82e7f6ce308a552c9019f7ac447d950b661e03538b3afdffc09e9",
           "permissions": [
@@ -5931,9 +5931,9 @@
           "custom_base": false,
           "changelog": "Drop the pre-0.57 role names (2.1.0b3) (#11)\n\nTemperature limits read the role as the hub now sends it. The hub sends roles only (guest/admin) from\nBlackDiamondHub#434, so the owner/dashboard fallbacks go. Works on bdh-sdk\n0.57 and 0.58.",
           "released_at": "2026-12-02T00:26:31Z",
-          "built_at": "2026-12-04T05:11:05Z",
+          "built_at": "2026-12-05T02:16:58Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76199571",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76701851",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
