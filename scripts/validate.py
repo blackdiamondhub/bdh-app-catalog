@@ -28,6 +28,12 @@ one app, unless it is the builder's base bump (every change is a rebuild of
 an existing version onto one new base). New or widened permissions are
 approved by the hub admin at install/update time, not here.
 
+``--head-ref BRANCH --head-message FILE`` (with ``--pr``) adds the builder
+rule for PRs from ``builder/*`` branches: the branch is run-owned
+(``builder/<group>-r<run>-a<attempt>``) and the PR changes exactly the items
+its head commit's ``Builder-Item`` trailers list (see check_builder). A
+consistency check against runs overwriting each other, not authentication.
+
 ``--network`` downloads the wheels of new/changed versions (all of them
 without ``--base``), checks their sha256, that the wheel's PluginSpec id and
 version match the entry, and runs ``gh attestation verify`` for versions
@@ -309,6 +315,97 @@ def check_pr(catalog, base):
     return errors
 
 
+BUILDER_BRANCH = re.compile(r"^builder/(?P<group>.+)-r(?P<run>\d+)-a(?P<attempt>\d+)$")
+_TRAILER = re.compile(r"^(Builder-[A-Za-z-]+):[ \t]*(.*?)[ \t]*$", re.M)
+_ITEM = re.compile(r"^(?P<kind>rebuild|new) (?P<app>[a-z0-9_-]+)@(?P<version>\S+) "
+                   r"image=sha256:(?P<image>[0-9a-f]{64})(?: base=sha256:(?P<base>[0-9a-f]{64}))?$")
+APP_FIELDS = ("name", "description", "icon", "repo")
+
+
+def check_builder(catalog, base, head_ref, message):
+    """Rules for a PR from a ``builder/*`` branch (build.yml, scripts/publish.py):
+    the branch is run-owned (``builder/<group>-r<run>-a<attempt>``), its head
+    commit carries ``Builder-Run: <run>-a<attempt>`` once and one
+    ``Builder-Item`` per item, and the PR changes exactly those items: a
+    rebuild only its REBUILD_FIELDS (to the image and base in its trailer, in
+    its channel), a new version only its own entry (and its app's fields).
+    So a run can't drop or overwrite entries outside its scope. This checks
+    consistency; it doesn't authenticate the run."""
+    if not (head_ref or "").startswith("builder/"):
+        return []
+    m = BUILDER_BRANCH.match(head_ref)
+    if not m:
+        return [f"{head_ref}: not a run-owned builder branch (builder/<group>-r<run>-a<attempt>); "
+                "re-run build.yml instead of reusing an old builder branch"]
+    errors = []
+    found = _TRAILER.findall(message or "")
+    runs = [v for k, v in found if k == "Builder-Run"]
+    if runs != [f"{m['run']}-a{m['attempt']}"]:
+        errors.append(f"{head_ref}: needs exactly one 'Builder-Run: {m['run']}-a{m['attempt']}' trailer, "
+                      f"found {runs or 'none'}")
+    handoffs = [v for k, v in found if k == "Builder-Handoff"]
+    if handoffs and handoffs != ["manual"]:
+        errors.append(f"{head_ref}: Builder-Handoff must appear at most once, as 'manual'")
+    for k, _ in found:
+        if k not in ("Builder-Run", "Builder-Item", "Builder-Handoff"):
+            errors.append(f"{head_ref}: unknown trailer {k}")
+    items = {}
+    for k, v in found:
+        if k != "Builder-Item":
+            continue
+        it = _ITEM.match(v)
+        if not it or (it["kind"] == "rebuild") != bool(it["base"]):
+            errors.append(f"{head_ref}: malformed trailer 'Builder-Item: {v}'")
+            continue
+        key = (it["app"], it["version"])
+        if key in items:
+            errors.append(f"{head_ref}: {key[0]} {key[1]} is listed twice")
+        items[key] = it
+    if not items:
+        errors.append(f"{head_ref}: no Builder-Item trailer")
+    if errors:
+        return errors
+
+    base = base or {"apps": {}}
+    old_apps, new_apps = base.get("apps", {}), catalog.get("apps", {})
+    old = {(a, v["version"]): v for a, app in old_apps.items() for v in app.get("versions", [])}
+    new = {(a, v["version"]): v for a, app in new_apps.items() for v in app.get("versions", [])}
+    changed = {k for k in set(old) | set(new) if old.get(k) != new.get(k)}
+    for key in sorted(changed - set(items)):
+        errors.append(f"{key[0]} {key[1]}: changed, but not one of this run's items "
+                      f"({', '.join(f'{a}@{v}' for a, v in sorted(items))})")
+    for key in sorted(set(items) - changed):
+        errors.append(f"{key[0]} {key[1]}: listed in Builder-Item but not changed")
+    for key, it in sorted(items.items()):
+        if key not in changed:
+            continue
+        where = f"{key[0]} {key[1]}"
+        o, n = old.get(key), new.get(key)
+        if n is None:
+            errors.append(f"{where}: removed by a builder PR")
+            continue
+        if bc.digest(n.get("image", "")) != f"sha256:{it['image']}":
+            errors.append(f"{where}: image is {n.get('image')}, the trailer says sha256:{it['image']}")
+        if it["kind"] == "rebuild":
+            if o is None:
+                errors.append(f"{where}: a rebuild of a version that isn't in the catalog")
+                continue
+            extra = sorted(f for f in set(o) | set(n) if o.get(f) != n.get(f) and f not in bc.REBUILD_FIELDS)
+            if extra:
+                errors.append(f"{where}: a rebuild may change only {', '.join(sorted(bc.REBUILD_FIELDS))}, "
+                              f"not {', '.join(extra)}")
+            if bc.digest(n.get("base", "")) != f"sha256:{it['base']}":
+                errors.append(f"{where}: base is {n.get('base')}, the trailer says sha256:{it['base']}")
+        elif o is not None:
+            errors.append(f"{where}: listed as new but already in the base catalog")
+    new_item_apps = {a for (a, _), it in items.items() if it["kind"] == "new"}
+    for app_id in sorted(set(old_apps) | set(new_apps)):
+        o, n = old_apps.get(app_id, {}), new_apps.get(app_id, {})
+        if any(o.get(f) != n.get(f) for f in APP_FIELDS) and app_id not in new_item_apps:
+            errors.append(f"{app_id}: app fields changed, but this run adds no version of it")
+    return errors
+
+
 def check_stable_bases(catalog, base, stable_base):
     """Rules for a pull request: a version that becomes stable (added,
     promoted) or a stable version that is rebuilt must sit on the current
@@ -432,6 +529,8 @@ def main(argv=None):
     p.add_argument("--base", help="the catalog.json this change is based on")
     p.add_argument("--network", action="store_true", help="download and verify changed wheels and images")
     p.add_argument("--pr", action="store_true", help="apply the pull request rules against --base")
+    p.add_argument("--head-ref", default="", help="the PR's head branch (builder/* PRs: run-owned, see check_builder)")
+    p.add_argument("--head-message", help="file with the PR head commit's message (its Builder-* trailers)")
     args = p.parse_args(argv)
 
     catalog = bc.load_catalog(args.catalog)
@@ -459,6 +558,9 @@ def main(argv=None):
         errors += check_immutable(catalog, base)
     if not errors and args.pr:
         errors += check_pr(catalog, base)
+    if not errors and args.pr and args.head_ref:
+        message = Path(args.head_message).read_text(encoding="utf-8") if args.head_message else ""
+        errors += check_builder(catalog, base, args.head_ref, message)
     if not errors and args.network:
         errors += check_network(catalog, base)
     if not errors and args.pr and args.network:

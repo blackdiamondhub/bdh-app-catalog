@@ -146,18 +146,49 @@ builder. Every 6 hours, or on demand
    `/_bdh/health` and that its views import, measures RSS/PSS), pushes
    `ghcr.io/blackdiamondhub/bdh-app-<id>:<version>` and attests it with
    `actions/attest-build-provenance` (pushed to the registry);
-3. opens catalog PRs: one per new app version (`builder/<id>-<version>`) and
-   one per base for the rebuilds (`builder/base-<digest>`). PRs that need no human
-   review auto-merge once `validate` passes.
+3. publishes the catalog changes (`scripts/publish.py`), one PR at a time:
+   one per new app version and one per base for the rebuilds, each from a
+   branch only this run attempt uses
+   (`builder/<id>-<version>-r<run_id>-a<attempt>`,
+   `builder/base-<digest>-r<run_id>-a<attempt>`). The run arms squash
+   auto-merge and waits for the merge (30 min in all). When `main` moves
+   under a waiting PR, the run regenerates its change on the new `main` and
+   pushes it with a lease; it never adopts or overwrites another run's
+   branch. It fails loudly instead of guessing: if `main` no longer holds
+   what was planned for an item (say the version was promoted or rebuilt
+   meanwhile), if a check fails, if someone else closes or pushes to the PR,
+   or if the wait runs out. The 30 minutes cover the whole run: once they
+   are spent no further PR is started, and those groups are reported as
+   unfinished (re-run build.yml). Items already on `main` exactly as built are
+   skipped. A final step (`if: always()`) closes this attempt's leftover PRs
+   and branches; the next run's plan job first closes those of any finished
+   run (`publish.py reconcile`). The final step has its own 5 min budget,
+   apart from publish's, and leaves what it can't finish to that reconcile.
+   A branch is only removed when its name and
+   its head's `Builder-Run` trailer agree on the owner, GitHub reports its
+   PR closed, and a lease shows it hasn't moved since it was checked.
+
+   Each builder commit carries `Builder-Run: <run_id>-a<attempt>` and one
+   `Builder-Item:` trailer per item, and `validate` fails a `builder/*` PR
+   that changes anything else (a legacy branch name, another run's branch,
+   an entry outside its items, a rebuild touching more than image, base,
+   build, built_at and attestation). That is a consistency check against
+   runs overwriting each other, not authentication.
+
+   Runs are serialised (`concurrency: build-app-images`). GitHub keeps one
+   pending run per group, so a third dispatch replaces the queued second;
+   every run plans from the latest `main`, so the replacing run (or the next
+   cron) picks the work up. Dispatchers that need to find their run pass
+   `-f request_id=<id>`, which shows in the run name.
 
 With an optional `CATALOG_PR_TOKEN` repo secret (a fine-grained PAT or App
 token with contents and pull-requests write on this repo), the builder pushes
 the branch and opens the PR with it, so `validate` runs and the PR
-auto-merges hands-off; a failure to open the PR then fails the run. Without
-the secret, the default `GITHUB_TOKEN` pushes the branch and tries to open the
-PR. If the org doesn't let Actions open PRs, the run summary links the branch
-and you open the PR by hand. Either way, a branch pushed with `GITHUB_TOKEN`
-doesn't trigger `validate` until a human opens or updates the PR.
+auto-merges hands-off. Without the secret the builder pushes each branch as a
+manual handoff (`Builder-Handoff: manual`, never closed automatically) and the
+run summary links it for you to open the PR by hand; a branch pushed with
+`GITHUB_TOKEN` doesn't trigger `validate` until a human opens or updates the
+PR.
 
 ### Beta releases and promotion
 
