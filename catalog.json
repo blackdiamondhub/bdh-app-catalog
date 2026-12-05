@@ -7835,9 +7835,36 @@
     "sunpeaks_events": {
       "name": "Sun Peaks Events",
       "description": "Sun Peaks Resort events as a shareable calendar feed",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-sunpeaks-events/v1.0.0/sunpeaks_events/static/sunpeaks_events/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-sunpeaks-events/v1.2.0b3/sunpeaks_events/static/sunpeaks_events/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-sunpeaks-events",
       "versions": [
+        {
+          "version": "1.2.0b3",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-sunpeaks_events@sha256:24aa2ff5e7159c737b2ea4dd66fd83d9934c82304b5ad444520b98e2c059d4e3",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:e4de679a1312969e88bb77344c1daa8e90a9a451b92f1c16045d1d767f27607d",
+          "build": "gh-47494663300.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-sunpeaks-events/releases/download/v1.2.0b3/bdh_app_sunpeaks_events-1.2.0b3-py3-none-any.whl",
+          "sha256": "cba4c844e6ef16acd706b789d3db8a9b96abfa1df44b35f928d3d5dc86c7e97a",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "on_demand",
+          "memory_mb": 160,
+          "companions": [],
+          "provides": [
+            "season"
+          ],
+          "custom_base": false,
+          "changelog": "New hub tile icon (1.2.0b3) (#8)\n\nThe UX-approved v2 icon (blackdiamondhub/BlackDiamondHub#482): amber #E6AC3A to #B9741A, white calendar frame and rings with one centred peak, feet lowered to y 49; white is 2.03:1 on the top stop. A test checks the icon ships in the package and follows the tile rules.",
+          "released_at": "2026-12-05T07:32:02Z",
+          "built_at": "2026-12-05T07:35:13Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76764850",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "1.2.0b2",
           "kind": "image",
