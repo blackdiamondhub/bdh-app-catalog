@@ -8463,7 +8463,7 @@
       ]
     },
     "unifi_screens": {
-      "name": "Unifi Screens",
+      "name": "UniFi Screens",
       "description": "A watchdog that recovers UniFi Connect kiosk screens (dry run)",
       "repo": "blackdiamondhub/bdh-app-unifi-screens",
       "versions": [
