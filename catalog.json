@@ -12,9 +12,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-announcements@sha256:c122bfb7311da65c1b8eff3f5736944fa997a56ec5cf05320468a7adc2dbfbe0",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-announcements@sha256:21bac65f37ddcdcc5626f454ea2e226a11f812ad755aa785d9f10c0c8441f865",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:552366030ce93487611725bf8de8534ef1dad26a93b0a30aaf2f84d913169b8b",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-announcements/releases/download/v2.1.0b6/bdh_app_announcements-2.1.0b6-py3-none-any.whl",
           "sha256": "95f3cb20d4684bb3543d593cf25e5e1c03df1094ed37ab2d91bae0f9e708b285",
           "permissions": [
@@ -28,9 +28,9 @@
           "custom_base": false,
           "changelog": "Add the hub tile icon (2.1.0b6) (#12)\n\nSettings, the Store and What guests see draw announcements/hub/icon.svg through the catalog (blackdiamondhub/BlackDiamondHub#482). Green #5CC98A to #23794F, white megaphone at stroke 2.6; white is 2.06:1 on the top stop. A test checks the icon ships in the package and follows the tile rules.",
           "released_at": "2026-12-05T07:22:53Z",
-          "built_at": "2026-12-05T20:41:59Z",
+          "built_at": "2026-12-05T22:25:48Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914143",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933612",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -286,9 +286,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-cameras@sha256:0d2b6bbdca2bd6596cad9cb10ed691fc198939508eb336397c5dae9f69620cf0",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-cameras@sha256:f938960477d58b3d4171ca5656618fc08989b8901c411e5b7b4f3634ae082815",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:552366030ce93487611725bf8de8534ef1dad26a93b0a30aaf2f84d913169b8b",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-cameras/releases/download/v2.8.0b21/bdh_app_cameras-2.8.0b21-py3-none-any.whl",
           "sha256": "e14930b7309fc1c4e243d5ba0d0408b5eb9c37144ac59b98da51518380dd4a70",
           "permissions": [
@@ -307,9 +307,9 @@
           "custom_base": false,
           "changelog": "Cameras: drop the live blur, bound the app's threads (#118, 2.8.0b21) (#125)\n\n* Cameras: drop the live blur, bound the app's threads (#118, 2.8.0b21)\n\nThe #118 A/B never ran: its on-device stress gate (run 12041741) failed with\nHTTP 500s while memory had headroom. b20 ran the container into its 128 pid\nlimit (\"can't start new thread\", pids.events max 33). Lead ruling: keep the\nsharp stills, so b21 reverts b20 (#122) to b19's page and pop-up, and moves\nevery per-request thread onto fixed, bounded pools:\n\n- frames: background still refreshes run on LIVE_FETCHERS (2) threads with\n  at most LIVE_MAX_PENDING (16) keys queued, not a thread per key.\n- views: go2rtc registration shares one 4-thread pool across page loads and\n  the keeper (was 8 new threads per page load).\n- protect_api: one camera-list refresh at a time; waiting page loads take\n  its result, failures included, instead of each starting its own pools.\n- cameras.pool.Pool: never more than max_workers threads; when it can't\n  start a thread at all the caller runs the work itself, so a full\n  container serves requests slower instead of failing them. The warmer,\n  fetchers and state prefetch also survive a refused thread start.\n- Startup deletes the b20 trial's store, reports, lock and temp files.\n\nThreadBurstTests fires 2x48 concurrent page, pop-up and still requests\n(widths 160-1280, two NVRs, cold Protect cache): app threads stay <= 24 and\nevery answer is 200/204, also when no thread can start at all. Both fail on\nb20 (69fd186). Keeps the fb84c33 flake fixes (clean browser per Selenium\ntest, thread dump on a stuck popup flush).\n\n* b21: coalesced, deadline-bounded go2rtc PUTs; fixed Protect refresh pools\n\nReview of c50d394:\n1. go2rtc: concurrent page loads share one PUT per stream (_put_inflight);\n   a page load or pop-up waits PAGE_STREAM_WAIT (3 s) at most, listing\n   included, and renders without the stream after that. With no thread\n   to spare the request PUTs inline within the same deadline and skips\n   what it can't reach (the keeper or the next load retries).\n   Pool.try_submit lets the caller choose.\n2. Protect: fixed pools (1 refresher, 2 site, 4 call threads) whatever the\n   NVR count; callers wait REFRESH_WAIT (8 s) at most; Retry-After capped\n   at 5 s and no sleep under a lock (the refresh is a Future, no lock is\n   held while fetching). An inline refresh keeps every call and back-off\n   inside the caller's deadline.\n3. Single-flight: a caller binds to the refresh in progress when it\n   arrived (read before its cache scan), so a failure while it waits\n   answers for it; a later caller retries. A refresh for other sites is\n   waited out, then the caller refreshes its own.\n4. Trial-file cleanup runs at server start with BDH_CAMERAS_EVENTS=off.\n\nTests: Go2rtcDeadlineTests (slow, unavailable, no-thread inline),\nProtectRefreshBoundsTests (9 NVRs, Retry-After 120),\nProtectFlightBindingTests (overlap race, other-site refresh),\nTrialCleanupTests (events off).\n\n* b21: tests never reach a real NVR; clear_cache detaches the refresh\n\nCI on e397bcc took 163 s (45 s before) and failed the tracked\ntest_trigger_on_other_instance drain flake. Root cause of the slowdown:\nBrokerTests.test_nvr_access_test renders the NVR rows, which lists the\ncameras of a saved NVR at 10.0.0.5 for real. With the shared refresh\nthat 15 s connect timeout outlived the test (its caller gave up after\nREFRESH_WAIT) and held the refresher for the tests after it.\n\n- tests.py: setUpModule wraps requests.get/post/put/patch/delete so\n  anything but loopback raises ConnectionError at once; tests that mock\n  requests still do. NoRealNetworkTests pins it.\n- protect_api.clear_cache() detaches the refresh in progress: it began\n  from the old NVR list, so it doesn't cache or answer later callers.\n  Test: test_clear_cache_detaches_the_refresh_in_progress.\n\nbuilder.mi: full suite 5x OK (39-40 s), lint and hub_smoke OK.\n\n* tests: one live-server request at a time on the in-memory DB (#118)\n\nRoot cause of the selenium talk and unlock flakes (test_talk_error_shows_generic_toast\non CI at 1833aa7; test_talk_tap_starts_native_talk_and_unmutes and\ntest_unlock_needs_a_full_hold on builder.mi, 4 of 4 runs):\n\nWith SQLite in memory, Django's live server gives every request thread the\nsame database connection. Overlapping requests (the hub's display heartbeat\nand load reports, the page's diag beacons, the click's POST) broke its state:\n\"IndexError: pop from empty list\" in atomic(), a session read that came back\nshort. A session that fails to load is treated as gone, so the response\ndeleted the session cookie and the page's next POST failed CSRF (\"CSRF cookie\nnot set\"). The talk page then called talkStop from talkFailed, and the test's\nerror callback found no talk to end.\n\nThe live server now runs one request at a time (body and close included),\nand the websocket front's sync_to_async database calls take the same lock.\n\nLiveServerOverlapTests: 32 overlapping visits (page + 3 CSRF POSTs each).\nWithout the lock it fails 5 of 5 runs (14-32 of 32 visits); with it, 5 of 5 pass.\n\n* Bound talk_prepare's go2rtc wait like page renders (#118)\n\ntalk_prepare called _sync_streams with no deadline, so a slow or\nunreachable companion held the request for every PUT (the same unbounded\nrequest-path wait e397bcc fixed for the page and pop-up).\n\n- _sync_streams now defaults to PAGE_STREAM_WAIT (resolved at call time);\n  only the background keeper (keep_streams_once) passes wait=None.\n- RequestStreamWaitTests: every routed view that reaches _sync_streams\n  must be listed (AST walk), only the keeper may override the wait, and\n  page, pop-up and talk_prepare each answer within the deadline with a\n  slow companion and with an unavailable one. On the old views.py\n  talk_prepare waits 1.5 s / 4.0 s and the structural test fails.\n- The tests shut down their own PUT pools, so idle workers don't count\n  against ThreadBurstTests' thread budget later in the run.\n\n* One deadline per request and one publisher per Protect refresh\n\nReview of 8fd068a (#118), the same class throughout: deadlines and\nsingle-flight under bad timing.\n\n1. go2rtc (cameras/deadline.py, views.py)\n   - A Deadline is one wall-clock budget, shared by everything a request\n     does with go2rtc. The listing runs on _PUT_POOL as one coalesced\n     Future per go2rtc (a socket timeout is per read, not wall clock); the\n     request waits on it until the deadline, never does go2rtc I/O itself,\n     and what it gives up on finishes in the background.\n   - The grid registers every NVR's cameras once, on one budget.\n   - A listing taken before a stream's PUT finished doesn't re-PUT it:\n     finished PUTs are remembered against the listing's start time.\n2. Protect inline refresh (no thread to spare) runs on what's left of the\n   caller's deadline, passed through to every request and back-off.\n3. A caller is bound, before its cache scan, to every refresh started\n   since it arrived, finished or not: a failure that starts during its\n   scan answers it too; a later caller retries.\n4. The refresh alone publishes what it fetched (cache and detections),\n   whether or not its caller is still waiting, under the lock\n   clear_cache() takes and only in the cache generation it started in,\n   so an old refresh can't refill a cleared cache.\n\nTests (each fails at 8fd068a): test_listing_is_wall_clock_bounded,\ntest_grid_shares_one_budget_across_nvrs,\ntest_stale_listing_doesnt_put_a_registered_stream_again,\ntest_no_thread_no_go2rtc_io_in_the_request,\ntest_only_the_keeper_waits_without_a_deadline,\nProtectDeadlineAndPublishTests (inline deadline, failure during the\nscan, detections after the caller gave up, no refill after a clear).\n\n* Check and reserve PUTs atomically; no Protect I/O on request threads; snapshot NVR list with generation\n\nReview of 3a3e809 (#118, PR #125):\n\n1. go2rtc duplicate PUT: _register(since=listing.started) skips any stream\n   whose PUT finished after the listing began, in the same _put_lock\n   section that reserves the PUT.\n   Test: Go2rtcDeadlineTests.test_a_put_that_finishes_before_the_reservation_isnt_sent_again\n2. No blocking Protect I/O on a request thread: with no refresher thread\n   the flight resolves empty at once and callers serve the cache or\n   \"unavailable\". The thread-local request deadline is removed; the\n   Retry-After cap stays.\n   Test: ProtectDeadlineAndPublishTests.test_no_refresh_thread_no_protect_io_in_the_request\n3. Old NVR list refilling the cache: _snapshot() reads protect_sites() and\n   the generation together under _publish_lock; a caller whose generation\n   is stale starts nothing. config.protect_sites() stores its cache only if\n   forget_sites() didn't run during the read (_sites_epoch).\n   Tests: ProtectDeadlineAndPublishTests.test_an_nvr_list_read_before_a_change_doesnt_refill_the_cache,\n          SitesCacheTests.test_a_read_that_overlaps_forget_sites_isnt_stored\n\n* Protect readers take no lock; guard cached pop-ups with no thread to spare\n\nReview of 2407c63, item 1: _snapshot() took _publish_lock, which the\nrefresh holds while it saves detections over the broker, so a cache hit\nwaited out the broker write (0.50 s against a 0.15 s budget).\n\n_snapshot() now takes no lock: it reads the generation, then the NVR\nlist. Every NVR change runs forget_sites() and then clear_cache(), so a\nlist from before a change goes with the generation from before its bump,\nand that caller's refresh neither starts nor publishes (3a3e809 item 3\nstill holds). _publish_lock is now taken only by the refresh's publish and\nclear_cache() (NVR settings saves), never by a request reading cameras.\n\nTests:\n- ProtectDeadlineAndPublishTests.test_a_cache_hit_doesnt_wait_for_a_publish:\n  the publish pauses in the detections write; a cache hit must answer\n  meanwhile (fails at 2407c63).\n- ThreadBurstTests.test_no_thread_to_spare_cached_cameras_still_open: with\n  the cameras listed, the no-thread burst is all 200/204, pop-ups\n  included; the 404 is only for a camera that isn't cached.",
           "released_at": "2026-12-05T07:38:46Z",
-          "built_at": "2026-12-05T20:42:05Z",
+          "built_at": "2026-12-05T22:26:38Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914160",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933847",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -5242,9 +5242,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-inventory@sha256:8bf8fe676a627f3b93b4035e272bc3a9b74d1834f0d98d464b12977b9cc41f22",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-inventory@sha256:2530f19a8f0148c158a7df6b5fb3da25cef36c552f806f5dac0b8f306d9242a0",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:552366030ce93487611725bf8de8534ef1dad26a93b0a30aaf2f84d913169b8b",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-inventory/releases/download/v1.2.1b2/bdh_app_inventory-1.2.1b2-py3-none-any.whl",
           "sha256": "4429bdabd2453886ce2efb6ab63455338066484559c2595059b260b1540e1969",
           "permissions": [],
@@ -5256,9 +5256,9 @@
           "custom_base": false,
           "changelog": "Build on bdh-sdk 0.57 (1.2.1b2) (#6)\n\nRequires bdh-sdk 0.57 (the admin/guest roles), so this app's image is built on\nthe 0.57 runtime and the hub can stop translating the old owner/dashboard\nmode names. No behaviour change.",
           "released_at": "2026-12-01T23:42:18Z",
-          "built_at": "2026-12-05T20:42:52Z",
+          "built_at": "2026-12-05T22:25:43Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914305",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933588",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -5920,9 +5920,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-radiant@sha256:1bc7eaf9f301458381da21f009b7cb99ddb4584737c555590bbff9eb88420e05",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-radiant@sha256:8c6292ed867222a97d2e964cf7c7197e2618c1d15f8cd909ebf3c16b53b4a620",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:552366030ce93487611725bf8de8534ef1dad26a93b0a30aaf2f84d913169b8b",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-radiant/releases/download/v2.1.0b4/bdh_app_radiant-2.1.0b4-py3-none-any.whl",
           "sha256": "713962543d2d2d3ecd401f5ae2fd591b1b1a0270ade02f32a725f1155dcb6503",
           "permissions": [
@@ -5950,9 +5950,9 @@
           "custom_base": false,
           "changelog": "Store description: plant status, not dashboard (2.1.0b4) (#12)",
           "released_at": "2026-12-05T02:09:16Z",
-          "built_at": "2026-12-05T20:44:27Z",
+          "built_at": "2026-12-05T22:26:35Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914525",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933840",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -7523,9 +7523,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-stays@sha256:55d7c73be9b82e72eb6cdc8cf753adf2b33dfadacc87e7556d1b36c4f68d704f",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-stays@sha256:ad35af31b8750f59b154e62b4dab55ad66778ae284b15b82ef1c39f4c17326ad",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:552366030ce93487611725bf8de8534ef1dad26a93b0a30aaf2f84d913169b8b",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-stays/releases/download/v3.0.0b8/bdh_app_stays-3.0.0b8-py3-none-any.whl",
           "sha256": "da4496c8642b42a743eca5b9bd34bb0a3aaae3ad6d3600fcede78071b5d5bbc9",
           "permissions": [
@@ -7546,9 +7546,9 @@
           "custom_base": false,
           "changelog": "3.0.0b8: Admin stay wording; declare and test stable stay ids (#15)\n\n* 3.0.0b8: Admin stay wording; declare and test stable stay ids\n\nStays' own bookings give the hub a stable stay id (the booking UUID); the HA-sensor source gives none. Declare that per source (homepage.STABLE_IDS) and test it against the hub's wall-screens contract (STAYS_SOURCE_WITH_IDS, stay_now). Replace 'Owner visit' copy with 'Admin stay' and say what it does for wall screens. Drop the test that relied on the retired HUB_ADMIN_STAY_USER.\n\n* Review fixes: admin_stay in assistant tools, notes copy, README; UX: Admin stay help, card 'your visit'\n\nAssistant schema and list results say admin_stay (owner still accepted as input). Notes copy says they reach the assistant. README: stable ids only matter for admin-stay sign-in. Admin stay help text per UX. Lodge card shows 'Next: your visit' for an upcoming admin stay. Tests for each.\n\n* Round 3: drop owner input alias; notes copy says only admins see them",
           "released_at": "2026-12-05T18:54:08Z",
-          "built_at": "2026-12-05T20:43:47Z",
+          "built_at": "2026-12-05T22:26:41Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914452",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933861",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -7909,9 +7909,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-sunpeaks_events@sha256:7a0aa6272b9757c3074a165e0a73dba77586e7fe5c731777088dc18a2c6cd42e",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-sunpeaks_events@sha256:d8f1a8643048909d6cf0657f1e4ea53b9cf97b583831f89e3a1021cabe755204",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:552366030ce93487611725bf8de8534ef1dad26a93b0a30aaf2f84d913169b8b",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-sunpeaks-events/releases/download/v1.2.0b3/bdh_app_sunpeaks_events-1.2.0b3-py3-none-any.whl",
           "sha256": "cba4c844e6ef16acd706b789d3db8a9b96abfa1df44b35f928d3d5dc86c7e97a",
           "permissions": [],
@@ -7925,9 +7925,9 @@
           "custom_base": false,
           "changelog": "New hub tile icon (1.2.0b3) (#8)\n\nThe UX-approved v2 icon (blackdiamondhub/BlackDiamondHub#482): amber #E6AC3A to #B9741A, white calendar frame and rings with one centred peak, feet lowered to y 49; white is 2.03:1 on the top stop. A test checks the icon ships in the package and follows the tile rules.",
           "released_at": "2026-12-05T07:32:02Z",
-          "built_at": "2026-12-05T20:42:47Z",
+          "built_at": "2026-12-05T22:26:39Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914294",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933855",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -8264,9 +8264,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-timers@sha256:6311cc11491c6de37e2d97b340478cec01b6b758401691da18d415be8b80926d",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-timers@sha256:2f47e15850ac59bfd1cd3fcddf8f56ff5e27e0f5146b4fdad56d1bccdaa1e2a3",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:552366030ce93487611725bf8de8534ef1dad26a93b0a30aaf2f84d913169b8b",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-timers/releases/download/v2.2.0b1/bdh_app_timers-2.2.0b1-py3-none-any.whl",
           "sha256": "61e642cc3403a6c9e8c87dfacab97adcb0d47957e855387a889e66905f1741a5",
           "permissions": [
@@ -8281,9 +8281,9 @@
           "custom_base": false,
           "changelog": "Sleep when no timer is running (2.2.0b1) (#19)\n\n* On-demand: hold the app awake while a timer runs or rings (2.2.0b1)\n\n\n* Tick the ring on time in the hold test\n\n---------",
           "released_at": "2026-12-04T01:29:20Z",
-          "built_at": "2026-12-05T20:43:36Z",
+          "built_at": "2026-12-05T22:26:40Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914417",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933859",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -8829,9 +8829,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-voice@sha256:876fa0e78481a09673dc90a77034d9e2f4243478aa06eb2a093091ce0821b820",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-voice@sha256:1772db3a5488a6ebc1e91527717c3a0467562ded1ba3fd37571d8c79723135c9",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:552366030ce93487611725bf8de8534ef1dad26a93b0a30aaf2f84d913169b8b",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-voice/releases/download/v0.3.0b14/bdh_app_voice-0.3.0b14-py3-none-any.whl",
           "sha256": "722f92b9a54af736b97f1ee30411d0c9c76a7cfbfcb14a16c9146107da22011e",
           "permissions": [
@@ -8848,9 +8848,9 @@
           "custom_base": false,
           "changelog": "Clips review: pressed state, stamp, row exit, Undo and safe concurrent labelling (0.3.0b14) (#30)\n\n* Wake-word clips: label without a reload, with a result stamp, a row exit and Undo (#26)\n\nTrue wake / False wake side by side (112x48, 12 px apart, distinct icons and colours).\nLabelling posts with fetch: the button fills at once, the row shows the result for\n0.5 s after the server confirms, the counts pulse, then the row slides out and\ncollapses. An Undo bar (6 s) restores the clip exactly as it was through a server-side\ncompare-and-set token, so a stale restore is refused. Focus moves to the next clip's\nplayer; per-filter empty text; colour flash only with reduced motion; inline errors keep\nthe row and tell deleted from signed out; card layout on phones; 48 px audio player.\nThe AI-review reload waits on window.voiceDatasetBusy while a save, Undo or exit runs.\n\n0.3.0b14.\n\n* voice: clips review - safe Undo, one request at a time, smooth exit (#26)\n\nReviewer blockers and UX review on the b14 feedback design:\n- Undo carries the clip's label revision; a stale Undo is refused and never\n  overwrites a later change. It restores the exact previous state (ai_* too).\n- One label request at a time; each reply is built from one read; counts carry\n  a sequence number; a missing clip can't leave the page busy.\n- Paging by position after rows leave (Older/Newer and the no-JS redirect);\n  links wait while a row moves; an emptied page with more in the list says so.\n- A lost or stalled reply is checked with the server (check.json), not\n  reported as \"Not saved\"; repeating a label is harmless.\n- Keyboard: Ctrl/Cmd+Z, aria-live, hover and focus pause separately, focus\n  returns sensibly and is never taken from Undo; 48 px filter chips.\n- Phone and kiosk exit: stamp, then slide, then collapse over several frames.\n  The collapse class is vd-shut (Bootstrap's .collapse is display:none).\n- Phone Undo bar pads the page and scrolls only by the overlap; the scroll\n  hint hides while it shows. Errors below the fold scroll into view.\n- Dates in the hub zone (Today / Yesterday / Mon, Nov 30); one AI line form;\n  Time cell on two lines; \"Then you said\" on one line.\n- Undo records pruned with clips and in routine cleanup; a 403 that isn't a\n  sign-out gets a neutral reload message; signed-out message has Reload.\n\n* voice: clips review - exact cursors, strict Newer, fenced status check, bounded 403 probe, Undo/label overlap; phone error clear of the scroll hint (#26)\n\n* Clips review: compare-and-set labels (409 with current state), empty Newer page stays empty\n\n- label/Clear/form carry the rendered clip revision; a mismatch is refused (409 stale / no-JS stale redirect)\n- the status check is final with rev: it bumps the revision so a delayed press can't land; fences removed\n- unknown re-reads the clip; 'Not saved' only when its state differs from the press; a 403 check stays unknown\n- Newer with every newer clip gone shows 'Nothing newer here' + Show newest, never the same rows\n- regressions for the reviewer's repros; ux shots for the new states\n\n* fix(#26): provenance, AI writes bump the revision, no-JS conflict flash, ux strings\n\nReviewer on 5f2896f (lead rulings):\n- Each write carries the page's request id; the clip stores it (label_req)\n  with label_rev. A lost reply is settled by re-reading the clip: it is\n  this press's result only if label_req is its id. A replay or check after\n  another change answers \"not yours\" (409 stale / applied false, no Undo).\n- Every label-relevant write bumps label_rev and clears label_req: AI\n  verdicts, AI errors, the stale-verdict clear, and a status check's \"no\".\n  A press queued behind its own Undo goes on the revision that Undo\n  returned (+1 only); anything else in between gets 409.\n- No-JS conflict: a session flash survives the redirect; the row says it\n  if still listed (#c-id), else a banner above the list (#vd-stale).\n- JS: a 409 whose clip has left the filter gets a \"Changed elsewhere\"\n  stamp (buttons disabled, current label shown, reason brought clear of\n  the bottom 64 px), then leaves; the reason stays in the bar, no Undo.\n- \"Not saved\" only when the clip differs from what was pressed; \"try\n  again\" only when the status check itself stopped the press (bumped).\n- check.json: saved-but-Undo-gone answers applied+final (was unsure).\n\nux on 5f2896f: \"Nothing newer.\" text, .vd-empty a CSS, \"changed\nelsewhere\" and \"may not have saved\" wording.\n\nTests: unit and Selenium regressions from each repro; the phone\nundo-bar test uses a stand-in hint (hub #487 now places its own hint\nclear of rows).\n\n* fix(#26): a matching AI label is not a saved human label; ux banner wording\n\nA 409 is silent only when the clip already has the pressed label from a person\n(or is unlabelled, for Clear). If the AI set it, the press is reported like any\nother changed-elsewhere conflict and the row stays, redrawn on the new revision\nwith the matching button so it can be confirmed as a human label (JS: the row\nstays even if it left the filter; no-JS: the row's message, or a banner with a\nConfirm button). AI labels read 'by the AI' in the row's state text.\nBanner: '<name> wasn't saved: it was changed elsewhere. ...' (ux).\n\n* fix(#26): AI-label rows keep the Label column's width (True/False side by side, Clear under them); shot 1d\n\n* clips review: Confirm on AI rows, AI-first conflict message, open conflicts hold the AI reload (Dismiss) (#26)\n\n* clips review tests: sign in without a page load, under a cookie name per test; leave the page before the flush; ignore stale elements in waits (#26)\n\nA test's browser page outlives the test until the next sign-in navigates away, and the\ndatabase is flushed under it. Its requests then carry a cookie for a session that no\nlonger exists, and the hub's reply deletes that cookie; the old sign-in also loaded a\npage (alerts.css) before setting the cookie. Either can race the next test's sign-in,\nwhich showed as a one-off 403 / 'Signed out' in test_a_stale_undo_is_refused.\n\n- Each test uses its own SESSION_COOKIE_NAME, so nothing from an earlier test can read,\n  replace or delete its sign-in.\n- sign_in sets the cookie over CDP with no page load; sign_out deletes it the same way.\n- A cleanup goes to about:blank before the flush, so the old page's timers and sockets stop.\n- open() and click() fail at once if the browser lost its sign-in cookie, and until()\n  reports whether the cookie is there.\n- until() ignores StaleElementReferenceException: a redrawn row is 'not yet', not an error.\n\n* clips review: an open conflict holds the AI reload until a label saves or its message is hidden; Hide message, ranked like Clear (#26)\n\n- A failed or uncertain Confirm (or any press on a conflict row) no longer releases the hold:\n  the row stays a conflict through the request and after a failure, until a label saves, the\n  clip is gone, or the user hides the message.\n- Dismiss is now 'Hide message' (aria-label 'Hide the message for the <time> clip'), styled\n  like Clear (muted ghost text, Clear's width on the kiosk, half the row on a phone), and the\n  scroll that brings a row's message up brings it up too, 64 px clear of the bottom.\n- Tests: the live-poll test covers the reviewer's failed-Confirm repro (held during and\n  after); test_hide_message_is_ranked_like_clear checks text, style, width and bottom clearance.",
           "released_at": "2026-12-05T17:18:58Z",
-          "built_at": "2026-12-05T20:44:20Z",
+          "built_at": "2026-12-05T22:27:30Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914517",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933998",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -9635,9 +9635,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-weather@sha256:02a079e305a36e006751fe3ea30556451de817ac90c125399bfacca7584d6bbc",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d9c3707f23ccfe309c3fd962631b8bc04a159777c1c2380ff782911a9309b5f7",
-          "build": "gh-47566790183.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-weather@sha256:9a91cc1c3e813955f64957d6bccb6843f3bb0632361fbdb2903f7740fcbb0688",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:552366030ce93487611725bf8de8534ef1dad26a93b0a30aaf2f84d913169b8b",
+          "build": "gh-47576666281.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-weather/releases/download/v2.1.0b4/bdh_app_weather-2.1.0b4-py3-none-any.whl",
           "sha256": "a963eb4efb994b3f8e392e7507db4d31a9975842d207cdeaf349c0cb7b1d7b9f",
           "permissions": [],
@@ -9651,9 +9651,9 @@
           "custom_base": false,
           "changelog": "Fetch forecast, air quality and alerts in parallel (2.1.0b4) (#18)\n\nAfter a wake nothing is cached, and the page waited on the forecast, then\nair quality, then each alert source in turn. They now run at the same time,\nso the page still shows only fresh data but loads in the time of the\nslowest call. The homepage status hook does the same.",
           "released_at": "2026-12-03T23:27:24Z",
-          "built_at": "2026-12-05T20:42:59Z",
+          "built_at": "2026-12-05T22:26:33Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76914319",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933837",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
