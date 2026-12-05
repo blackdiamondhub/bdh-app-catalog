@@ -4868,7 +4868,7 @@
         {
           "version": "2.4.0b1",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-hub_calendar@sha256:b80596be9cbbfaed7949d89e44f278aa16590234ff8b49aaf6a6ed6a507d4deb",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:c1800602f07edaf6606b08d41a830f39ea568ea2b8763e78dbcc3579f1419e63",
