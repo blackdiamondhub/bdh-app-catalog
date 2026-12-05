@@ -5550,10 +5550,35 @@
       ]
     },
     "petkit": {
-      "name": "Petkit",
+      "name": "PETKIT",
       "description": "PETKIT feeders for BlackDiamondHub",
       "repo": "blackdiamondhub/bdh-app-petkit",
       "versions": [
+        {
+          "version": "0.2.0b2",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-petkit@sha256:c076a69d2d40c1e64ccb71cc950fa1b4b93b5321fc31210f41a326443052df6b",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:abf0fb7cbb7fda9fafcf8100187d2c080eb7cce7bf73b1f246b9f96a5a4e3f30",
+          "build": "gh-47453669361.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-petkit/releases/download/v0.2.0b2/bdh_app_petkit-0.2.0b2-py3-none-any.whl",
+          "sha256": "05300156d243d52f8ce8a5ffe7487283f8894303b34420be5cd364c298ba73e8",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "on_demand",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "0.2.0b2: tile text, PETKIT naming, history dates, schedule cups (#9)\n\n* Fixes #8: tile text, PETKIT naming, relative history dates, cups in schedule editor (0.2.0b2)\n\n- Tile: 'Fresh Element Solo · Next meal 5:22 PM' (name in normal case, time per hub units: imperial 12h, metric 24h, the state phrase kept on one line); 'Not set up' when unconfigured.\n- One brand form: PETKIT (tile title, page titles, voice page).\n- History: 'Today/Yesterday/Mon, Nov 30' + time in the hub zone and format; 'Dispensed'. Phone layout puts the date on its own line.\n- Schedule editor amount options read '2 portions · 0.2 cup' with the chips' formatter.\n- Tests: 12h/24h tile + page, no all-caps name, Not set up, history across midnight in the hub zone, every schedule option and row shows cups and fits 320-1920 px, history words never break mid-word.\n\n* 12-hour times everywhere (not tied to units); voice speaks 5:22 PM\n\nLead ruling on #9: Canada is metric but reads a 12-hour clock, and the hub clock is 12-hour at both sites. twelve_hour() is now constant True (the formatter keeps 24-hour). The next_meal voice answer uses the same clock_text formatter. Test: tile, page and voice are 12-hour on metric and imperial hubs, and the voice answer has no HH:MM.\n\n* Review fixes: voice next_meal with no meal, 12-hour schedule summaries, amounts never split in history\n\n- assistant next_meal checks for no meal before formatting: 'No upcoming meal' is back. Tests cover an empty and an all-paused schedule.\n- Add/edit/remove review summaries read '6:00 PM, 3 portions · 0.3 cup'. The saved change keeps 'HH:MM' and int portions. The browser test picks 3 and asserts the submitted int.\n- UX nit: history amounts are a nowrap span, so no line starts with a split amount. The layout test fails on the old CSS at 390, 360 and 320 px.",
+          "released_at": "2026-12-05T00:17:36Z",
+          "built_at": "2026-12-05T00:22:06Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76662525",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.2.0b1",
           "kind": "image",
