@@ -11,6 +11,7 @@ import os
 import re
 import zipfile
 from pathlib import Path
+from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 CATALOG = ROOT / "catalog.json"
@@ -227,6 +228,46 @@ def name_problem(name):
     if any(ord(c) < 32 or ord(c) == 127 for c in name) or "<" in name or ">" in name:
         return "name has control characters or markup"
     return None
+
+
+ICON_HOST = "raw.githubusercontent.com"
+_ICON_PATH = re.compile(r"^/[A-Za-z0-9._/-]+\.svg$")
+
+
+def icon_problem(icon, repo):
+    """Why ``icon`` can't be an app's catalog icon (None if it can). The same
+    rule as the hub's ``broker.names.catalog_icon``, so the catalog never
+    publishes an icon the hub would refuse: an ``https`` SVG on
+    raw.githubusercontent.com, in the app's own repo (either org), at a ref
+    and a plain path, with no query, fragment or dot segments."""
+    if not isinstance(icon, str) or not icon:
+        return "icon is not a URL"
+    if not isinstance(repo, str) or "/" not in repo:
+        return "app has no repo to check the icon against"
+    try:
+        parts = urlsplit(icon)
+    except ValueError:
+        return "icon is not a URL"
+    if parts.scheme != "https" or parts.netloc != ICON_HOST:
+        return f"icon must be https://{ICON_HOST}/..."
+    if parts.query or parts.fragment:
+        return "icon has a query or fragment"
+    path = parts.path
+    if not _ICON_PATH.match(path) or "/../" in path or "/./" in path or "//" in path:
+        return "icon must be a plain .svg path"
+    segs = path.split("/")
+    if len(segs) < 5 or segs[1] not in ORGS or segs[2] != repo.split("/", 1)[1]:
+        return f"icon is not from {repo}"
+    return None
+
+
+def icon_url(repo, tag, icon_path):
+    """The catalog icon URL for ``icon_path`` in a release, or None when the
+    hub wouldn't draw it (not an SVG, say): "no icon" rather than a broken one."""
+    if not icon_path:
+        return None
+    url = f"https://{ICON_HOST}/{repo}/{tag}/{icon_path}"
+    return None if icon_problem(url, repo) else url
 
 
 def release_url_prefix(repo):

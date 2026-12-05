@@ -255,14 +255,198 @@ class CheckNamesTest(unittest.TestCase):
         catalog["apps"]["rheem_hpwh"]["name"] = "Rheem <b>"
         self.assertEqual(self.run_main(catalog, enforce=False)[0], 1)
 
-    def test_the_live_catalog_passes_once_the_gate_is_on(self):
-        problems = validate.check_names(bc.load_catalog())
+    def test_the_live_catalog(self):
+        catalog = bc.load_catalog()
+        problems = validate.check_names(catalog) + validate.check_words(catalog)
         if validate.ENFORCE_NAMES:
             self.assertEqual(problems, [])
         else:
-            # Before the gate: only the apps whose renames are staged.
-            pending = {p.split(":", 1)[0] for p in problems}
-            self.assertLessEqual(pending, {"sunpeaks_events", "rheem_hpwh", "unifi_screens", "arctic", "petkit"})
+            # Gate off: id-derived names and role words are warnings only, whatever app they are on
+            # (a new app's first builder PR, an unrelated build). Nothing else may be wrong.
+            gated = [p for p in problems if "made up from the id" in p or validate.ROLE_WORD_HINT in p]
+            self.assertEqual([p for p in problems if p not in gated], [])
+            self.assertEqual(self.run_main(catalog, enforce=False)[0], 0)
+
+    def test_gate_off_never_fails_a_new_default_named_app(self):
+        catalog = one_app("brand_new_thing", "Brand New Thing")  # not staged, not allowlisted
+        rc, out = self.run_main(catalog, enforce=False)
+        self.assertEqual(rc, 0, out)
+        self.assertIn("warning: brand_new_thing: name 'Brand New Thing' is made up from the id", out)
+        self.assertEqual(self.run_main(catalog, enforce=True)[0], 1)
+
+    def test_an_allowlisted_id_accepts_only_its_reviewed_spelling(self):
+        self.assertEqual(validate.DEFAULT_NAME_OK["lift_status"], "Lift Status")
+        self.assertEqual(validate.check_names(one_app("lift_status", "Lift Status")), [])
+        for other in ("lift status", "lift_status", "lift-status"):
+            problems = validate.check_names(one_app("lift_status", other))
+            self.assertEqual(len(problems), 1, other)
+            self.assertIn("'lift_status': 'lift status'" if other == "lift status" else "made up from the id",
+                          problems[0])
+        self.assertEqual(validate.check_names(one_app("lift_status", "Sun Peaks Lifts")), [])  # curated: fine
+        for app_id, name in validate.DEFAULT_NAME_OK.items():
+            self.assertTrue(bc.id_derived(app_id, name), app_id)  # every exception is a real id-derived spelling
+
+
+class RoleWordsTest(unittest.TestCase):
+    """Store text people read: no "owner(s)" or "dashboard(s)" (the hub's test_role_names rule)."""
+
+    def test_flags_role_words_in_names_and_descriptions(self):
+        for field, text in (("description", "The lodge's stays (owner visits sign the screens in as admin)"),
+                            ("description", "Radiant heating and heat-pump plant dashboard (Home Assistant)"),
+                            ("description", "For Owners only"), ("description", "the owner's view"),
+                            ("description", "Two DASHBOARDS"), ("name", "Owner Tools")):
+            catalog = one_app("demo", "Demo")
+            catalog["apps"]["demo"][field] = text
+            problems = validate.check_words(catalog)
+            self.assertEqual(len(problems), 1, text)
+            self.assertIn(validate.ROLE_WORD_HINT, problems[0])
+
+    def test_allows_the_fixed_text_and_lookalikes(self):
+        for text in ("The lodge's stays (staff visits sign the screens in as admin), availability calendar",
+                     "Radiant heating and heat-pump plant status (Home Assistant)",
+                     "Ownership records", "A dashboarding-free app", "Downer Street", ""):
+            catalog = one_app("demo", "Demo")
+            catalog["apps"]["demo"]["description"] = text
+            self.assertEqual(validate.check_words(catalog), [], text)
+        retired = catalog_with(scenes=[image_entry("scenes", yanked=True)])
+        retired["apps"]["scenes"]["description"] = "owner dashboard"
+        self.assertEqual(validate.check_words(retired), [])
+
+    def test_gated_like_id_derived_names(self):
+        catalog = one_app("demo", "Demo Brand")
+        catalog["apps"]["demo"]["description"] = "An owner dashboard"
+        rc, out = CheckNamesTest.run_main(self, catalog, enforce=False)
+        self.assertEqual(rc, 0)
+        self.assertIn("retired role word 'owner'", out)
+        self.assertEqual(CheckNamesTest.run_main(self, catalog, enforce=True)[0], 1)
+
+
+class SetDescriptionTest(unittest.TestCase):
+    def test_description_only_and_both(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "catalog.json"
+            bc.dump_catalog(one_app("stays", "Stays"), path)
+            with redirect_stdout(io.StringIO()):
+                set_name.main(["stays", "--description", "  The lodge's   stays (staff visits) ", "--catalog", str(path)])
+            app = bc.load_catalog(path)["apps"]["stays"]
+            self.assertEqual((app["name"], app["description"]), ("Stays", "The lodge's stays (staff visits)"))
+            with redirect_stdout(io.StringIO()):
+                set_name.main(["stays", "Lodge Stays", "--description", "Stays", "--catalog", str(path)])
+            app = bc.load_catalog(path)["apps"]["stays"]
+            self.assertEqual((app["name"], app["description"]), ("Lodge Stays", "Stays"))
+            for argv in (["stays"], ["stays", "--description", "<b>x</b>"]):
+                with self.assertRaises(SystemExit), redirect_stderr(io.StringIO()):
+                    set_name.main([*argv, "--catalog", str(path)])
+
+
+ICON_URL = f"https://raw.githubusercontent.com/{bc.ORG}/bdh-app-demo/v1.0.0/demo/static/demo/hub/icon.svg"
+
+
+class IconRuleTest(unittest.TestCase):
+    """The catalog accepts exactly the icons the hub draws (broker.names.catalog_icon)."""
+
+    def test_icon_problem_matches_the_hub(self):
+        repo = f"{bc.ORG}/bdh-app-demo"
+        self.assertIsNone(bc.icon_problem(ICON_URL, repo))
+        self.assertIsNone(bc.icon_problem(ICON_URL.replace(f"/{bc.ORG}/", "/blackdiamondlodge/"), repo))
+        for bad in (ICON_URL.replace("https:", "http:"), ICON_URL.replace("raw.githubusercontent.com", "evil.example"),
+                    ICON_URL.replace(f"/{bc.ORG}/", "/someone/"), ICON_URL.replace("bdh-app-demo", "bdh-app-other"),
+                    ICON_URL + "?x=1", ICON_URL + "#x", ICON_URL.replace("icon.svg", "icon.png"),
+                    ICON_URL.replace("/demo/static/", "/../static/"), ICON_URL.replace("/demo/static/", "//static/"),
+                    f"https://raw.githubusercontent.com/{bc.ORG}/bdh-app-demo/icon.svg",
+                    "javascript:alert(1)", "data:image/svg+xml,<svg/>", "", None):
+            self.assertIsNotNone(bc.icon_problem(bad, repo), repr(bad))
+        self.assertIsNotNone(bc.icon_problem(ICON_URL, ""))
+
+    def test_validate_rejects_an_icon_the_hub_would_refuse(self):
+        catalog = catalog_with(demo=[image_entry()])
+        catalog["apps"]["demo"]["icon"] = ICON_URL.replace("icon.svg", "icon.png")
+        self.assertTrue(any("plain .svg" in e for e in valid(catalog)))
+        catalog["apps"]["demo"]["icon"] = ICON_URL
+        self.assertEqual(valid(catalog), [])
+
+    def test_icon_url_skips_icons_the_hub_would_refuse(self):
+        repo = f"{bc.ORG}/bdh-app-demo"
+        self.assertEqual(bc.icon_url(repo, "v1.0.0", "demo/static/demo/hub/icon.svg"), ICON_URL)
+        self.assertIsNone(bc.icon_url(repo, "v1.0.0", "demo/static/demo/icon.png"))
+        self.assertIsNone(bc.icon_url(repo, "v1.0.0", None))
+
+
+class IconFollowsNewestTest(unittest.TestCase):
+    """The icon follows the newest version: dropped when that wheel has none,
+    kept when the wheel couldn't be read."""
+
+    def setUp(self):
+        self.catalog = catalog_with(demo=[image_entry()])
+        self.catalog["apps"]["demo"]["icon"] = ICON_URL
+
+    def test_a_newest_wheel_without_an_icon_drops_it(self):
+        item = built(version="2.1.0")
+        del item["app"]["icon"]
+        item["icon_known"] = True
+        builder.apply(self.catalog, [item])
+        self.assertNotIn("icon", self.catalog["apps"]["demo"])
+        self.assertEqual(valid(self.catalog), [])
+
+    def test_an_unreadable_wheel_keeps_it(self):
+        item = built(version="2.1.0")
+        del item["app"]["icon"]
+        item["icon_known"] = False
+        builder.apply(self.catalog, [item])
+        self.assertEqual(self.catalog["apps"]["demo"]["icon"], ICON_URL)
+
+    def test_an_older_version_never_touches_it(self):
+        self.catalog["apps"]["demo"]["versions"].insert(0, image_entry(version="3.0.0", digest="f"))
+        item = built(version="2.1.0")
+        del item["app"]["icon"]
+        item["icon_known"] = True
+        builder.apply(self.catalog, [item])
+        self.assertEqual(self.catalog["apps"]["demo"]["icon"], ICON_URL)
+
+    def test_make_entry_says_whether_the_wheel_was_read(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            d = Path(tmp)
+            (d / "bdh_app_demo-2.0.0-py3-none-any.whl").write_bytes(b"not a zip")
+            (d / "bdh-app.json").write_text(json.dumps({
+                "id": "demo", "version": "2.0.0", "wheel": "bdh_app_demo-2.0.0-py3-none-any.whl",
+                "manifest": {"id": "demo", "api_version": 2}}))
+            args = SimpleNamespace(artifacts=tmp, repo=f"{bc.ORG}/bdh-app-demo", tag="v2.0.0",
+                                   image=f"{bc.image_repo('demo')}@sha256:{'a' * 64}", base=BASE1,
+                                   build="gh-5.1", attestation_url="u", changelog="",
+                                   released_at="2026-01-01T00:00:00Z", name="")
+            with redirect_stderr(io.StringIO()):
+                item = builder.make_entry(args)  # a real read failure
+            self.assertFalse(item["icon_known"])
+            self.assertNotIn("icon", item["app"])
+            with mock.patch.object(builder, "app_info", return_value={"read": True, "icon_path": None}):
+                item = builder.make_entry(args)
+            self.assertTrue(item["icon_known"])
+            self.assertNotIn("icon", item["app"])
+            with mock.patch.object(builder, "app_info",
+                                   return_value={"read": True, "icon_path": "demo/static/demo/icon.png"}), \
+                    redirect_stderr(io.StringIO()) as err:
+                item = builder.make_entry(args)
+            self.assertNotIn("icon", item["app"])  # a PNG the hub won't draw: no icon, with a warning
+            self.assertIn("not one the hub draws", err.getvalue())
+
+
+class AddVersionIconTest(unittest.TestCase):
+    setUp = AddVersionKeepsNamesTest.setUp
+    add = AddVersionKeepsNamesTest.add
+
+    def test_a_newest_version_without_an_icon_drops_it(self):
+        self.assertIn("icon", self.add("1.0.0", TILELESS))
+        path = make_wheel(self.tmp.name, version="1.1.0", plugin=TILELESS)
+        stripped = Path(self.tmp.name) / "bdh_app_demo-1.1.0-py3-none-any.whl.tmp"
+        with zipfile.ZipFile(path) as src, zipfile.ZipFile(stripped, "w") as dst:
+            for n in src.namelist():
+                if not n.endswith("icon.svg"):
+                    dst.writestr(n, src.read(n))
+        stripped.replace(path)
+        with redirect_stdout(io.StringIO()):
+            add_version.main(["--wheel", str(path), "--repo", WHEEL_REPO, "--catalog", str(self.catalog),
+                              "--released-at", "2026-01-01T00:00:00Z"])
+        self.assertNotIn("icon", json.loads(self.catalog.read_text())["apps"]["demo"])
 
 
 if __name__ == "__main__":

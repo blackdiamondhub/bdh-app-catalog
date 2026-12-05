@@ -121,8 +121,13 @@ def add_version(args):
         app["name"] = info["title"] or bc.default_name(info["id"])
     if newest is entry:
         app["description"] = args.description or _description(info["summary"]) or app["description"]
-        if info["icon_path"]:
-            app["icon"] = f"https://raw.githubusercontent.com/{args.repo}/{tag}/{info['icon_path']}"
+        # The wheel was read (read_wheel raises otherwise), so no icon means none:
+        # drop an older version's icon rather than keep one the app no longer ships.
+        icon = bc.icon_url(args.repo, tag, info["icon_path"])
+        if icon:
+            app["icon"] = icon
+        else:
+            app.pop("icon", None)
     # Keep keys in a stable, readable order.
     apps[info["id"]] = {k: app[k] for k in ("name", "description", "icon", "repo", "versions") if k in app}
 

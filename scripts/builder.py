@@ -210,13 +210,15 @@ def current_bases(reg=None):
 
 
 def app_info(wheel):
-    """Display name, description and icon from the wheel (best effort)."""
+    """Display name, description and icon from the wheel (best effort).
+    ``read`` says whether the wheel was read: an unreadable wheel says
+    nothing about the icon, a readable one without an icon says "none"."""
     try:
         info = bc.read_wheel(wheel)
     except (bc.WheelError, zipfile.BadZipFile) as exc:
         print(f"warning: {exc}", file=sys.stderr)
-        return {}
-    return info
+        return {"read": False}
+    return {**info, "read": True}
 
 
 def make_entry(args):
@@ -263,10 +265,15 @@ def make_entry(args):
         "description": _description(info.get("summary") or ""),
         "repo": args.repo,
     }
-    if info.get("icon_path"):
-        app["icon"] = f"https://raw.githubusercontent.com/{args.repo}/{args.tag}/{info['icon_path']}"
+    icon = bc.icon_url(args.repo, args.tag, info.get("icon_path"))
+    if info.get("icon_path") and not icon:
+        print(f"warning: {config['id']}: icon {info['icon_path']!r} is not one the hub draws; no icon",
+              file=sys.stderr)
+    if icon:
+        app["icon"] = icon
     return {"app_id": config["id"], "app": app, "entry": entry,
-            "tile_title": info.get("title"), "name_given": bool(name)}
+            "tile_title": info.get("title"), "name_given": bool(name),
+            "icon_known": bool(info.get("read"))}
 
 
 def _description(summary):
@@ -284,7 +291,9 @@ def apply(catalog, built):
     A new app takes the built entry's name. After that the catalog owns the
     name: builds, rebuilds and promotions never change it, whatever the
     app's tiles say (rename with scripts/set_name.py or rename.yml).
-    Description and icon follow the newest version."""
+    Description and icon follow the newest version: when the newest wheel
+    was read and has no icon, the old icon goes (it would show an icon the
+    app dropped); when the wheel couldn't be read, both are left alone."""
     rebuilds, news = [], []
     for item in built:
         app_id, entry = item["app_id"], item["entry"]
@@ -305,9 +314,12 @@ def apply(catalog, built):
             news.append(app_id)
             newest = max(app["versions"], key=lambda v: bc.version_key(v["version"]))
             if newest is entry:
-                for key in ("description", "icon"):
-                    if item["app"].get(key):
-                        app[key] = item["app"][key]
+                if item["app"].get("description"):
+                    app["description"] = item["app"]["description"]
+                if item["app"].get("icon"):
+                    app["icon"] = item["app"]["icon"]
+                elif item.get("icon_known"):
+                    app.pop("icon", None)
         app["versions"].sort(key=lambda v: bc.version_key(v["version"]), reverse=True)
         app["versions"] = [{k: v[k] for k in ENTRY_KEYS if k in v} if bc.is_image(v) else v
                            for v in app["versions"]]
