@@ -3119,7 +3119,7 @@
         {
           "version": "0.3.0b2",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-flights@sha256:0353ed04d924e1275e40149d99563a68117931bdacd298b715974a663d7d8186",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:c1800602f07edaf6606b08d41a830f39ea568ea2b8763e78dbcc3579f1419e63",
