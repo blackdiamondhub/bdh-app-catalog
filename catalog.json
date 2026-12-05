@@ -8825,6 +8825,36 @@
       "repo": "blackdiamondhub/bdh-app-voice",
       "versions": [
         {
+          "version": "0.3.0b15",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-voice@sha256:83b448c54f0ade45358cf3b520bbf78129f3042fe519607f6adad7a87d7c28f3",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:552366030ce93487611725bf8de8534ef1dad26a93b0a30aaf2f84d913169b8b",
+          "build": "gh-47577483402.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-voice/releases/download/v0.3.0b15/bdh_app_voice-0.3.0b15-py3-none-any.whl",
+          "sha256": "3aabd4e81b4f147fa9a6d202e16edfac3e69b0b2b8d187ff8b13cc9cde5f1b19",
+          "permissions": [
+            "assistant.control",
+            "events.subscribe:sentinel/sync",
+            "stays.read",
+            "tools"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 256,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Clips page: table and buttons fit at every width (0.3.0b15) (#33)\n\n* WIP: clips table fits its card in the hub frame at every width (0.3.0b15)\n\nUntested: sweep test not yet run on builder.mi.\n\n* Clips table fits its card at every width; label buttons keep one line (0.3.0b15)\n\nThe table's width came from its cells' words (max_seconds, a long transcript) and fixed minimums:\n926 px in an 898 px card on Mercer Island, False wake cut off from 641 to 1920 px. Long words now\nbreak, the label column has no minimum, buttons keep their words on one line and stack from 761\nto 959 px, the phone layout starts at 760 px, and Hide message no longer keeps a stale Clear width.\n\nThe width sweep renders the SDK runtime's own layout (as the hub's frame does) with real-length\nclips, at 46 sizes and zooms, for All, Needs you, Labelled by AI and open conflicts (opened at 1920,\n959 and 761 px). It fails on 0.3.0b14.\n\n* voice b15: whole words in short columns, player keeps 148 px, every state stays in its cards (#26)\n\nOnly free text (what was said, what the AI heard, the AI card's messages) may break inside a\nword; the short columns keep words whole and no line starts with a middle dot. Free text gives\nup the width: its heading may wrap, its minimum is 72 px, and stacked (761-959 px) cells pad\n5 px a side. The player stays 148 px (Chromium drops the elapsed time under ~144 px).\n\nTests: the sweep checks whole words and containment in every card, clipping box and the window\n(390 px added); a new sweep covers AI reviewing, a long AI error, empty, Not saved and the Undo\nbar, and proves the checker catches a button pushed past its card; a player test asserts the\nelapsed time shows while playing at 390-1920 px.\n\n* Voice b15: bound long display names in the clip list (ellipsis, full name as tooltip)\n\nA display's name (up to 64 letters) set the time column's minimum width and pushed the\nlabel buttons past the card (reviewer, round 2). The name now stops with an ellipsis inside\nthe width the IP address already takes (88 px; 160 px on phones), keeps its separator with a\nnon-breaking space, and has the whole name in its title. The phone layout's day separator\nuses a non-breaking space too (rule 27).\n\nThe width sweeps add displays named at 27 letters and at the 64-letter limit (with and\nwithout spaces) in every list and state, check each name has its whole name as tooltip, and\nskip text clipped on purpose by an ellipsis in the containment check.\n\n* Voice b15: non-breaking space before the AI card's separator (rule 27)",
+          "released_at": "2026-12-05T22:27:26Z",
+          "built_at": "2026-12-05T22:35:23Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76935590",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "0.3.0b14",
           "kind": "image",
           "channel": "beta",
