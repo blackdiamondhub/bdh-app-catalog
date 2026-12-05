@@ -7805,7 +7805,7 @@
       ]
     },
     "sunpeaks_events": {
-      "name": "Sunpeaks Events",
+      "name": "Sun Peaks Events",
       "description": "Sun Peaks Resort events as a shareable calendar feed",
       "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-sunpeaks-events/v1.0.0/sunpeaks_events/static/sunpeaks_events/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-sunpeaks-events",
