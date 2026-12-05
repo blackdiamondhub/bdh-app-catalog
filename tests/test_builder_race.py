@@ -138,6 +138,8 @@ class FakeGitHub:
         self.hold = False  # never merge
         self.polls = 0
         self.errors = {}
+        self.close_fails = set()  # PR numbers that stay open when closed
+        self.timeouts = []
 
     def pr_create(self, branch, title, body):
         n = 100 + len(self.prs)
@@ -145,20 +147,22 @@ class FakeGitHub:
         self.calls.append(("create", branch))
         return n, f"https://github.com/x/y/pull/{n}"
 
-    def pr_arm(self, number):
+    def pr_arm(self, number, timeout=None):
         self.calls.append(("arm", number))
+        self.timeouts.append(timeout)
         self.prs[number]["armed"] = True
 
     def pr_close(self, number):
+        # Like gh pr close without --delete-branch: the branch stays.
         self.calls.append(("close", number))
         pr = self.prs[number]
-        if pr["state"] == "OPEN":
+        if pr["state"] == "OPEN" and number not in self.close_fails:
             pr["state"], pr["armed"] = "CLOSED", False
-            if self.w.sha(f"refs/heads/{pr['branch']}"):
-                run_git(self.w.bare, "update-ref", "-d", f"refs/heads/{pr['branch']}")
+        return pr["state"]
 
-    def pr_view(self, number):
+    def pr_view(self, number, timeout=None):
         self.polls += 1
+        self.timeouts.append(timeout)
         for hook in list(self.hooks):
             hook(self, number, self.polls)
         pr = self.prs[number]
@@ -497,6 +501,41 @@ class Race435Test(unittest.TestCase):
         self.assertTrue(failures and "budget" in failures[0], failures)
         self.assertEqual(self.gh.prs[max(self.gh.prs)]["state"], "CLOSED")
         self.assertEqual(self.on_base2(self.w.catalog()), [])
+        # Closed, then deleted by lease against our own push.
+        self.assertIsNone(self.w.sha(f"refs/heads/builder/base-{'2' * 12}-r4-a1"))
+        # The foreign push of the first case was not deleted with run 1's PR.
+        self.assertIsNotNone(self.w.sha(f"refs/heads/{branch}"))
+
+    def test_budget_spans_the_run_and_later_groups_are_unfinished(self):
+        main = self.w.catalog()
+        beta = [rebuilt(main, i, 0x70) for i in self.items if i["base"] == BASE3]
+        groups = [self.group, beta, [new_built("cameras", "2.0.0", 0xD4)]]
+        self.gh.hold = True
+        pub = publisher(self.w, self.gh, budget=300)
+        failures = quiet(pub.publish, groups)
+        self.assertEqual(len(failures), 3, failures)
+        self.assertIn("budget", failures[0])
+        self.assertTrue(all(f.startswith("unfinished") for f in failures[1:]), failures)
+        self.assertIn("radiant@1.1.0b1", failures[1])
+        self.assertIn("cameras@2.0.0", failures[2])
+        self.assertEqual([c for c in self.gh.calls if c[0] == "create"],
+                         [("create", f"builder/base-{'2' * 12}-r1-a1")])
+        self.assertEqual(sum("UNFINISHED" in s for s in pub.summary), 2)
+        # Never past the budget, and every poll bounded by the time left.
+        self.assertLessEqual(pub.clock(), 300)
+        self.assertTrue(self.gh.timeouts and all(t is not None and 0 < t <= 300 for t in self.gh.timeouts),
+                        self.gh.timeouts)
+        self.assertEqual(self.gh.prs[100]["state"], "CLOSED")
+
+    def test_a_failed_close_leaves_the_branch(self):
+        self.gh.hold = True
+        self.gh.close_fails = {100}
+        pub = publisher(self.w, self.gh, budget=120)
+        failures = quiet(pub.publish, [self.group])
+        self.assertTrue(failures and "budget" in failures[0], failures)
+        self.assertEqual(self.gh.prs[100]["state"], "OPEN")
+        self.assertIsNotNone(self.w.sha(f"refs/heads/builder/base-{'2' * 12}-r1-a1"))
+        self.assertTrue(any("still OPEN after closing" in line for line in pub.logs), pub.logs)
 
     def test_a_failed_check_fails_and_closes(self):
         bad = copy.deepcopy(self.group)
@@ -511,8 +550,8 @@ class Race435Test(unittest.TestCase):
         pub = publisher(self.w, self.gh)
         orig = self.gh.pr_view
 
-        def view(number):
-            v = orig(number)
+        def view(number, timeout=None):
+            v = orig(number, timeout)
             if v["state"] == "MERGED":
                 # Someone rebuilds app07 again right after the merge, before the publisher looks.
                 self.w.edit_main(lambda c: c["apps"]["app07"]["versions"][0].update(
@@ -553,11 +592,17 @@ class ReconcileTest(unittest.TestCase):
         self.git = publish.Git(self.w.work)
 
     def branch(self, name, message="x", pr=False):
-        self.w.push_branch(name, self.w.commit(lambda c: None, message))
+        # A run-owned branch's head carries its Builder-Run trailer, as publish.py writes it.
+        m = publish.OWNED.match(name)
+        if m and "Builder-Run:" not in message:
+            message += f"\n\nBuilder-Run: {m['run']}-a{m['attempt']}"
+        sha = self.w.commit(lambda c: None, message)
+        self.w.push_branch(name, sha)
         if pr:
             n = 100 + len(self.gh.prs)
             self.gh.prs[n] = {"number": n, "branch": name, "title": name, "body": message,
                               "state": "OPEN", "armed": True}
+        return sha
 
     def test_reconciliation_table(self):
         url = "https://github.com/x/y/actions/runs/"
@@ -598,10 +643,61 @@ class ReconcileTest(unittest.TestCase):
 
     def test_a_pr_whose_branch_is_gone_is_closed(self):
         self.gh.runs = {20: {"status": "completed", "attempt": 1}}
+        oid = self.w.commit(lambda c: None, "Rebuild\n\nBuilder-Run: 20-a1")
         self.gh.prs[100] = {"number": 100, "branch": "builder/base-aaa-r20-a1", "title": "t", "body": "",
-                            "state": "OPEN", "armed": True, "oid": self.w.sha()}
+                            "state": "OPEN", "armed": True, "oid": oid}
         self.assertEqual(publish.reconcile(self.git, self.gh, log=lambda *_: None), ["builder/base-aaa-r20-a1"])
         self.assertEqual(self.gh.prs[100]["state"], "CLOSED")
+
+    def test_a_contradicting_trailer_is_left_alone(self):
+        self.gh.runs = {40: {"status": "completed", "attempt": 1}, 41: {"status": "completed", "attempt": 1}}
+        name = "builder/base-aaa-r40-a1"
+        self.branch(name, "Rebuild\n\nBuilder-Run: 41-a1", pr=True)
+        logs = []
+        self.assertEqual(publish.reconcile(self.git, self.gh, log=logs.append), [])
+        for run, attempt in ((40, 1), (41, 1)):
+            publish.cleanup(self.git, self.gh, run, attempt, log=logs.append)
+        self.assertIsNotNone(self.w.sha(f"refs/heads/{name}"))
+        self.assertEqual(self.gh.prs[100]["state"], "OPEN")
+        self.assertEqual(self.gh.calls, [])
+        self.assertTrue(any("does not name this attempt" in line for line in logs), logs)
+
+    def test_a_ref_that_moves_after_listing_is_kept(self):
+        self.gh.runs = {50: {"status": "completed", "attempt": 1}, 51: {"status": "completed", "attempt": 1}}
+        bare, with_pr = "builder/base-aaa-r50-a1", "builder/base-bbb-r51-a1"
+        self.branch(bare)
+        self.branch(with_pr, pr=True)
+        listed = self.git.builder_refs()
+        moved = {}
+        for name in (bare, with_pr):
+            run = publish.owner(name, self.w.message(f"refs/heads/{name}"))[0]
+            moved[name] = self.w.commit(lambda c: None, f"pushed later\n\nBuilder-Run: {run}-a1")
+            self.w.push_branch(name, moved[name])
+        logs = []
+        with mock.patch.object(self.git, "builder_refs", return_value=listed):
+            self.assertEqual(publish.reconcile(self.git, self.gh, log=logs.append), [])
+        for name in (bare, with_pr):
+            self.assertEqual(self.w.sha(f"refs/heads/{name}"), moved[name], name)
+        # The PR's head is the moved branch, not what was listed: not even closed.
+        self.assertEqual(self.gh.prs[100]["state"], "OPEN")
+        self.assertTrue(any("not deleted (moved" in line for line in logs), logs)
+        self.assertTrue(any("head and the branch differ" in line for line in logs), logs)
+
+    def test_a_failed_close_keeps_the_branch(self):
+        self.gh.runs = {60: {"status": "completed", "attempt": 1}}
+        name = "builder/base-aaa-r60-a1"
+        self.branch(name, pr=True)
+        self.gh.close_fails = {100}
+        logs = []
+        self.assertEqual(publish.reconcile(self.git, self.gh, log=logs.append), [])
+        publish.cleanup(self.git, self.gh, 60, 1, log=logs.append)
+        self.assertEqual(self.gh.prs[100]["state"], "OPEN")
+        self.assertIsNotNone(self.w.sha(f"refs/heads/{name}"))
+        self.assertTrue(any("still OPEN after closing" in line for line in logs), logs)
+        # Once the close goes through, the branch goes too.
+        self.gh.close_fails = set()
+        self.assertEqual(publish.reconcile(self.git, self.gh, log=logs.append), [name])
+        self.assertIsNone(self.w.sha(f"refs/heads/{name}"))
 
     def test_cleanup_closes_this_attempt_only(self):
         self.branch("builder/base-aaa-r30-a2", pr=True)
@@ -648,8 +744,20 @@ class PlanAndGroupsTest(unittest.TestCase):
     def test_branch_names_never_repeat(self):
         self.assertNotEqual(publish.branch_name("base-x", 1, 1), publish.branch_name("base-x", 1, 2))
         self.assertNotEqual(publish.branch_name("base-x", 1, 1), publish.branch_name("base-x", 2, 1))
-        self.assertEqual(publish.owner("builder/demo-1.0.0b2-r123-a4"), (123, 4))
+        self.assertEqual(publish.owner("builder/demo-1.0.0b2-r123-a4", "x\n\nBuilder-Run: 123-a4"), (123, 4))
         self.assertIsNone(publish.owner("builder/demo-1.0.0"))
+
+    def test_ownership_needs_one_agreeing_trailer(self):
+        name, url = "builder/base-aaa-r7-a2", "https://github.com/x/y/actions/runs/"
+        self.assertEqual(publish.owner(name, "Rebuild\n\nBuilder-Run: 7-a2\n"), (7, 2))
+        for msg in ("Rebuild",                                       # missing
+                    "Rebuild\n\nBuilder-Run: 8-a2",                  # another run
+                    "Rebuild\n\nBuilder-Run: 7-a1",                  # another attempt
+                    "Rebuild\n\nBuilder-Run: 7-a2\nBuilder-Run: 8-a1",  # two
+                    "Rebuild\n\nBuilder-Run: seven"):                # malformed
+            self.assertIsNone(publish.owner(name, msg), msg)
+        self.assertEqual(publish.owner("builder/base-aaa", f"Built by {url}13"), (13, None))
+        self.assertIsNone(publish.owner("builder/base-aaa", f"Built by {url}13\n\nBuilder-Run: 13-a1"))
 
 
 if __name__ == "__main__":

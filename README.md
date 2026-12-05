@@ -157,10 +157,14 @@ builder. Every 6 hours, or on demand
    branch. It fails loudly instead of guessing: if `main` no longer holds
    what was planned for an item (say the version was promoted or rebuilt
    meanwhile), if a check fails, if someone else closes or pushes to the PR,
-   or if the wait runs out. Items already on `main` exactly as built are
+   or if the wait runs out. The 30 minutes cover the whole run: once they
+   are spent no further PR is started, and those groups are reported as
+   unfinished (re-run build.yml). Items already on `main` exactly as built are
    skipped. A final step (`if: always()`) closes this attempt's leftover PRs
    and branches; the next run's plan job first closes those of any finished
-   run (`publish.py reconcile`).
+   run (`publish.py reconcile`). A branch is only removed when its name and
+   its head's `Builder-Run` trailer agree on the owner, GitHub reports its
+   PR closed, and a lease shows it hasn't moved since it was checked.
 
    Each builder commit carries `Builder-Run: <run_id>-a<attempt>` and one
    `Builder-Item:` trailer per item, and `validate` fails a `builder/*` PR

@@ -11,9 +11,11 @@
         be on main as built. Anything else fails loudly: a conflict (main no
         longer holds what was planned, e.g. a concurrent promotion), an item
         set that would change, a failed check, a PR closed by someone else, a
-        rejected lease, or the wait budget running out. Items already on main
-        exactly as built are skipped. --handoff (no CATALOG_PR_TOKEN) pushes
-        the branch with ``Builder-Handoff: manual`` for a human to open.
+        rejected lease, or the wait budget running out. The budget covers the
+        whole run: once it is spent no group starts (they are reported as
+        unfinished) and every poll is bounded by the time left. Items already
+        on main exactly as built are skipped. --handoff (no CATALOG_PR_TOKEN)
+        pushes the branch with ``Builder-Handoff: manual`` for a human to open.
 
     publish.py cleanup --run-id N --attempt N
         Close this attempt's open PRs (auto-merge disarmed first) and delete
@@ -22,10 +24,16 @@
 
     publish.py reconcile [--run-id N]
         Before planning: close the PRs and delete the bare ``builder/*``
-        branches of runs that have finished. Ownership comes from the branch
-        suffix (``-r<run>-a<attempt>``) or, for legacy names, the "Built by
+        branches of runs that have finished. Ownership: a run-owned name
+        (``-r<run>-a<attempt>``) whose head commit has exactly one matching
+        Builder-Run trailer, or for legacy names a single "Built by
         .../actions/runs/<id>" line. Manual handoffs, branches of active runs
-        and branches with no or an ambiguous owner are left alone (logged).
+        and branches with no, an ambiguous or a contradicting owner are left
+        alone (logged).
+
+Closing never deletes a branch by itself: the PR is closed, GitHub must
+report it closed, and only then is the branch deleted with a lease against
+the SHA that was checked, so a branch that moved in between is kept.
 
 Branch names never repeat between runs or attempts, a run never adopts
 another run's PR and never force-pushes over a branch it did not write
@@ -53,6 +61,9 @@ import validate  # noqa: E402
 PREFIX = "builder/"
 OWNED = re.compile(r"^builder/(?P<group>.+)-r(?P<run>\d+)-a(?P<attempt>\d+)$")
 BUILT_BY = re.compile(r"/actions/runs/(\d+)")
+RUN_TRAILER = re.compile(r"^Builder-Run:(.*)$", re.M)
+RUN_VALUE = re.compile(r"(\d+)-a(\d+)")
+GONE = ("CLOSED", "MERGED")
 HANDOFF = "Builder-Handoff: manual"
 ACTIVE = {"queued", "in_progress", "waiting", "pending", "requested"}
 FAILED_CHECKS = {"FAILURE", "ERROR", "CANCELLED", "TIMED_OUT", "ACTION_REQUIRED", "STARTUP_FAILURE"}
@@ -69,10 +80,20 @@ def branch_name(group, run_id, attempt):
 
 def owner(branch, message=""):
     """(run_id, attempt or None) owning a builder branch, or None when it is
-    missing or ambiguous."""
+    missing or ambiguous. A run-owned name needs exactly one Builder-Run
+    trailer in its head commit, naming the same run and attempt; a legacy
+    name needs exactly one "Built by .../actions/runs/<id>" and no trailer."""
+    lines = [s.strip() for s in RUN_TRAILER.findall(message or "")]
+    parsed = {RUN_VALUE.fullmatch(s) for s in lines}
+    if None in parsed:
+        return None
+    trailer = {(int(p[1]), int(p[2])) for p in parsed}
     m = OWNED.match(branch)
     if m:
-        return int(m["run"]), int(m["attempt"])
+        suffix = (int(m["run"]), int(m["attempt"]))
+        return suffix if trailer == {suffix} else None
+    if trailer:
+        return None
     runs = set(BUILT_BY.findall(message or ""))
     if len(runs) == 1:
         return int(runs.pop()), None
@@ -102,15 +123,18 @@ class Git:
     def __init__(self, cwd="."):
         self.cwd = str(cwd)
 
-    def _run(self, *args, check=True, env=None):
-        r = subprocess.run(["git", "-c", f"user.name={BOT[0]}", "-c", f"user.email={BOT[1]}", *args],
-                           cwd=self.cwd, capture_output=True, text=True, env=env)
+    def _run(self, *args, check=True, env=None, timeout=None):
+        try:
+            r = subprocess.run(["git", "-c", f"user.name={BOT[0]}", "-c", f"user.email={BOT[1]}", *args],
+                               cwd=self.cwd, capture_output=True, text=True, env=env, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            raise PublishError(f"git {' '.join(args[:2])}: no answer within {timeout:.0f}s") from None
         if check and r.returncode:
             raise PublishError(f"git {' '.join(args)}: {(r.stderr or r.stdout).strip()}")
         return r
 
-    def fetch_main(self):
-        self._run("fetch", "-q", "origin", "+refs/heads/main:refs/remotes/origin/main")
+    def fetch_main(self, timeout=None):
+        self._run("fetch", "-q", "origin", "+refs/heads/main:refs/remotes/origin/main", timeout=timeout)
         return self._run("rev-parse", "refs/remotes/origin/main").stdout.strip()
 
     def catalog(self, sha):
@@ -154,8 +178,11 @@ class Git:
 class GitHub:
     """gh in the checkout's repo."""
 
-    def _gh(self, *args, check=True):
-        r = subprocess.run(["gh", *args], capture_output=True, text=True)
+    def _gh(self, *args, check=True, timeout=None):
+        try:
+            r = subprocess.run(["gh", *args], capture_output=True, text=True, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            raise PublishError(f"gh {' '.join(args[:3])}: no answer within {timeout:.0f}s") from None
         if check and r.returncode:
             raise PublishError(f"gh {' '.join(args[:3])}: {(r.stderr or r.stdout).strip()}")
         return r
@@ -165,16 +192,25 @@ class GitHub:
                        "--body", body).stdout.strip().splitlines()[-1]
         return int(url.rstrip("/").rsplit("/", 1)[1]), url
 
-    def pr_arm(self, number):
-        self._gh("pr", "merge", str(number), "--squash", "--auto", "--delete-branch")
+    def pr_arm(self, number, timeout=None):
+        # --delete-branch here only acts when GitHub merges the PR.
+        self._gh("pr", "merge", str(number), "--squash", "--auto", "--delete-branch", timeout=timeout)
 
-    def pr_view(self, number):
+    def pr_view(self, number, timeout=None):
         return json.loads(self._gh("pr", "view", str(number), "--json",
-                                   "state,mergeStateStatus,autoMergeRequest,statusCheckRollup,headRefOid").stdout)
+                                   "state,mergeStateStatus,autoMergeRequest,statusCheckRollup,headRefOid",
+                                   timeout=timeout).stdout)
 
     def pr_close(self, number):
-        self._gh("pr", "merge", str(number), "--disable-auto", check=False)
-        self._gh("pr", "close", str(number), "--delete-branch", check=False)
+        """Disarm and close, leaving the branch (the caller deletes it by
+        lease). Returns the state GitHub reports afterwards."""
+        self._gh("pr", "merge", str(number), "--disable-auto", check=False, timeout=60)
+        self._gh("pr", "close", str(number), check=False, timeout=60)
+        r = self._gh("pr", "view", str(number), "--json", "state", check=False, timeout=60)
+        try:
+            return json.loads(r.stdout)["state"]
+        except (ValueError, KeyError):
+            return "UNKNOWN"
 
     def open_builder_prs(self):
         out = self._gh("pr", "list", "--state", "open", "--limit", "200", "--json",
@@ -300,25 +336,43 @@ class Publisher:
             raise
         self.log(f"{branch}: opened {url}")
         self.summary.append(f"- [{title}]({url})")
+        self.head = head
         try:
-            self.gh.pr_arm(number)
+            self.gh.pr_arm(number, timeout=self._left())
             self._wait(group, branch, number, url, main, head, message)
         except PublishError:
-            self.gh.pr_close(number)
+            self._abandon(branch, number, url)
             raise
         return "merged"
+
+    def _abandon(self, branch, number, url):
+        """Close our PR and, only once GitHub says it is closed, delete the
+        branch by lease against our last push."""
+        state = self.gh.pr_close(number)
+        if state not in GONE:
+            self.log(f"::warning::{url}: still {state} after closing; {branch} left for the next reconcile")
+            return
+        if not self.git.delete(branch, self.head):
+            self.log(f"{branch}: not deleted (moved or already gone)")
+
+    def _left(self):
+        left = self.deadline - self.clock()
+        if left <= 0:
+            raise PublishError(f"the run's {self.budget // 60} min budget is spent")
+        return left
 
     def _wait(self, group, branch, number, url, pushed_on, head, message):
         delay = 15
         ours = {head}
         while True:
-            if self.clock() >= self.deadline:
-                raise PublishError(f"{url}: not merged within the run's {self.budget // 60} min budget")
-            self.sleep(delay)
-            delay = min(delay * 2, 60)
-            view = self.gh.pr_view(number)
+            try:
+                self.sleep(min(delay, self._left()))
+                delay = min(delay * 2, 60)
+                view = self.gh.pr_view(number, timeout=self._left())
+            except PublishError as exc:
+                raise PublishError(f"{url}: not merged: {exc}") from None
             if view["state"] == "MERGED":
-                main = self.git.fetch_main()
+                main = self.git.fetch_main(timeout=max(self.deadline - self.clock(), 30))
                 cat = self.git.catalog(main)
                 missing = [r for s, r in (builder.item_state(cat, b, b["planned"]) for b in group)
                            if s != builder.EXACT]
@@ -337,7 +391,7 @@ class Publisher:
             if bad:
                 raise PublishError(f"{url}: checks failed: {', '.join(bad)}")
             if view.get("mergeStateStatus") in ("BEHIND", "DIRTY"):
-                main = self.git.fetch_main()
+                main = self.git.fetch_main(timeout=self._left())
                 if main == pushed_on:
                     continue
                 base_cat, catalog, states, _, _ = self._tree(main, group, branch)
@@ -350,21 +404,29 @@ class Publisher:
                     raise PublishError(f"{branch}: lease rejected; someone else moved the branch")
                 self.log(f"{branch}: regenerated on {main[:12]}")
                 head, pushed_on = new_head, main
+                self.head = head
                 ours.add(head)
-                self.gh.pr_arm(number)
+                self.gh.pr_arm(number, timeout=self._left())
                 delay = 15
             elif not view.get("autoMergeRequest"):
-                self.gh.pr_arm(number)
+                self.gh.pr_arm(number, timeout=self._left())
 
     def publish(self, groups):
-        # One budget for the whole run (the job's timeout-minutes is a little longer).
+        # One budget for the whole run (the job's timeout-minutes is a little longer). Once it
+        # is spent no group starts; those left are reported as unfinished.
         self.deadline = self.clock() + self.budget
         failures = []
         for group in groups:
+            ids = ", ".join(f"{b['app_id']}@{b['entry']['version']}" for b in group)
+            if self.clock() >= self.deadline:
+                why = f"unfinished {ids}: not started, the run's {self.budget // 60} min budget is spent"
+                self.log(f"::error::{why}")
+                self.summary.append(f"- UNFINISHED {ids}: not started (budget spent); re-run build.yml")
+                failures.append(why)
+                continue
             try:
                 self.publish_group(group)
             except PublishError as exc:
-                ids = ", ".join(f"{b['app_id']}@{b['entry']['version']}" for b in group)
                 self.log(f"::error::{exc}")
                 self.summary.append(f"- FAILED {ids}: {exc}")
                 failures.append(str(exc))
@@ -374,22 +436,37 @@ class Publisher:
 # --- cleanup and reconcile ---------------------------------------------------
 
 def _close(git, gh, branch, sha, pr, log, why):
+    """Close ``pr`` and delete ``branch`` by lease against ``sha``. True only
+    when both are done (or weren't there)."""
+    if pr is not None and sha is not None and pr.get("headRefOid") not in (None, sha):
+        log(f"keep {branch}: PR #{pr['number']} head and the branch differ (moving)")
+        return False
     if pr is not None:
         log(f"close #{pr['number']} ({branch}): {why}")
-        gh.pr_close(pr["number"])
+        state = gh.pr_close(pr["number"])
+        if state not in GONE:
+            log(f"::warning::#{pr['number']} ({branch}): still {state} after closing; branch left")
+            return False
     if sha is not None and not git.delete(branch, sha):
-        log(f"{branch}: not deleted (moved or already gone)")
+        log(f"{branch}: not deleted (moved since it was listed, or already gone)")
+        return False
+    return True
 
 
 def cleanup(git, gh, run_id, attempt, log=print):
     refs = git.builder_refs()
     prs = {p["headRefName"]: p for p in gh.open_builder_prs()}
     for branch in sorted(set(refs) | set(prs)):
-        if owner(branch) != (run_id, attempt):
+        m = OWNED.match(branch)
+        if not m or (int(m["run"]), int(m["attempt"])) != (run_id, attempt):
             continue
         sha = refs.get(branch)
-        if HANDOFF in git.message(sha or prs[branch]["headRefOid"]):
+        message = git.message(sha or prs[branch]["headRefOid"])
+        if HANDOFF in message:
             log(f"keep {branch}: manual handoff")
+            continue
+        if owner(branch, message) != (run_id, attempt):
+            log(f"keep {branch}: its Builder-Run trailer does not name this attempt")
             continue
         _close(git, gh, branch, sha, prs.get(branch), log, "this attempt is ending")
 
@@ -425,8 +502,8 @@ def reconcile(git, gh, current_run=None, log=print):
         if active:
             log(f"keep {branch}: run {run_id} is {info['status']}")
             continue
-        _close(git, gh, branch, sha, pr, log, f"run {run_id} attempt {attempt or '?'} has finished")
-        closed.append(branch)
+        if _close(git, gh, branch, sha, pr, log, f"run {run_id} attempt {attempt or '?'} has finished"):
+            closed.append(branch)
     return closed
 
 
