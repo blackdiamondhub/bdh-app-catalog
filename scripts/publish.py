@@ -78,23 +78,24 @@ def branch_name(group, run_id, attempt):
     return f"{PREFIX}{group}-r{run_id}-a{attempt}"
 
 
-def owner(branch, message=""):
+def owner(branch, message="", pr_body=""):
     """(run_id, attempt or None) owning a builder branch, or None when it is
-    missing or ambiguous. A run-owned name needs exactly one Builder-Run
-    trailer in its head commit, naming the same run and attempt; a legacy
-    name needs exactly one "Built by .../actions/runs/<id>" and no trailer."""
+    missing or ambiguous. A run-owned name needs exactly one raw Builder-Run
+    trailer in its head commit ``message`` (identical duplicates count as
+    ambiguous), naming the same run and attempt; a legacy name needs no
+    trailer and exactly one "Built by .../actions/runs/<id>" across the
+    message and ``pr_body``. The PR body never supplies a trailer."""
     lines = [s.strip() for s in RUN_TRAILER.findall(message or "")]
-    parsed = {RUN_VALUE.fullmatch(s) for s in lines}
-    if None in parsed:
+    if len(lines) > 1:
         return None
-    trailer = {(int(p[1]), int(p[2])) for p in parsed}
     m = OWNED.match(branch)
     if m:
         suffix = (int(m["run"]), int(m["attempt"]))
-        return suffix if trailer == {suffix} else None
-    if trailer:
+        v = RUN_VALUE.fullmatch(lines[0]) if lines else None
+        return suffix if v and (int(v[1]), int(v[2])) == suffix else None
+    if lines:
         return None
-    runs = set(BUILT_BY.findall(message or ""))
+    runs = set(BUILT_BY.findall(f"{message or ''}\n{pr_body or ''}"))
     if len(runs) == 1:
         return int(runs.pop()), None
     return None
@@ -150,27 +151,27 @@ class Git:
             raise PublishError(f"git commit: {(r.stderr or r.stdout).strip()}")
         return self._run("rev-parse", "HEAD").stdout.strip()
 
-    def push(self, branch, sha, expect):
+    def push(self, branch, sha, expect, timeout=None):
         """Push ``sha`` to ``branch`` only if it is at ``expect`` (None: absent)."""
         r = self._run("push", "-q", f"--force-with-lease=refs/heads/{branch}:{expect or ''}",
-                      "origin", f"{sha}:refs/heads/{branch}", check=False)
+                      "origin", f"{sha}:refs/heads/{branch}", check=False, timeout=timeout)
         return r.returncode == 0
 
-    def delete(self, branch, expect):
+    def delete(self, branch, expect, timeout=60):
         r = self._run("push", "-q", f"--force-with-lease=refs/heads/{branch}:{expect}",
-                      "origin", f":refs/heads/{branch}", check=False)
+                      "origin", f":refs/heads/{branch}", check=False, timeout=timeout)
         return r.returncode == 0
 
-    def builder_refs(self):
-        out = self._run("ls-remote", "--heads", "origin", f"refs/heads/{PREFIX}*").stdout
+    def builder_refs(self, timeout=None):
+        out = self._run("ls-remote", "--heads", "origin", f"refs/heads/{PREFIX}*", timeout=timeout).stdout
         refs = {}
         for line in out.splitlines():
             sha, ref = line.split("\t")
             refs[ref.removeprefix("refs/heads/")] = sha
         return refs
 
-    def message(self, sha):
-        self._run("fetch", "-q", "origin", sha, check=False)
+    def message(self, sha, timeout=60):
+        self._run("fetch", "-q", "origin", sha, check=False, timeout=timeout)
         r = self._run("log", "-1", "--format=%B", sha, check=False)
         return r.stdout if r.returncode == 0 else ""
 
@@ -187,9 +188,9 @@ class GitHub:
             raise PublishError(f"gh {' '.join(args[:3])}: {(r.stderr or r.stdout).strip()}")
         return r
 
-    def pr_create(self, branch, title, body):
+    def pr_create(self, branch, title, body, timeout=None):
         url = self._gh("pr", "create", "--head", branch, "--base", "main", "--title", title,
-                       "--body", body).stdout.strip().splitlines()[-1]
+                       "--body", body, timeout=timeout).stdout.strip().splitlines()[-1]
         return int(url.rstrip("/").rsplit("/", 1)[1]), url
 
     def pr_arm(self, number, timeout=None):
@@ -201,25 +202,25 @@ class GitHub:
                                    "state,mergeStateStatus,autoMergeRequest,statusCheckRollup,headRefOid",
                                    timeout=timeout).stdout)
 
-    def pr_close(self, number):
+    def pr_close(self, number, timeout=60):
         """Disarm and close, leaving the branch (the caller deletes it by
         lease). Returns the state GitHub reports afterwards."""
-        self._gh("pr", "merge", str(number), "--disable-auto", check=False, timeout=60)
-        self._gh("pr", "close", str(number), check=False, timeout=60)
-        r = self._gh("pr", "view", str(number), "--json", "state", check=False, timeout=60)
+        self._gh("pr", "merge", str(number), "--disable-auto", check=False, timeout=timeout)
+        self._gh("pr", "close", str(number), check=False, timeout=timeout)
+        r = self._gh("pr", "view", str(number), "--json", "state", check=False, timeout=timeout)
         try:
             return json.loads(r.stdout)["state"]
         except (ValueError, KeyError):
             return "UNKNOWN"
 
-    def open_builder_prs(self):
+    def open_builder_prs(self, timeout=None):
         out = self._gh("pr", "list", "--state", "open", "--limit", "200", "--json",
-                       "number,headRefName,headRefOid,body,isCrossRepository").stdout
+                       "number,headRefName,headRefOid,body,isCrossRepository", timeout=timeout).stdout
         return [p for p in json.loads(out)
                 if p["headRefName"].startswith(PREFIX) and not p.get("isCrossRepository")]
 
-    def run(self, run_id):
-        r = self._gh("api", f"repos/{{owner}}/{{repo}}/actions/runs/{run_id}", check=False)
+    def run(self, run_id, timeout=60):
+        r = self._gh("api", f"repos/{{owner}}/{{repo}}/actions/runs/{run_id}", check=False, timeout=timeout)
         if r.returncode:
             return None
         data = json.loads(r.stdout)
@@ -301,7 +302,7 @@ class Publisher:
 
     def publish_group(self, group):
         ids = [f"{b['app_id']}@{b['entry']['version']}" for b in group]
-        main = self.git.fetch_main()
+        main = self.git.fetch_main(timeout=self._left())
         base_cat = self.git.catalog(main)
         catalog, states, (rebuilds, news) = generate(base_cat, group)
         if all(s == builder.EXACT for s, _ in states.values()):
@@ -320,7 +321,8 @@ class Publisher:
                    f"{trailers(self.run_id, self.attempt, group, self.handoff)}\n")
         check_local(base_cat, catalog, branch, message)
         head = self.git.commit(main, catalog, message)
-        if not self.git.push(branch, head, None):
+        # Every remote mutation checks the budget first and is bounded by what is left.
+        if not self.git.push(branch, head, None, timeout=self._left()):
             raise PublishError(f"{branch}: already exists; a run never reuses a branch")
         if self.handoff:
             self.log(f"::warning::no CATALOG_PR_TOKEN: open the PR for {branch} by hand")
@@ -330,8 +332,9 @@ class Publisher:
         if out["note"]:
             body += f" Name: {out['note']}"
         try:
-            number, url = self.gh.pr_create(branch, title, body)
+            number, url = self.gh.pr_create(branch, title, body, timeout=self._left())
         except PublishError:
+            # Deleting the head branch also closes a PR the timed-out call may have opened.
             self.git.delete(branch, head)
             raise
         self.log(f"{branch}: opened {url}")
@@ -400,7 +403,7 @@ class Publisher:
                                        + "; ".join(r for s, r in states.values() if s != builder.READY))
                 check_local(base_cat, catalog, branch, message)
                 new_head = self.git.commit(main, catalog, message)
-                if not self.git.push(branch, new_head, head):
+                if not self.git.push(branch, new_head, head, timeout=self._left()):
                     raise PublishError(f"{branch}: lease rejected; someone else moved the branch")
                 self.log(f"{branch}: regenerated on {main[:12]}")
                 head, pushed_on = new_head, main
@@ -435,7 +438,7 @@ class Publisher:
 
 # --- cleanup and reconcile ---------------------------------------------------
 
-def _close(git, gh, branch, sha, pr, log, why):
+def _close(git, gh, branch, sha, pr, log, why, timeout=60):
     """Close ``pr`` and delete ``branch`` by lease against ``sha``. True only
     when both are done (or weren't there)."""
     if pr is not None and sha is not None and pr.get("headRefOid") not in (None, sha):
@@ -443,32 +446,48 @@ def _close(git, gh, branch, sha, pr, log, why):
         return False
     if pr is not None:
         log(f"close #{pr['number']} ({branch}): {why}")
-        state = gh.pr_close(pr["number"])
+        state = gh.pr_close(pr["number"], timeout=timeout)
         if state not in GONE:
             log(f"::warning::#{pr['number']} ({branch}): still {state} after closing; branch left")
             return False
-    if sha is not None and not git.delete(branch, sha):
+    if sha is not None and not git.delete(branch, sha, timeout=timeout):
         log(f"{branch}: not deleted (moved since it was listed, or already gone)")
         return False
     return True
 
 
-def cleanup(git, gh, run_id, attempt, log=print):
-    refs = git.builder_refs()
-    prs = {p["headRefName"]: p for p in gh.open_builder_prs()}
-    for branch in sorted(set(refs) | set(prs)):
-        m = OWNED.match(branch)
-        if not m or (int(m["run"]), int(m["attempt"])) != (run_id, attempt):
-            continue
-        sha = refs.get(branch)
-        message = git.message(sha or prs[branch]["headRefOid"])
-        if HANDOFF in message:
-            log(f"keep {branch}: manual handoff")
-            continue
-        if owner(branch, message) != (run_id, attempt):
-            log(f"keep {branch}: its Builder-Run trailer does not name this attempt")
-            continue
-        _close(git, gh, branch, sha, prs.get(branch), log, "this attempt is ending")
+def cleanup(git, gh, run_id, attempt, log=print, budget=300, clock=time.monotonic):
+    """This attempt's leftovers, within its own ``budget`` (seconds), apart
+    from the publish budget: what it can't finish is left for the next
+    run's reconcile."""
+    deadline = clock() + budget
+
+    def left():
+        s = deadline - clock()
+        if s <= 0:
+            raise PublishError(f"cleanup budget ({budget}s) spent; the rest is left for the next reconcile")
+        return s
+
+    try:
+        refs = git.builder_refs(timeout=left())
+        prs = {p["headRefName"]: p for p in gh.open_builder_prs(timeout=left())}
+        for branch in sorted(set(refs) | set(prs)):
+            m = OWNED.match(branch)
+            if not m or (int(m["run"]), int(m["attempt"])) != (run_id, attempt):
+                continue
+            sha = refs.get(branch)
+            message = git.message(sha or prs[branch]["headRefOid"], timeout=left())
+            if HANDOFF in message:
+                log(f"keep {branch}: manual handoff")
+                continue
+            if owner(branch, message) != (run_id, attempt):
+                log(f"keep {branch}: its Builder-Run trailer does not name this attempt")
+                continue
+            _close(git, gh, branch, sha, prs.get(branch), log, "this attempt is ending", timeout=left())
+    except PublishError as exc:
+        log(f"::warning::{exc}")
+        return False
+    return True
 
 
 def reconcile(git, gh, current_run=None, log=print):
@@ -484,7 +503,7 @@ def reconcile(git, gh, current_run=None, log=print):
         if HANDOFF in message:
             log(f"keep {branch}: manual handoff")
             continue
-        who = owner(branch, message + "\n" + ((pr or {}).get("body") or ""))
+        who = owner(branch, message, (pr or {}).get("body") or "")
         if who is None:
             log(f"keep {branch}: no single owning run")
             continue
@@ -520,12 +539,13 @@ def main(argv=None):
     cl = sub.add_parser("cleanup")
     cl.add_argument("--run-id", type=int, required=True)
     cl.add_argument("--attempt", type=int, required=True)
+    cl.add_argument("--budget", type=int, default=300, help="seconds for cleanup, apart from the publish budget")
     rc = sub.add_parser("reconcile")
     rc.add_argument("--run-id", type=int)
     args = p.parse_args(argv)
     git, gh = Git(), GitHub()
     if args.cmd == "cleanup":
-        cleanup(git, gh, args.run_id, args.attempt)
+        cleanup(git, gh, args.run_id, args.attempt, budget=args.budget)
         return 0
     if args.cmd == "reconcile":
         reconcile(git, gh, args.run_id)

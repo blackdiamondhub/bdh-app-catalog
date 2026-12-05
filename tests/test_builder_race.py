@@ -141,7 +141,8 @@ class FakeGitHub:
         self.close_fails = set()  # PR numbers that stay open when closed
         self.timeouts = []
 
-    def pr_create(self, branch, title, body):
+    def pr_create(self, branch, title, body, timeout=None):
+        self.timeouts.append(timeout)
         n = 100 + len(self.prs)
         self.prs[n] = {"number": n, "branch": branch, "title": title, "body": body, "state": "OPEN", "armed": False}
         self.calls.append(("create", branch))
@@ -152,7 +153,7 @@ class FakeGitHub:
         self.timeouts.append(timeout)
         self.prs[number]["armed"] = True
 
-    def pr_close(self, number):
+    def pr_close(self, number, timeout=None):
         # Like gh pr close without --delete-branch: the branch stays.
         self.calls.append(("close", number))
         pr = self.prs[number]
@@ -190,12 +191,12 @@ class FakeGitHub:
             pr["state"] = view["state"] = "MERGED"
         return view
 
-    def open_builder_prs(self):
+    def open_builder_prs(self, timeout=None):
         return [{"number": n, "headRefName": p["branch"], "body": p["body"],
                  "headRefOid": self.w.sha(f"refs/heads/{p['branch']}") or p.get("oid")}
                 for n, p in self.prs.items() if p["state"] == "OPEN" and p["branch"].startswith("builder/")]
 
-    def run(self, run_id):
+    def run(self, run_id, timeout=None):
         return self.runs.get(run_id)
 
 
@@ -537,6 +538,38 @@ class Race435Test(unittest.TestCase):
         self.assertIsNotNone(self.w.sha(f"refs/heads/builder/base-{'2' * 12}-r1-a1"))
         self.assertTrue(any("still OPEN after closing" in line for line in pub.logs), pub.logs)
 
+    def test_a_fetch_crossing_the_deadline_opens_no_pr(self):
+        pub = publisher(self.w, self.gh, budget=60)
+        real = pub.git.fetch_main
+        seen = []
+
+        def slow_fetch(timeout=None):
+            seen.append(timeout)
+            sha = real(timeout=timeout)
+            pub.clock.t += 61  # the fetch itself outlives the budget
+            return sha
+        pub.git.fetch_main = slow_fetch
+        failures = quiet(pub.publish, [self.group])
+        self.assertTrue(failures and "budget" in failures[0], failures)
+        self.assertEqual(seen, [60])
+        self.assertEqual(self.gh.calls, [])
+        self.assertIsNone(self.w.sha(f"refs/heads/builder/base-{'2' * 12}-r1-a1"))
+
+    def test_pushes_and_pr_create_are_bounded_by_the_time_left(self):
+        pub = publisher(self.w, self.gh, budget=600)
+        real = pub.git.push
+        pushes = []
+
+        def push(branch, sha, expect, timeout=None):
+            pushes.append(timeout)
+            return real(branch, sha, expect, timeout=timeout)
+        pub.git.push = push
+        self.gh.hooks.append(self.promote_radiant)  # forces one regeneration push
+        self.assertEqual(quiet(pub.publish, [self.group]), [])
+        self.assertEqual(len(pushes), 2)
+        self.assertTrue(all(t is not None and 0 < t <= 600 for t in pushes + self.gh.timeouts),
+                        (pushes, self.gh.timeouts))
+
     def test_a_failed_check_fails_and_closes(self):
         bad = copy.deepcopy(self.group)
         # Skip the local pre-check so the PR's own validate sees it: two bases in one rebuild PR.
@@ -649,6 +682,25 @@ class ReconcileTest(unittest.TestCase):
         self.assertEqual(publish.reconcile(self.git, self.gh, log=lambda *_: None), ["builder/base-aaa-r20-a1"])
         self.assertEqual(self.gh.prs[100]["state"], "CLOSED")
 
+    def test_cleanup_has_its_own_budget(self):
+        self.branch("builder/base-aaa-r70-a1", pr=True)
+        self.branch("builder/base-bbb-r70-a1", pr=True)
+        clock = Clock()
+        real = self.gh.pr_close
+
+        def slow_close(number, timeout=None):
+            self.assertTrue(timeout is not None and 0 < timeout <= 100, timeout)
+            clock.t += 101  # the first close uses up the cleanup budget
+            return real(number, timeout)
+        self.gh.pr_close = slow_close
+        logs = []
+        self.assertFalse(publish.cleanup(self.git, self.gh, 70, 1, log=logs.append, budget=100, clock=clock))
+        states = {p["branch"]: p["state"] for p in self.gh.prs.values()}
+        self.assertEqual(states, {"builder/base-aaa-r70-a1": "CLOSED", "builder/base-bbb-r70-a1": "OPEN"})
+        self.assertTrue(any("cleanup budget" in line for line in logs), logs)
+        # The second branch is left for the next run's reconcile.
+        self.assertIsNotNone(self.w.sha("refs/heads/builder/base-bbb-r70-a1"))
+
     def test_a_contradicting_trailer_is_left_alone(self):
         self.gh.runs = {40: {"status": "completed", "attempt": 1}, 41: {"status": "completed", "attempt": 1}}
         name = "builder/base-aaa-r40-a1"
@@ -754,10 +806,15 @@ class PlanAndGroupsTest(unittest.TestCase):
                     "Rebuild\n\nBuilder-Run: 8-a2",                  # another run
                     "Rebuild\n\nBuilder-Run: 7-a1",                  # another attempt
                     "Rebuild\n\nBuilder-Run: 7-a2\nBuilder-Run: 8-a1",  # two
+                    "Rebuild\n\nBuilder-Run: 7-a2\nBuilder-Run: 7-a2",  # identical duplicates
                     "Rebuild\n\nBuilder-Run: seven"):                # malformed
             self.assertIsNone(publish.owner(name, msg), msg)
         self.assertEqual(publish.owner("builder/base-aaa", f"Built by {url}13"), (13, None))
         self.assertIsNone(publish.owner("builder/base-aaa", f"Built by {url}13\n\nBuilder-Run: 13-a1"))
+        # The PR body never adds a trailer; it only backs up a legacy "Built by".
+        self.assertEqual(publish.owner(name, "x\n\nBuilder-Run: 7-a2", "x\n\nBuilder-Run: 7-a2"), (7, 2))
+        self.assertIsNone(publish.owner(name, "x", "Builder-Run: 7-a2"))
+        self.assertEqual(publish.owner("builder/base-aaa", "Rebuild", f"Built by {url}13"), (13, None))
 
 
 if __name__ == "__main__":

@@ -244,6 +244,8 @@ jobs:
           pattern: entry-*
           merge-multiple: true
       - name: Publish catalog PRs
+        # publish.py stops starting groups at its 30 min budget; this is the backstop.
+        timeout-minutes: 33
         env:
           HAVE_PR_TOKEN: ${{ secrets.CATALOG_PR_TOKEN != '' }}
         run: |
@@ -252,4 +254,6 @@ jobs:
           python scripts/publish.py publish "${args[@]}"
       - name: Clean up this attempt's branches
         if: always()
-        run: python scripts/publish.py cleanup --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"
+        # Its own budget, apart from publish's; leftovers go to the next run's reconcile.
+        timeout-minutes: 6
+        run: python scripts/publish.py cleanup --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT" --budget 300

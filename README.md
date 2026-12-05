@@ -162,7 +162,9 @@ builder. Every 6 hours, or on demand
    unfinished (re-run build.yml). Items already on `main` exactly as built are
    skipped. A final step (`if: always()`) closes this attempt's leftover PRs
    and branches; the next run's plan job first closes those of any finished
-   run (`publish.py reconcile`). A branch is only removed when its name and
+   run (`publish.py reconcile`). The final step has its own 5 min budget,
+   apart from publish's, and leaves what it can't finish to that reconcile.
+   A branch is only removed when its name and
    its head's `Builder-Run` trailer agree on the owner, GitHub reports its
    PR closed, and a lease shows it hasn't moved since it was checked.
 
