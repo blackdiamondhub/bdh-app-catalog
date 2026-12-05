@@ -187,7 +187,7 @@
       ]
     },
     "arctic": {
-      "name": "Arctic",
+      "name": "Arctic Heat Pumps",
       "description": "Black Diamond Hub connector: Arctic heat pumps read (read-only) through their Arctic Controller",
       "repo": "blackdiamondhub/bdh-connector-arctic",
       "versions": [
