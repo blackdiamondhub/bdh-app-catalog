@@ -1,0 +1,656 @@
+"""Concurrent builder runs (bdh-app-catalog#437): run-owned branches, the
+plan's originals, the exact/ready/conflict comparison, the Builder-* trailer
+check and publish.py against a real bare remote with a fake GitHub."""
+import copy
+import io
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bdhcatalog as bc  # noqa: E402
+import builder  # noqa: E402
+import promote  # noqa: E402
+import publish  # noqa: E402
+import validate  # noqa: E402
+from test_images import BASE1, BASE2, image_entry  # noqa: E402
+
+BASE3 = f"{bc.BASE_REPO}@sha256:{'3' * 64}"
+BASES = {bc.STABLE: BASE2, bc.BETA: BASE3}
+
+
+def hexd(n):
+    # Never all one character, so never one of the seed digests ('1' * 64, ...).
+    return f"{n:04x}" * 16
+
+
+def app_of(app_id, versions, name=None):
+    # Real names: the catalog rejects names made up from the id.
+    return {"name": name or f"{app_id.title()} Pro", "description": "", "repo": f"{bc.ORG}/bdh-app-{app_id}",
+            "versions": versions}
+
+
+def fleet(n=29):
+    """n stable apps (app01..) and radiant, a beta, all on the old base BASE1."""
+    apps = {f"app{i:02d}": app_of(f"app{i:02d}", [image_entry(f"app{i:02d}", "1.0.0", "1", channel="stable")])
+            for i in range(1, n + 1)}
+    apps["radiant"] = app_of("radiant", [image_entry("radiant", "1.1.0b1", "2", channel="beta")],
+                             name="Radiant Heat")
+    return {"schema": 1, "apps": apps}
+
+
+def rebuilt(catalog, item, n, run=1):
+    """The built item a matrix job would upload for plan ``item``."""
+    app_id, version = item["app"], item["tag"][1:]
+    app = catalog["apps"][app_id]
+    cur = next(v for v in app["versions"] if v["version"] == version)
+    entry = {**cur, "image": f"{bc.image_repo(app_id)}@sha256:{hexd(n)}", "base": item["base"],
+             "build": f"gh-{run}.1", "built_at": "2026-12-05T02:00:00Z",
+             "attestation": {"url": f"https://github.com/{bc.CATALOG_REPO}/attestations/{run}{n}",
+                             "signer_workflow": bc.BUILDER_WORKFLOW}}
+    return {"app_id": app_id, "entry": entry, "name_given": False, "icon_known": False,
+            "app": {k: app[k] for k in ("name", "description", "repo")},
+            "reason": "rebuild", "planned": item}
+
+
+def new_built(app_id, version, n, base=BASE2, name=None):
+    entry = image_entry(app_id, version, base=base, channel=bc.channel_for(version))
+    entry["image"] = f"{bc.image_repo(app_id)}@sha256:{hexd(n)}"
+    repo = f"{bc.ORG}/bdh-app-{app_id}"
+    planned = {"repo": repo, "tag": f"v{version}", "app": app_id, "reason": "new", "base": base}
+    return {"app_id": app_id, "entry": entry, "name_given": bool(name), "icon_known": False,
+            "app": {"name": name or f"{app_id.title()} Pro", "description": "", "repo": repo},
+            "reason": "new", "planned": planned}
+
+
+def run_git(cwd, *args, input=None):
+    r = subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *args], cwd=cwd,
+                       capture_output=True, text=True, input=input)
+    if r.returncode:
+        raise AssertionError(f"git {args}: {r.stderr}")
+    return r.stdout.strip()
+
+
+class World:
+    """A bare 'origin', the publisher's checkout and an admin clone for interlopers."""
+
+    def __init__(self, tmp, catalog):
+        tmp = Path(tmp)
+        self.bare = tmp / "origin.git"
+        run_git(tmp, "init", "-q", "--bare", str(self.bare))
+        run_git(self.bare, "symbolic-ref", "HEAD", "refs/heads/main")
+        self.admin = tmp / "admin"
+        run_git(tmp, "clone", "-q", str(self.bare), str(self.admin))
+        bc.dump_catalog(catalog, self.admin / "catalog.json")
+        run_git(self.admin, "add", "catalog.json")
+        run_git(self.admin, "commit", "-q", "-m", "seed")
+        run_git(self.admin, "push", "-q", "origin", "HEAD:refs/heads/main")
+        self.work = tmp / "work"
+        run_git(tmp, "clone", "-q", str(self.bare), str(self.work))
+
+    def sha(self, ref="refs/heads/main"):
+        r = subprocess.run(["git", "rev-parse", "-q", "--verify", ref], cwd=self.bare, capture_output=True, text=True)
+        return r.stdout.strip() or None
+
+    def catalog(self, ref="refs/heads/main"):
+        return json.loads(run_git(self.bare, "show", f"{ref}:catalog.json"))
+
+    def commit(self, fn, message="interloper", parent="origin/main"):
+        run_git(self.admin, "fetch", "-q", "origin")
+        run_git(self.admin, "checkout", "-q", "-f", "--detach", parent)
+        cat = bc.load_catalog(self.admin / "catalog.json")
+        fn(cat)
+        bc.dump_catalog(cat, self.admin / "catalog.json")
+        run_git(self.admin, "commit", "-q", "-a", "--allow-empty", "-F", "-", input=message)
+        sha = run_git(self.admin, "rev-parse", "HEAD")
+        # Keep it reachable in origin, so tests can read it there.
+        run_git(self.admin, "push", "-q", "origin", f"{sha}:refs/scratch/{sha}")
+        return sha
+
+    def edit_main(self, fn, message="interloper"):
+        sha = self.commit(fn, message)
+        run_git(self.admin, "push", "-q", "origin", f"{sha}:refs/heads/main")
+        return sha
+
+    def push_branch(self, branch, sha):
+        run_git(self.admin, "push", "-q", "-f", "origin", f"{sha}:refs/heads/{branch}")
+
+    def message(self, ref):
+        return run_git(self.bare, "log", "-1", "--format=%B", ref)
+
+
+class FakeGitHub:
+    """GitHub as the publisher sees it: strict required check (validate,
+    including check_builder), squash auto-merge, no update-branch."""
+
+    def __init__(self, world):
+        self.w = world
+        self.prs = {}
+        self.runs = {}
+        self.calls = []
+        self.hooks = []  # called with (gh, number, poll) at the start of each pr_view
+        self.hold = False  # never merge
+        self.polls = 0
+        self.errors = {}
+
+    def pr_create(self, branch, title, body):
+        n = 100 + len(self.prs)
+        self.prs[n] = {"number": n, "branch": branch, "title": title, "body": body, "state": "OPEN", "armed": False}
+        self.calls.append(("create", branch))
+        return n, f"https://github.com/x/y/pull/{n}"
+
+    def pr_arm(self, number):
+        self.calls.append(("arm", number))
+        self.prs[number]["armed"] = True
+
+    def pr_close(self, number):
+        self.calls.append(("close", number))
+        pr = self.prs[number]
+        if pr["state"] == "OPEN":
+            pr["state"], pr["armed"] = "CLOSED", False
+            if self.w.sha(f"refs/heads/{pr['branch']}"):
+                run_git(self.w.bare, "update-ref", "-d", f"refs/heads/{pr['branch']}")
+
+    def pr_view(self, number):
+        self.polls += 1
+        for hook in list(self.hooks):
+            hook(self, number, self.polls)
+        pr = self.prs[number]
+        head = self.w.sha(f"refs/heads/{pr['branch']}")
+        view = {"state": pr["state"], "headRefOid": head, "autoMergeRequest": {} if pr["armed"] else None,
+                "statusCheckRollup": [], "mergeStateStatus": "UNKNOWN"}
+        if pr["state"] != "OPEN":
+            return view
+        main = self.w.sha()
+        if run_git(self.w.bare, "rev-parse", f"{head}^") != main:
+            view["mergeStateStatus"] = "BEHIND"
+            return view
+        cat, base = self.w.catalog(head), self.w.catalog(main)
+        errors = (validate.check_immutable(cat, base) + validate.check_pr(cat, base)
+                  + validate.check_builder(cat, base, pr["branch"], self.w.message(head)))
+        if errors:
+            self.errors[number] = errors
+            view["statusCheckRollup"] = [{"name": "validate", "conclusion": "FAILURE"}]
+            return view
+        view["statusCheckRollup"] = [{"name": "validate", "conclusion": "SUCCESS"}]
+        view["mergeStateStatus"] = "CLEAN"
+        if pr["armed"] and not self.hold:
+            run_git(self.w.bare, "update-ref", "refs/heads/main", head)
+            run_git(self.w.bare, "update-ref", "-d", f"refs/heads/{pr['branch']}")
+            pr["state"] = view["state"] = "MERGED"
+        return view
+
+    def open_builder_prs(self):
+        return [{"number": n, "headRefName": p["branch"], "body": p["body"],
+                 "headRefOid": self.w.sha(f"refs/heads/{p['branch']}") or p.get("oid")}
+                for n, p in self.prs.items() if p["state"] == "OPEN" and p["branch"].startswith("builder/")]
+
+    def run(self, run_id):
+        return self.runs.get(run_id)
+
+
+class Clock:
+    def __init__(self):
+        self.t = 0
+
+    def __call__(self):
+        return self.t
+
+    def sleep(self, s):
+        self.t += s
+
+
+def publisher(world, gh, run_id=1, attempt=1, handoff=False, budget=1800):
+    clock = Clock()
+    logs = []
+    pub = publish.Publisher(publish.Git(world.work), gh, run_id, attempt, handoff, budget,
+                            sleep=clock.sleep, clock=clock, log=logs.append,
+                            server="https://github.com", repo=bc.CATALOG_REPO)
+    pub.logs = logs
+    return pub
+
+
+def quiet(fn, *args):
+    with redirect_stdout(io.StringIO()):
+        return fn(*args)
+
+
+class ItemStateTest(unittest.TestCase):
+    def setUp(self):
+        self.main = fleet(2)
+        item = next(i for i in builder.plan(self.main, BASES, {}) if i["app"] == "app01")
+        self.item = item
+        self.built = rebuilt(self.main, item, 0xA1)
+
+    def state(self, catalog, built=None):
+        built = built or self.built
+        return builder.item_state(catalog, built, built["planned"])[0]
+
+    def test_plan_records_what_the_rebuild_overwrites(self):
+        self.assertEqual(self.item["from"], {**{f: self.main["apps"]["app01"]["versions"][0].get(f)
+                                                for f in bc.REBUILD_FIELDS}, "channel": "stable"})
+        matrix = [{k: v for k, v in i.items() if k != "from"} for i in builder.plan(self.main, BASES, {})]
+        self.assertTrue(all(set(i) == {"repo", "tag", "app", "reason", "base"} for i in matrix))
+
+    def test_rebuild_ready_exact_and_conflicts(self):
+        self.assertEqual(self.state(self.main), builder.READY)
+        done = copy.deepcopy(self.main)
+        builder.apply(done, [self.built])
+        self.assertEqual(self.state(done), builder.EXACT)
+        for field, value in (("image", f"{bc.image_repo('app01')}@sha256:{hexd(0xEE)}"), ("base", BASE3),
+                             ("build", "gh-9.1"), ("built_at", "2026-12-05T03:00:00Z"),
+                             ("attestation", {"url": "x", "signer_workflow": bc.BUILDER_WORKFLOW})):
+            moved = copy.deepcopy(self.main)
+            moved["apps"]["app01"]["versions"][0][field] = value
+            self.assertEqual(self.state(moved), builder.CONFLICT, field)
+
+    def test_original_metadata_unchanged_vs_concurrent_edit(self):
+        # Unrelated fields of the same version (a changelog edit) and other apps don't matter...
+        edited = copy.deepcopy(self.main)
+        edited["apps"]["app01"]["versions"][0]["changelog"] = "fixed typo"
+        edited["apps"]["app02"]["versions"][0]["image"] = f"{bc.image_repo('app02')}@sha256:{hexd(0x77)}"
+        self.assertEqual(self.state(edited), builder.READY)
+        # ...but a concurrent rebuild of the same version does, even onto the same base.
+        concurrent = copy.deepcopy(self.main)
+        builder.apply(concurrent, [rebuilt(self.main, self.item, 0xB2, run=2)])
+        self.assertEqual(self.state(concurrent), builder.CONFLICT)
+
+    def test_promotion_between_plan_and_publish_is_a_conflict(self):
+        catalog = fleet(1)
+        item = next(i for i in builder.plan(catalog, BASES, {}) if i["app"] == "radiant")
+        built = rebuilt(catalog, item, 0xC3)
+        self.assertEqual(builder.item_state(catalog, built, item)[0], builder.READY)
+        promoted = copy.deepcopy(catalog)
+        promote.promote(promoted, "radiant", "1.1.0b1")
+        state, reason = builder.item_state(promoted, built, item)
+        self.assertEqual(state, builder.CONFLICT)
+        self.assertIn("channel changed", reason)
+        # Even when the image fields match (someone applied the same build), a channel change is no skip.
+        builder.apply(promoted, [built])
+        self.assertEqual(builder.item_state(promoted, built, item)[0], builder.CONFLICT)
+
+    def test_new_version_states_and_curated_name(self):
+        main = fleet(1)
+        b = new_built("cameras", "2.0.0", 0xD4, name="Cameras Plus")
+        self.assertEqual(self.state(main, b), builder.READY)
+        added = copy.deepcopy(main)
+        builder.apply(added, [b])
+        self.assertEqual(self.state(added, b), builder.EXACT)
+        # Same version and image, but the curated name isn't what was asked for: no skip.
+        renamed = copy.deepcopy(added)
+        renamed["apps"]["cameras"]["name"] = "Cameras"
+        self.assertEqual(self.state(renamed, b), builder.CONFLICT)
+        # Same image, promoted to another channel since: no skip either.
+        beta = new_built("cameras", "2.1.0b1", 0xD5)
+        with_beta = copy.deepcopy(main)
+        builder.apply(with_beta, [beta])
+        self.assertEqual(self.state(with_beta, beta), builder.EXACT)
+        promote.promote(with_beta, "cameras", "2.1.0b1")
+        self.assertEqual(self.state(with_beta, beta), builder.CONFLICT)
+        # A different build of the version, or a newer version since: conflict.
+        other = copy.deepcopy(main)
+        builder.apply(other, [new_built("cameras", "2.0.0", 0xD6, name="Cameras Plus")])
+        self.assertEqual(self.state(other, b), builder.CONFLICT)
+        newer = copy.deepcopy(main)
+        builder.apply(newer, [new_built("cameras", "2.0.1", 0xD7)])
+        self.assertEqual(self.state(newer, new_built("cameras", "2.0.0", 0xD4)), builder.CONFLICT)
+
+
+class TrailerCheckTest(unittest.TestCase):
+    def setUp(self):
+        self.base = fleet(2)
+        items = [i for i in builder.plan(self.base, BASES, {}) if i["reason"] == "rebuild" and i["app"] != "radiant"]
+        self.built = [rebuilt(self.base, i, 0xA0 + n) for n, i in enumerate(items)]
+        self.catalog = copy.deepcopy(self.base)
+        builder.apply(self.catalog, self.built)
+        self.branch = f"builder/base-{'2' * 12}-r7-a2"
+        self.msg = "Rebuild\n\n" + publish.trailers(7, 2, self.built)
+
+    def check(self, catalog=None, branch=None, msg=None, base=None):
+        return validate.check_builder(catalog or self.catalog, base or self.base, branch or self.branch,
+                                      self.msg if msg is None else msg)
+
+    def test_valid_rebuild_and_new(self):
+        self.assertEqual(self.check(), [])
+        b = new_built("cameras", "2.0.0", 0xD4)
+        cat = copy.deepcopy(self.base)
+        builder.apply(cat, [b])
+        self.assertEqual(validate.check_builder(cat, self.base, "builder/cameras-2.0.0-r8-a1",
+                                                "cameras 2.0.0\n\n" + publish.trailers(8, 1, [b])), [])
+
+    def test_other_branches_are_not_checked(self):
+        self.assertEqual(validate.check_builder(self.catalog, self.base, "promote/demo-1.0.0", ""), [])
+        self.assertEqual(validate.check_builder(self.catalog, self.base, "", ""), [])
+
+    def test_legacy_and_mismatched_runs(self):
+        self.assertIn("not a run-owned", self.check(branch=f"builder/base-{'2' * 12}")[0])
+        self.assertTrue(any("exactly one" in e for e in self.check(branch=f"builder/base-{'2' * 12}-r8-a2")))
+        self.assertTrue(any("exactly one" in e for e in self.check(msg=self.msg + "\nBuilder-Run: 7-a2")))
+        self.assertTrue(any("exactly one" in e for e in self.check(msg=self.msg.replace("Builder-Run: 7-a2\n", ""))))
+
+    def test_malformed_unknown_and_duplicate_trailers(self):
+        item = next(line for line in self.msg.splitlines() if line.startswith("Builder-Item"))
+        self.assertTrue(any("listed twice" in e for e in self.check(msg=self.msg + "\n" + item)))
+        self.assertTrue(any("malformed" in e for e in self.check(msg=self.msg + "\nBuilder-Item: rebuild x@1 image=nope")))
+        self.assertTrue(any("malformed" in e for e in self.check(msg=self.msg + f"\nBuilder-Item: new x@1 image=sha256:{'a' * 64} base=sha256:{'b' * 64}")))
+        self.assertTrue(any("unknown trailer" in e for e in self.check(msg=self.msg + "\nBuilder-Owner: me")))
+        self.assertTrue(any("Builder-Handoff" in e for e in self.check(msg=self.msg + "\nBuilder-Handoff: auto")))
+        self.assertEqual(self.check(msg=self.msg + "\nBuilder-Handoff: manual"), [])
+
+    def test_changes_outside_the_items_fail(self):
+        # A version removed, another app touched, an item left out.
+        removed = copy.deepcopy(self.catalog)
+        removed["apps"]["radiant"]["versions"][0]["yanked"] = "x"
+        self.assertTrue(any("not one of this run's items" in e for e in self.check(catalog=removed)))
+        self.assertTrue(any("listed in Builder-Item but not changed" in e for e in self.check(catalog=self.base)))
+        renamed = copy.deepcopy(self.catalog)
+        renamed["apps"]["radiant"]["name"] = "Radiant"
+        self.assertTrue(any("app fields changed" in e for e in self.check(catalog=renamed)))
+
+    def test_rebuild_may_only_change_its_image_fields(self):
+        promoted = copy.deepcopy(self.catalog)
+        promoted["apps"]["app01"]["versions"][0]["changelog"] = "edited"
+        self.assertTrue(any("not changelog" in e for e in self.check(catalog=promoted)))
+        wrong = copy.deepcopy(self.catalog)
+        wrong["apps"]["app01"]["versions"][0]["image"] = f"{bc.image_repo('app01')}@sha256:{hexd(0x55)}"
+        self.assertTrue(any("the trailer says" in e for e in self.check(catalog=wrong)))
+        wrong = copy.deepcopy(self.catalog)
+        wrong["apps"]["app01"]["versions"][0]["base"] = BASE3
+        self.assertTrue(any("base is" in e for e in self.check(catalog=wrong)))
+
+    def test_validate_main_reads_the_head(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            c, b, m = Path(tmp, "c.json"), Path(tmp, "b.json"), Path(tmp, "m.txt")
+            bc.dump_catalog(self.catalog, c)
+            bc.dump_catalog(self.base, b)
+            m.write_text(self.msg, encoding="utf-8")
+            args = [str(c), "--base", str(b), "--pr", "--head-message", str(m)]
+            self.assertEqual(quiet(validate.main, args + ["--head-ref", self.branch]), 0)
+            self.assertEqual(quiet(validate.main, args + ["--head-ref", f"builder/base-{'2' * 12}"]), 1)
+
+
+class Race435Test(unittest.TestCase):
+    """The SDK 0.63.0 stable rebuild: run 1 opened a 29-app rebuild PR; a
+    promote merged first; run 2 (apps=radiant) reused run 1's branch and
+    force-pushed radiant alone, and #435 merged without the 29."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.w = World(self.tmp.name, fleet())
+        self.gh = FakeGitHub(self.w)
+        main = self.w.catalog()
+        self.items = builder.plan(main, BASES, {})
+        self.stable = [i for i in self.items if i["base"] == BASE2]
+        self.assertEqual(len(self.stable), 29)
+        self.group = [rebuilt(main, i, n + 1) for n, i in enumerate(self.stable)]
+
+    def promote_radiant(self, gh=None, number=None, poll=1):
+        if poll == 1:
+            self.w.edit_main(lambda c: promote.promote(c, "radiant", "1.1.0b1"), "radiant 1.1.0b1 to stable")
+
+    def on_base2(self, catalog):
+        return sorted(a for a, app in catalog["apps"].items() if app["versions"][0]["base"] == BASE2)
+
+    def test_run_1_regenerates_after_the_promote_and_keeps_all_29(self):
+        self.gh.hooks.append(self.promote_radiant)
+        pub = publisher(self.w, self.gh)
+        self.assertEqual(quiet(pub.publish, [self.group]), [])
+        main = self.w.catalog()
+        self.assertEqual(self.on_base2(main), [f"app{i:02d}" for i in range(1, 30)])
+        self.assertEqual(main["apps"]["radiant"]["versions"][0]["channel"], "stable")
+        self.assertTrue(any("regenerated" in line for line in pub.logs))
+        branch = f"builder/base-{'2' * 12}-r1-a1"
+        self.assertEqual(self.gh.calls[0], ("create", branch))
+        self.assertIsNone(self.w.sha(f"refs/heads/{branch}"))
+        # Run 2 starts after run 1 (concurrency), plans from main and rebuilds radiant on its own branch.
+        main = self.w.catalog()
+        item = [i for i in builder.plan(main, BASES, {}, apps=["radiant"])]
+        self.assertEqual([(i["app"], i["base"]) for i in item], [("radiant", BASE2)])
+        pub2 = publisher(self.w, self.gh, run_id=2)
+        self.assertEqual(quiet(pub2.publish, [[rebuilt(main, item[0], 0x99, run=2)]]), [])
+        self.assertEqual(self.gh.calls[-2][0], "create")
+        self.assertEqual(self.gh.calls[-2][1], f"builder/base-{'2' * 12}-r2-a1")
+        self.assertEqual(len(self.on_base2(self.w.catalog())), 30)
+
+    def test_run_2_cannot_take_over_run_1s_branch(self):
+        self.gh.hold = True
+        pub = publisher(self.w, self.gh, budget=60)
+        quiet(pub.publish, [self.group])
+        # Replay the old builder: run 2 commits radiant alone onto run 1's branch.
+        main = self.w.catalog()
+        radiant = rebuilt(main, {"app": "radiant", "tag": "v1.1.0b1", "base": BASE3}, 0x99, run=2)
+        branch = f"builder/base-{'2' * 12}-r1-a1"
+
+        def only_radiant(c):
+            builder.apply(c, [radiant])
+
+        # Its own trailers don't match run 1's branch; run 1's trailers don't match the change.
+        for msg, expect in (("Rebuild radiant\n\n" + publish.trailers(2, 1, [radiant]), "exactly one"),
+                            ("Rebuild\n\n" + publish.trailers(1, 1, self.group), "not one of this run's items")):
+            sha = self.w.commit(only_radiant, msg)
+            errors = validate.check_builder(self.w.catalog(sha), self.w.catalog(), branch, self.w.message(sha))
+            self.assertTrue(any(expect in e for e in errors), errors)
+        # And the publisher itself never pushes over a branch it didn't write.
+        g = publish.Git(self.w.work)
+        g.fetch_main()
+        self.w.push_branch(branch, self.w.commit(lambda c: None, "someone else's"))
+        self.assertFalse(g.push(branch, self.w.sha(), None))
+
+    def test_a_promote_inside_the_group_fails_loudly(self):
+        # Rebuild the beta base too; radiant (beta) is promoted while its PR waits.
+        main = self.w.catalog()
+        beta = [i for i in self.items if i["base"] == BASE3]
+        group = [rebuilt(main, i, 0x70) for i in beta]
+        self.gh.hooks.append(self.promote_radiant)
+        pub = publisher(self.w, self.gh)
+        failures = quiet(pub.publish, [group])
+        self.assertEqual(len(failures), 1)
+        self.assertIn("channel changed", failures[0])
+        self.assertEqual(self.gh.prs[100]["state"], "CLOSED")
+        main = self.w.catalog()
+        # Nothing of the failed group landed: radiant is promoted, not rebuilt.
+        self.assertEqual(main["apps"]["radiant"]["versions"][0]["base"], BASE1)
+        self.assertEqual(main["apps"]["radiant"]["versions"][0]["channel"], "stable")
+
+    def test_a_concurrent_rebuild_of_an_item_fails_loudly(self):
+        def rebuild_app05(gh, number, poll):
+            if poll == 1:
+                self.w.edit_main(lambda c: builder.apply(c, [rebuilt(c, self.stable[4], 0x55, run=9)]))
+        self.gh.hooks.append(rebuild_app05)
+        failures = quiet(publisher(self.w, self.gh).publish, [self.group])
+        self.assertTrue(failures and "changed since the plan" in failures[0], failures)
+
+    def test_an_item_landing_elsewhere_changes_the_set_and_fails(self):
+        def land_app03(gh, number, poll):
+            if poll == 1:
+                self.w.edit_main(lambda c: builder.apply(c, [self.group[2]]))
+        self.gh.hooks.append(land_app03)
+        failures = quiet(publisher(self.w, self.gh).publish, [self.group])
+        self.assertTrue(failures and "item set would change" in failures[0], failures)
+
+    def test_someone_elses_push_check_failure_close_and_budget(self):
+        branch = f"builder/base-{'2' * 12}-r1-a1"
+
+        def foreign_push(gh, number, poll):
+            if poll == 1:
+                self.w.push_branch(branch, self.w.commit(lambda c: None, "foreign"))
+        self.gh.hooks = [foreign_push]
+        failures = quiet(publisher(self.w, self.gh).publish, [self.group])
+        self.assertTrue(failures and "someone else pushed" in failures[0], failures)
+
+        def close(gh, number, poll):
+            gh.prs[number]["state"] = "CLOSED"
+        self.gh.hooks = [close]
+        failures = quiet(publisher(self.w, self.gh, run_id=3).publish, [self.group])
+        self.assertTrue(failures and "closed by someone else" in failures[0], failures)
+
+        self.gh.hooks = []
+        self.gh.hold = True
+        failures = quiet(publisher(self.w, self.gh, run_id=4, budget=300).publish, [self.group])
+        self.assertTrue(failures and "budget" in failures[0], failures)
+        self.assertEqual(self.gh.prs[max(self.gh.prs)]["state"], "CLOSED")
+        self.assertEqual(self.on_base2(self.w.catalog()), [])
+
+    def test_a_failed_check_fails_and_closes(self):
+        bad = copy.deepcopy(self.group)
+        # Skip the local pre-check so the PR's own validate sees it: two bases in one rebuild PR.
+        with mock.patch.object(publish, "check_local"):
+            bad[0]["entry"]["base"] = BASE3
+            failures = quiet(publisher(self.w, self.gh).publish, [bad])
+        self.assertTrue(failures and "checks failed" in failures[0], failures)
+        self.assertEqual(self.gh.prs[100]["state"], "CLOSED")
+
+    def test_merged_result_must_be_on_main(self):
+        pub = publisher(self.w, self.gh)
+        orig = self.gh.pr_view
+
+        def view(number):
+            v = orig(number)
+            if v["state"] == "MERGED":
+                # Someone rebuilds app07 again right after the merge, before the publisher looks.
+                self.w.edit_main(lambda c: c["apps"]["app07"]["versions"][0].update(
+                    image=f"{bc.image_repo('app07')}@sha256:{hexd(0x31)}"))
+            return v
+        self.gh.pr_view = view
+        failures = quiet(pub.publish, [self.group])
+        self.assertTrue(failures and "does not hold the result" in failures[0], failures)
+
+    def test_already_on_main_is_skipped_without_a_pr(self):
+        self.w.edit_main(lambda c: builder.apply(c, self.group))
+        pub = publisher(self.w, self.gh)
+        self.assertEqual(quiet(pub.publish, [self.group]), [])
+        self.assertEqual(self.gh.calls, [])
+        self.assertTrue(any("already on main" in s for s in pub.summary))
+
+    def test_handoff_pushes_a_marked_branch_and_nothing_removes_it(self):
+        pub = publisher(self.w, self.gh, run_id=5, handoff=True)
+        self.assertEqual(quiet(pub.publish, [self.group]), [])
+        branch = f"builder/base-{'2' * 12}-r5-a1"
+        self.assertIn(publish.HANDOFF, self.w.message(f"refs/heads/{branch}"))
+        self.assertEqual(self.gh.calls, [])
+        g = publish.Git(self.w.work)
+        publish.cleanup(g, self.gh, 5, 1, log=lambda *_: None)
+        self.gh.runs[5] = {"status": "completed", "attempt": 1}
+        publish.reconcile(g, self.gh, log=lambda *_: None)
+        self.assertIsNotNone(self.w.sha(f"refs/heads/{branch}"))
+        cat, base = self.w.catalog(f"refs/heads/{branch}"), self.w.catalog()
+        self.assertEqual(validate.check_builder(cat, base, branch, self.w.message(f"refs/heads/{branch}")), [])
+
+
+class ReconcileTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.w = World(self.tmp.name, fleet(1))
+        self.gh = FakeGitHub(self.w)
+        self.git = publish.Git(self.w.work)
+
+    def branch(self, name, message="x", pr=False):
+        self.w.push_branch(name, self.w.commit(lambda c: None, message))
+        if pr:
+            n = 100 + len(self.gh.prs)
+            self.gh.prs[n] = {"number": n, "branch": name, "title": name, "body": message,
+                              "state": "OPEN", "armed": True}
+
+    def test_reconciliation_table(self):
+        url = "https://github.com/x/y/actions/runs/"
+        self.gh.runs = {10: {"status": "completed", "attempt": 1}, 11: {"status": "in_progress", "attempt": 1},
+                        12: {"status": "in_progress", "attempt": 2}, 13: {"status": "completed", "attempt": 1},
+                        14: {"status": "completed", "attempt": 1}, 15: {"status": "queued", "attempt": 1}}
+        rows = {
+            "builder/base-aaa-r10-a1": (True, True),     # finished run, PR open -> closed and deleted
+            "builder/base-aaa-r11-a1": (True, False),    # active run -> kept
+            "builder/base-aaa-r12-a1": (False, True),    # run 12 is on attempt 2 -> attempt 1 is done
+            "builder/base-aaa": (True, True),            # legacy, Built by run 13 (finished)
+            "builder/demo-1.0.0": (False, False),        # legacy, no owner -> kept
+            "builder/base-bbb-r14-a1": (False, False),   # manual handoff -> kept
+            "builder/base-ccc": (False, False),          # legacy, two runs named -> ambiguous, kept
+            "builder/base-ddd-r16-a1": (False, False),   # run not found -> kept
+            "builder/base-eee-r99-a1": (False, False),   # this run -> kept
+            "builder/base-fff": (False, False),          # legacy, Built by run 15 (queued) -> kept
+        }
+        msgs = {"builder/base-aaa": f"Rebuild\n\nBuilt by {url}13",
+                "builder/base-bbb-r14-a1": f"x\n\n{publish.HANDOFF}",
+                "builder/base-ccc": f"Built by {url}13 and {url}10",
+                "builder/base-fff": f"Built by {url}15"}
+        for name, (pr, _) in rows.items():
+            self.branch(name, msgs.get(name, "Rebuild"), pr=name in ("builder/base-aaa-r10-a1",
+                                                                      "builder/base-aaa-r11-a1",
+                                                                      "builder/base-aaa"))
+        self.w.push_branch("feature/other-r10-a1", self.w.sha())
+        logs = []
+        closed = publish.reconcile(self.git, self.gh, current_run=99, log=logs.append)
+        self.assertEqual(sorted(closed), sorted(n for n, (_, gone) in rows.items() if gone))
+        for name, (_, gone) in rows.items():
+            self.assertEqual(self.w.sha(f"refs/heads/{name}") is None, gone, name)
+        self.assertIsNotNone(self.w.sha("refs/heads/feature/other-r10-a1"))
+        states = {p["branch"]: p["state"] for p in self.gh.prs.values()}
+        self.assertEqual(states, {"builder/base-aaa-r10-a1": "CLOSED", "builder/base-aaa-r11-a1": "OPEN",
+                                  "builder/base-aaa": "CLOSED"})
+        self.assertTrue(any("no single owning run" in line for line in logs))
+
+    def test_a_pr_whose_branch_is_gone_is_closed(self):
+        self.gh.runs = {20: {"status": "completed", "attempt": 1}}
+        self.gh.prs[100] = {"number": 100, "branch": "builder/base-aaa-r20-a1", "title": "t", "body": "",
+                            "state": "OPEN", "armed": True, "oid": self.w.sha()}
+        self.assertEqual(publish.reconcile(self.git, self.gh, log=lambda *_: None), ["builder/base-aaa-r20-a1"])
+        self.assertEqual(self.gh.prs[100]["state"], "CLOSED")
+
+    def test_cleanup_closes_this_attempt_only(self):
+        self.branch("builder/base-aaa-r30-a2", pr=True)
+        self.branch("builder/demo-1.0.0-r30-a2")
+        self.branch("builder/base-aaa-r30-a1", pr=True)
+        self.branch("builder/base-bbb-r30-a2", f"x\n\n{publish.HANDOFF}")
+        publish.cleanup(self.git, self.gh, 30, 2, log=lambda *_: None)
+        self.assertIsNone(self.w.sha("refs/heads/builder/base-aaa-r30-a2"))
+        self.assertIsNone(self.w.sha("refs/heads/builder/demo-1.0.0-r30-a2"))
+        self.assertIsNotNone(self.w.sha("refs/heads/builder/base-aaa-r30-a1"))
+        self.assertIsNotNone(self.w.sha("refs/heads/builder/base-bbb-r30-a2"))
+        self.assertEqual([p["state"] for p in self.gh.prs.values()], ["CLOSED", "OPEN"])
+
+
+class PlanAndGroupsTest(unittest.TestCase):
+    def test_plan_reads_the_catalog_it_is_given(self):
+        """build.yml plans from main fetched after the reconcile step, not the checkout."""
+        fresh = fleet(3)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp, "main.json")
+            bc.dump_catalog(fresh, path)
+            out = io.StringIO()
+            with mock.patch.object(builder, "current_bases", return_value=BASES), \
+                    mock.patch.object(builder, "app_repos", return_value=[]), redirect_stdout(out):
+                builder.main(["plan", "--catalog", str(path), "--main-sha", "abc123"])
+        plan = json.loads(out.getvalue())
+        self.assertEqual(plan["main_sha"], "abc123")
+        self.assertEqual(sorted(i["app"] for i in plan["include"]), ["app01", "app02", "app03", "radiant"])
+        self.assertTrue(all("from" in i for i in plan["include"]))
+
+    def test_groups_new_first_then_one_per_base(self):
+        main = fleet(2)
+        items = builder.plan(main, BASES, {})
+        built = [{k: v for k, v in rebuilt(main, i, 0x40 + n).items() if k not in ("reason", "planned")}
+                 for n, i in enumerate(items)]
+        new = new_built("cameras", "2.0.0", 0xD4)
+        plan = items + [new["planned"]]
+        built.append({k: v for k, v in new.items() if k not in ("reason", "planned")})
+        groups = publish.load_groups(plan, built)
+        self.assertEqual([[b["app_id"] for b in g] for g in groups], [["cameras"], ["app01", "app02"], ["radiant"]])
+        with self.assertRaisesRegex(publish.PublishError, "not in the plan"):
+            publish.load_groups(items, built)
+
+    def test_branch_names_never_repeat(self):
+        self.assertNotEqual(publish.branch_name("base-x", 1, 1), publish.branch_name("base-x", 1, 2))
+        self.assertNotEqual(publish.branch_name("base-x", 1, 1), publish.branch_name("base-x", 2, 1))
+        self.assertEqual(publish.owner("builder/demo-1.0.0b2-r123-a4"), (123, 4))
+        self.assertIsNone(publish.owner("builder/demo-1.0.0"))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -11,6 +11,14 @@ name: Build app images
 # Runs on a schedule (new app releases, and a rebuild of each channel's apps
 # when that channel's base moves) and on demand:
 # `gh workflow run build.yml -f apps=cameras`.
+#
+# Runs are serialised (concurrency below) and each run publishes and waits
+# for its own catalog PRs inside the run, from branches no other run uses
+# (builder/<group>-r<run_id>-a<run_attempt>, scripts/publish.py). A run
+# never adopts or force-pushes another run's branch; validate.yml rejects a
+# builder PR that changes entries outside its Builder-Item trailers.
+
+run-name: Build ${{ inputs.apps || 'all' }} ${{ inputs.request_id }}
 
 on:
   workflow_dispatch:
@@ -27,9 +35,16 @@ on:
         description: "Display name for a NEW app (exactly one app in apps; existing apps rename with rename.yml)"
         required: false
         default: ""
+      request_id:
+        description: "Caller's id, shown in the run name so a dispatcher can find its run"
+        required: false
+        default: ""
   schedule:
     - cron: "17 */6 * * *"
 
+# GitHub keeps one pending run per group: a third run replaces the queued
+# second (#448). Each run plans from the latest main, so a replaced run's
+# work is picked up by the run that replaced it or the next cron.
 concurrency:
   group: build-app-images
   cancel-in-progress: false
@@ -43,31 +58,56 @@ env:
 jobs:
   plan:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: read
     outputs:
       bases: ${{ steps.plan.outputs.bases }}
       matrix: ${{ steps.plan.outputs.matrix }}
       any: ${{ steps.plan.outputs.any }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.CATALOG_PR_TOKEN || github.token }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+      - name: Reconcile builder branches
+        # Close the PRs and delete the builder/* branches of finished runs
+        # (manual handoffs, active runs and unowned branches stay).
+        env:
+          GH_TOKEN: ${{ secrets.CATALOG_PR_TOKEN || github.token }}
+        run: python scripts/publish.py reconcile --run-id "$GITHUB_RUN_ID"
       - id: plan
         env:
           GH_TOKEN: ${{ github.token }}
           APPS: ${{ inputs.apps }}
           NAME: ${{ inputs.name }}
+          REBUILD_ALL: ${{ inputs.rebuild_all }}
         run: |
           if [ -n "$NAME" ] && [ "$(tr ',' '\n' <<<"$APPS" | grep -c .)" != 1 ]; then
             echo "::error::name needs exactly one app in apps"; exit 1
           fi
-          args=(--apps "$APPS")
-          [ "${{ inputs.rebuild_all }}" = true ] && args+=(--rebuild-all)
-          python scripts/builder.py plan "${args[@]}" > plan.json
-          cat plan.json
-          echo "bases=$(jq -c .bases plan.json)" >> "$GITHUB_OUTPUT"
-          echo "matrix=$(jq -c '{include: .include}' plan.json)" >> "$GITHUB_OUTPUT"
-          echo "any=$(jq -r '(.include | length) > 0' plan.json)" >> "$GITHUB_OUTPUT"
+          # Plan against the latest main, after the cleanup above.
+          git fetch -q origin +refs/heads/main:refs/remotes/origin/main
+          main_sha=$(git rev-parse refs/remotes/origin/main)
+          git show "$main_sha:catalog.json" > "$RUNNER_TEMP/main.json"
+          args=(--apps "$APPS" --catalog "$RUNNER_TEMP/main.json" --main-sha "$main_sha")
+          [ "$REBUILD_ALL" = true ] && args+=(--rebuild-all)
+          mkdir -p plan
+          python scripts/builder.py plan "${args[@]}" > plan/plan.json
+          cat plan/plan.json
+          {
+            echo "bases=$(jq -c .bases plan/plan.json)"
+            # The originals ("from") stay in the plan artifact, out of the job names.
+            echo "matrix=$(jq -c '{include: [.include[] | del(.from)]}' plan/plan.json)"
+            echo "any=$(jq -r '(.include | length) > 0' plan/plan.json)"
+          } >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: plan
+          path: plan/
 
   build:
     needs: plan
@@ -172,14 +212,21 @@ jobs:
     needs: build
     if: ${{ !cancelled() && needs.build.result != 'skipped' }}
     runs-on: ubuntu-latest
+    # publish.py waits up to 30 min in all for its PRs to merge; the run holds
+    # the concurrency group meanwhile, so no other run plans against a catalog
+    # about to move.
+    timeout-minutes: 45
     permissions:
       contents: write
       pull-requests: write
+    env:
+      GH_TOKEN: ${{ secrets.CATALOG_PR_TOKEN || github.token }}
     steps:
       # Optional CATALOG_PR_TOKEN (PAT/App token with contents + pull-requests
       # write) pushes the branch and opens the PR, so `validate` runs and the
-      # PR can auto-merge. Without it the default token pushes the branch and
-      # the step summary links it for a human to open the PR.
+      # PR can auto-merge. Without it the branch is pushed as a manual handoff
+      # (Builder-Handoff: manual) and the step summary links it for a human
+      # to open the PR.
       - uses: actions/checkout@v4
         with:
           token: ${{ secrets.CATALOG_PR_TOKEN || github.token }}
@@ -189,58 +236,20 @@ jobs:
       - run: python -m pip install -q "jsonschema>=4.18"
       - uses: actions/download-artifact@v4
         with:
+          name: plan
+          path: plan
+      - uses: actions/download-artifact@v4
+        with:
           path: entries
           pattern: entry-*
           merge-multiple: true
-      - name: Open catalog PRs
+      - name: Publish catalog PRs
         env:
-          GH_TOKEN: ${{ secrets.CATALOG_PR_TOKEN || github.token }}
           HAVE_PR_TOKEN: ${{ secrets.CATALOG_PR_TOKEN != '' }}
         run: |
-          set -euo pipefail
-          git config user.name "bdh-builder[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          shopt -s nullglob
-          groups=()
-          for f in entries/new-*.json; do groups+=("$f"); done
-          # One rebuild PR per base (the stable and the beta base move separately).
-          for b in $(cat entries/rebuild-*.json /dev/null | jq -r .entry.base | sort -u); do
-            group=()
-            for f in entries/rebuild-*.json; do
-              if [ "$(jq -r .entry.base "$f")" = "$b" ]; then group+=("$f"); fi
-            done
-            groups+=("${group[*]}")
-          done
-          for group in "${groups[@]}"; do
-            git checkout -q -f main
-            git reset -q --hard origin/main
-            # shellcheck disable=SC2086
-            python scripts/builder.py apply $group --github-output out.env
-            branch=$(grep '^branch=' out.env | cut -d= -f2-)
-            title=$(grep '^title=' out.env | cut -d= -f2-)
-            note=$(grep '^note=' out.env | cut -d= -f2- || true)
-            rm out.env
-            git show origin/main:catalog.json > "$RUNNER_TEMP/base.json"
-            python scripts/validate.py --base "$RUNNER_TEMP/base.json"
-            git checkout -q -B "$branch"
-            git commit -qam "$title" -m "Built by $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
-            git push -qf origin "$branch"
-            body="Built by $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID (smoke reports in the run summary)."
-            if [ -n "$note" ]; then
-              body="$body Name: $note"
-            fi
-            url=$(gh pr list --head "$branch" --json url --jq '.[0].url' || true)
-            if [ -z "$url" ]; then
-              url=$(gh pr create --head "$branch" --base main --title "$title" --body "$body" 2>&1) || {
-                if [ "$HAVE_PR_TOKEN" = true ]; then
-                  echo "::error::CATALOG_PR_TOKEN could not open the PR for $branch: $url"
-                  exit 1
-                fi
-                echo "::warning::could not open the PR ($url); open it from $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch"
-                echo "- [$title]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1) (open the PR by hand)" >> "$GITHUB_STEP_SUMMARY"
-                continue
-              }
-            fi
-            echo "- [$title]($url)" >> "$GITHUB_STEP_SUMMARY"
-            gh pr merge "$url" --squash --auto --delete-branch || true
-          done
+          args=(--plan plan/plan.json --entries entries --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT")
+          [ "$HAVE_PR_TOKEN" = true ] || args+=(--handoff)
+          python scripts/publish.py publish "${args[@]}"
+      - name: Clean up this attempt's branches
+        if: always()
+        run: python scripts/publish.py cleanup --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT"

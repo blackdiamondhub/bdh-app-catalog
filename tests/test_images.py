@@ -227,7 +227,7 @@ class BuilderTest(unittest.TestCase):
         self.assertEqual((v["base"], v["changelog"]), (BASE2, ""))
         self.assertEqual(validate.check_immutable(catalog, before) + validate.check_pr(catalog, before), [])
         out = builder.outputs(before, catalog, [rebuilt], ["demo"], [])
-        self.assertEqual(out["branch"], f"builder/base-{'2' * 12}")
+        self.assertEqual(out["group"], f"base-{'2' * 12}")
 
     def test_entry_from_artifacts(self):
         with tempfile.TemporaryDirectory() as tmp:

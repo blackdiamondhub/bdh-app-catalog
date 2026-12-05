@@ -21,8 +21,15 @@
         Put built entries into catalog.json. A rebuild replaces the image
         fields of its version (keeping its channel); a new version is added
         in the channel its version implies (a PEP 440 pre-release is beta),
-        and the app is created if it is new. Prints the branch name, PR title and whether a human
-        review is needed as GitHub outputs.
+        and the app is created if it is new. Prints the PR group (publish.py
+        makes the run-owned branch from it), title and name note as GitHub
+        outputs. build.yml publishes with scripts/publish.py, which applies
+        the same way.
+
+    A rebuild item in the plan carries "from": the values it will overwrite
+    (REBUILD_FIELDS and the channel). item_state() compares main against the
+    plan and the built result (exact, ready or conflict) before a group is
+    published, whenever it is regenerated, and after it merges.
 """
 import argparse
 import json
@@ -186,8 +193,62 @@ def plan(catalog, bases, releases, apps=None, rebuild_all=False):
             # By digest: a base under the old org is the same image.
             if rebuild_all or bc.digest(newest["base"]) != bc.digest(base):
                 include.append({"repo": bc.repo_with_org(app["repo"], bc.ORG), "tag": f"v{newest['version']}", "app": app_id,
-                                "reason": "rebuild", "base": base})
+                                "reason": "rebuild", "base": base, "from": originals(newest)})
     return include
+
+
+def originals(entry):
+    """What a rebuild will overwrite, as planned: the REBUILD_FIELDS and the
+    channel. The rebuild may only land while they are all unchanged."""
+    return {**{f: entry.get(f) for f in sorted(bc.REBUILD_FIELDS)}, "channel": bc.channel(entry)}
+
+
+EXACT, READY, CONFLICT = "exact", "ready", "conflict"
+
+
+def item_state(catalog, built, planned=None):
+    """Where one built item stands against ``catalog`` (main), as
+    ``(state, reason)``:
+
+    exact     main already holds the intended result (skip it);
+    ready     main is as planned, so the item can be applied;
+    conflict  anything else, e.g. a concurrent promotion or rebuild of the
+              same version, or a curated name that differs: fail loudly.
+
+    A rebuild needs ``planned["from"]`` (see originals()); without it only
+    exact or conflict is possible. The same comparison runs before a skip,
+    before every (re)generated push and after the merge."""
+    app_id, entry = built["app_id"], built["entry"]
+    want_name = built["app"]["name"] if built.get("name_given") else None
+    app = catalog.get("apps", {}).get(app_id)
+    where = f"{app_id} {entry['version']}"
+    if app is not None and not bc.same_repo(app["repo"], built["app"]["repo"]):
+        return CONFLICT, f"{where}: app id belongs to {app['repo']}"
+    current = next((v for v in (app or {}).get("versions", []) if v["version"] == entry["version"]), None)
+    if want_name and app is not None and app.get("name") != want_name:
+        return CONFLICT, f"{where}: the app is named {app.get('name')!r}, not the requested {want_name!r}"
+    frm = (planned or {}).get("from")
+    if frm is not None:
+        if current is None:
+            return CONFLICT, f"{where}: the version to rebuild is gone"
+        if not bc.is_image(current):
+            return CONFLICT, f"{where}: not an image entry"
+        if bc.channel(current) != frm["channel"]:
+            return CONFLICT, f"{where}: channel changed from {frm['channel']} to {bc.channel(current)} since the plan"
+        if all(current.get(f) == entry.get(f) for f in bc.REBUILD_FIELDS):
+            return EXACT, f"{where}: already rebuilt"
+        changed = sorted(f for f in bc.REBUILD_FIELDS if current.get(f) != frm.get(f))
+        if changed:
+            return CONFLICT, f"{where}: {', '.join(changed)} changed since the plan"
+        return READY, f"{where}: rebuild"
+    want = {k: entry[k] for k in ENTRY_KEYS if k in entry}
+    if current is not None:
+        if current == want:
+            return EXACT, f"{where}: already added"
+        return CONFLICT, f"{where}: a different {entry['version']} is already in the catalog"
+    if not _is_new(app, entry["version"]):
+        return CONFLICT, f"{where}: no longer newer than the app's versions"
+    return READY, f"{where}: new"
 
 
 def current_bases(reg=None):
@@ -329,16 +390,19 @@ def apply(catalog, built):
 
 
 def outputs(base_catalog, catalog, built, rebuilds, news):
+    """The PR group (``<id>-<version>`` or ``base-<digest12>``; publish.py
+    makes the run-owned branch ``builder/<group>-r<run>-a<attempt>`` from
+    it), the title and the name note."""
     entries = {i["app_id"]: i["entry"] for i in built}
     if news:
         app_id = news[0]
-        branch = f"builder/{app_id}-{entries[app_id]['version']}"
+        group = f"{app_id}-{entries[app_id]['version']}"
         title = f"{app_id} {entries[app_id]['version']}"
     else:
         digest = next(iter(entries.values()))["base"].rsplit(":", 1)[1][:12]
-        branch = f"builder/base-{digest}"
+        group = f"base-{digest}"
         title = f"Rebuild {', '.join(sorted(set(rebuilds)))} on base {digest}"
-    return {"branch": branch, "title": title, "note": name_note(base_catalog, catalog, built)}
+    return {"group": group, "title": title, "note": name_note(base_catalog, catalog, built)}
 
 
 def name_note(base_catalog, catalog, built):
@@ -366,7 +430,8 @@ def main(argv=None):
     pl = sub.add_parser("plan")
     pl.add_argument("--apps", default="", help="comma-separated app ids or repo names (- and _ are interchangeable)")
     pl.add_argument("--rebuild-all", action="store_true")
-    pl.add_argument("--catalog", default=str(bc.CATALOG))
+    pl.add_argument("--catalog", default=str(bc.CATALOG), help="the catalog to plan against (build.yml: fresh main)")
+    pl.add_argument("--main-sha", default="", help="the main commit --catalog came from (recorded in the plan)")
     en = sub.add_parser("entry")
     en.add_argument("--artifacts", required=True)
     en.add_argument("--repo", required=True)
@@ -395,7 +460,7 @@ def main(argv=None):
                 releases[repo] = tags
         apps = [a.strip() for a in args.apps.split(",") if a.strip()]
         include = plan(catalog, bases, releases, apps, args.rebuild_all)
-        print(json.dumps({"bases": bases, "include": include}))
+        print(json.dumps({"bases": bases, "main_sha": args.main_sha, "include": include}))
     elif args.cmd == "entry":
         Path(args.output).write_text(json.dumps(make_entry(args), indent=2) + "\n", encoding="utf-8")
         print(f"wrote {args.output}")

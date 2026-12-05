@@ -1,0 +1,478 @@
+#!/usr/bin/env python3
+"""Publish the builder's catalog changes from run-owned branches (build.yml).
+
+    publish.py publish --plan plan.json --entries DIR --run-id N --attempt N [--handoff]
+        One group at a time (each new version, then one group per rebuild
+        base): fetch main, check every item against it (builder.item_state),
+        commit the group onto main on ``builder/<group>-r<run>-a<attempt>``,
+        open its PR, arm squash auto-merge and wait for the merge. When main
+        moves under a waiting PR (BEHIND/DIRTY), the group is regenerated on
+        the new main and pushed with a lease. After the merge every item must
+        be on main as built. Anything else fails loudly: a conflict (main no
+        longer holds what was planned, e.g. a concurrent promotion), an item
+        set that would change, a failed check, a PR closed by someone else, a
+        rejected lease, or the wait budget running out. Items already on main
+        exactly as built are skipped. --handoff (no CATALOG_PR_TOKEN) pushes
+        the branch with ``Builder-Handoff: manual`` for a human to open.
+
+    publish.py cleanup --run-id N --attempt N
+        Close this attempt's open PRs (auto-merge disarmed first) and delete
+        its branches, except manual handoffs. build.yml runs it with
+        ``if: always()``.
+
+    publish.py reconcile [--run-id N]
+        Before planning: close the PRs and delete the bare ``builder/*``
+        branches of runs that have finished. Ownership comes from the branch
+        suffix (``-r<run>-a<attempt>``) or, for legacy names, the "Built by
+        .../actions/runs/<id>" line. Manual handoffs, branches of active runs
+        and branches with no or an ambiguous owner are left alone (logged).
+
+Branch names never repeat between runs or attempts, a run never adopts
+another run's PR and never force-pushes over a branch it did not write
+(--force-with-lease), so concurrent or overlapping runs can't drop each
+other's entries. The commit trailers (Builder-Run, Builder-Item) let
+validate.py check that the PR changes exactly its own items; they are a
+consistency check, not authentication.
+"""
+import argparse
+import copy
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bdhcatalog as bc  # noqa: E402
+import builder  # noqa: E402
+import validate  # noqa: E402
+
+PREFIX = "builder/"
+OWNED = re.compile(r"^builder/(?P<group>.+)-r(?P<run>\d+)-a(?P<attempt>\d+)$")
+BUILT_BY = re.compile(r"/actions/runs/(\d+)")
+HANDOFF = "Builder-Handoff: manual"
+ACTIVE = {"queued", "in_progress", "waiting", "pending", "requested"}
+FAILED_CHECKS = {"FAILURE", "ERROR", "CANCELLED", "TIMED_OUT", "ACTION_REQUIRED", "STARTUP_FAILURE"}
+BOT = ("bdh-builder[bot]", "41898282+github-actions[bot]@users.noreply.github.com")
+
+
+class PublishError(Exception):
+    pass
+
+
+def branch_name(group, run_id, attempt):
+    return f"{PREFIX}{group}-r{run_id}-a{attempt}"
+
+
+def owner(branch, message=""):
+    """(run_id, attempt or None) owning a builder branch, or None when it is
+    missing or ambiguous."""
+    m = OWNED.match(branch)
+    if m:
+        return int(m["run"]), int(m["attempt"])
+    runs = set(BUILT_BY.findall(message or ""))
+    if len(runs) == 1:
+        return int(runs.pop()), None
+    return None
+
+
+def trailers(run_id, attempt, built, handoff=False):
+    lines = [f"Builder-Run: {run_id}-a{attempt}"]
+    for b in built:
+        e = b["entry"]
+        image = bc.digest(e["image"])
+        if b["reason"] == "rebuild":
+            lines.append(f"Builder-Item: rebuild {b['app_id']}@{e['version']} image={image} "
+                         f"base={bc.digest(e['base'])}")
+        else:
+            lines.append(f"Builder-Item: new {b['app_id']}@{e['version']} image={image}")
+    if handoff:
+        lines.append(HANDOFF)
+    return "\n".join(lines)
+
+
+# --- adapters (tests replace them) -------------------------------------------
+
+class Git:
+    """git in the checkout, against ``origin``."""
+
+    def __init__(self, cwd="."):
+        self.cwd = str(cwd)
+
+    def _run(self, *args, check=True, env=None):
+        r = subprocess.run(["git", "-c", f"user.name={BOT[0]}", "-c", f"user.email={BOT[1]}", *args],
+                           cwd=self.cwd, capture_output=True, text=True, env=env)
+        if check and r.returncode:
+            raise PublishError(f"git {' '.join(args)}: {(r.stderr or r.stdout).strip()}")
+        return r
+
+    def fetch_main(self):
+        self._run("fetch", "-q", "origin", "+refs/heads/main:refs/remotes/origin/main")
+        return self._run("rev-parse", "refs/remotes/origin/main").stdout.strip()
+
+    def catalog(self, sha):
+        return json.loads(self._run("show", f"{sha}:catalog.json").stdout)
+
+    def commit(self, parent, catalog, message):
+        self._run("checkout", "-q", "-f", "--detach", parent)
+        bc.dump_catalog(catalog, Path(self.cwd) / "catalog.json")
+        r = subprocess.run(["git", "-c", f"user.name={BOT[0]}", "-c", f"user.email={BOT[1]}",
+                            "commit", "-q", "-a", "-F", "-"], cwd=self.cwd, input=message,
+                           capture_output=True, text=True)
+        if r.returncode:
+            raise PublishError(f"git commit: {(r.stderr or r.stdout).strip()}")
+        return self._run("rev-parse", "HEAD").stdout.strip()
+
+    def push(self, branch, sha, expect):
+        """Push ``sha`` to ``branch`` only if it is at ``expect`` (None: absent)."""
+        r = self._run("push", "-q", f"--force-with-lease=refs/heads/{branch}:{expect or ''}",
+                      "origin", f"{sha}:refs/heads/{branch}", check=False)
+        return r.returncode == 0
+
+    def delete(self, branch, expect):
+        r = self._run("push", "-q", f"--force-with-lease=refs/heads/{branch}:{expect}",
+                      "origin", f":refs/heads/{branch}", check=False)
+        return r.returncode == 0
+
+    def builder_refs(self):
+        out = self._run("ls-remote", "--heads", "origin", f"refs/heads/{PREFIX}*").stdout
+        refs = {}
+        for line in out.splitlines():
+            sha, ref = line.split("\t")
+            refs[ref.removeprefix("refs/heads/")] = sha
+        return refs
+
+    def message(self, sha):
+        self._run("fetch", "-q", "origin", sha, check=False)
+        r = self._run("log", "-1", "--format=%B", sha, check=False)
+        return r.stdout if r.returncode == 0 else ""
+
+
+class GitHub:
+    """gh in the checkout's repo."""
+
+    def _gh(self, *args, check=True):
+        r = subprocess.run(["gh", *args], capture_output=True, text=True)
+        if check and r.returncode:
+            raise PublishError(f"gh {' '.join(args[:3])}: {(r.stderr or r.stdout).strip()}")
+        return r
+
+    def pr_create(self, branch, title, body):
+        url = self._gh("pr", "create", "--head", branch, "--base", "main", "--title", title,
+                       "--body", body).stdout.strip().splitlines()[-1]
+        return int(url.rstrip("/").rsplit("/", 1)[1]), url
+
+    def pr_arm(self, number):
+        self._gh("pr", "merge", str(number), "--squash", "--auto", "--delete-branch")
+
+    def pr_view(self, number):
+        return json.loads(self._gh("pr", "view", str(number), "--json",
+                                   "state,mergeStateStatus,autoMergeRequest,statusCheckRollup,headRefOid").stdout)
+
+    def pr_close(self, number):
+        self._gh("pr", "merge", str(number), "--disable-auto", check=False)
+        self._gh("pr", "close", str(number), "--delete-branch", check=False)
+
+    def open_builder_prs(self):
+        out = self._gh("pr", "list", "--state", "open", "--limit", "200", "--json",
+                       "number,headRefName,headRefOid,body,isCrossRepository").stdout
+        return [p for p in json.loads(out)
+                if p["headRefName"].startswith(PREFIX) and not p.get("isCrossRepository")]
+
+    def run(self, run_id):
+        r = self._gh("api", f"repos/{{owner}}/{{repo}}/actions/runs/{run_id}", check=False)
+        if r.returncode:
+            return None
+        data = json.loads(r.stdout)
+        return {"status": data["status"], "attempt": data["run_attempt"]}
+
+
+# --- publish -----------------------------------------------------------------
+
+def load_groups(plan_items, built):
+    """[(group, [built item + its plan item])], new versions first, then one
+    group per rebuild base. Raises when a built entry wasn't planned."""
+    by_key = {(i["repo"].split("/", 1)[1], i["tag"]): i for i in plan_items}
+    news, rebuilds = [], {}
+    for b in built:
+        key = (b["app"]["repo"].split("/", 1)[1], f"v{b['entry']['version']}")
+        planned = by_key.get(key)
+        if planned is None:
+            raise PublishError(f"{b['app_id']} {b['entry']['version']}: built but not in the plan")
+        b = {**b, "reason": planned["reason"], "planned": planned}
+        if planned["reason"] == "new":
+            news.append([b])
+        else:
+            rebuilds.setdefault(b["entry"]["base"], []).append(b)
+    groups = news + [sorted(g, key=lambda b: b["app_id"]) for _, g in sorted(rebuilds.items())]
+    return groups
+
+
+def generate(main_catalog, group):
+    """(catalog, states) for ``group`` applied to ``main_catalog``."""
+    states = {}
+    for b in group:
+        states[b["app_id"], b["entry"]["version"]] = builder.item_state(main_catalog, b, b["planned"])
+    catalog = copy.deepcopy(main_catalog)
+    ready = [b for b in group if states[b["app_id"], b["entry"]["version"]][0] == builder.READY]
+    rebuilds, news = builder.apply(catalog, ready) if ready else ([], [])
+    return catalog, states, (rebuilds, news)
+
+
+def check_local(base, catalog, branch, message):
+    """validate.py on the generated tree before pushing it."""
+    with tempfile.TemporaryDirectory() as tmp:
+        b, c, m = Path(tmp, "base.json"), Path(tmp, "catalog.json"), Path(tmp, "msg.txt")
+        bc.dump_catalog(base, b)
+        bc.dump_catalog(catalog, c)
+        m.write_text(message, encoding="utf-8")
+        if validate.main([str(c), "--base", str(b), "--pr", "--head-ref", branch, "--head-message", str(m)]):
+            raise PublishError(f"{branch}: the generated catalog does not validate (see above)")
+
+
+def failed_checks(view):
+    bad = []
+    for c in view.get("statusCheckRollup") or []:
+        result = (c.get("conclusion") or c.get("state") or "").upper()
+        if result in FAILED_CHECKS:
+            bad.append(f"{c.get('name') or c.get('context')}={result}")
+    return bad
+
+
+class Publisher:
+    def __init__(self, git, gh, run_id, attempt, handoff=False, budget=1800, sleep=time.sleep,
+                 clock=time.monotonic, log=print, server="", repo=""):
+        self.git, self.gh = git, gh
+        self.run_id, self.attempt, self.handoff = run_id, attempt, handoff
+        self.budget, self.sleep, self.clock, self.log = budget, sleep, clock, log
+        self.run_url = f"{server}/{repo}/actions/runs/{run_id}"
+        self.compare = f"{server}/{repo}/compare/main..."
+        self.summary = []
+
+    def _state_or_fail(self, states, branch):
+        conflicts = [r for s, r in states.values() if s == builder.CONFLICT]
+        if conflicts:
+            raise PublishError(f"{branch}: main no longer holds what was planned: " + "; ".join(conflicts))
+
+    def _tree(self, main, group, branch):
+        cat = self.git.catalog(main)
+        catalog, states, (rebuilds, news) = generate(cat, group)
+        self._state_or_fail(states, branch)
+        return cat, catalog, states, rebuilds, news
+
+    def publish_group(self, group):
+        ids = [f"{b['app_id']}@{b['entry']['version']}" for b in group]
+        main = self.git.fetch_main()
+        base_cat = self.git.catalog(main)
+        catalog, states, (rebuilds, news) = generate(base_cat, group)
+        if all(s == builder.EXACT for s, _ in states.values()):
+            self.log(f"skip {', '.join(ids)}: already on main as built")
+            self.summary.append(f"- {', '.join(ids)}: already on main")
+            return "exact"
+        self._state_or_fail(states, ", ".join(ids))
+        out = builder.outputs(base_cat, catalog, group, rebuilds, news)
+        branch = branch_name(out["group"], self.run_id, self.attempt)
+        done = [r for s, r in states.values() if s == builder.EXACT]
+        if done:
+            raise PublishError(f"{branch}: part of the group is already on main ({'; '.join(done)}); "
+                               "re-run build.yml for the rest")
+        title = out["title"]
+        message = (f"{title}\n\nBuilt by {self.run_url}\n\n"
+                   f"{trailers(self.run_id, self.attempt, group, self.handoff)}\n")
+        check_local(base_cat, catalog, branch, message)
+        head = self.git.commit(main, catalog, message)
+        if not self.git.push(branch, head, None):
+            raise PublishError(f"{branch}: already exists; a run never reuses a branch")
+        if self.handoff:
+            self.log(f"::warning::no CATALOG_PR_TOKEN: open the PR for {branch} by hand")
+            self.summary.append(f"- [{title}]({self.compare}{branch}?expand=1) (manual handoff: open the PR by hand)")
+            return "handoff"
+        body = f"Built by {self.run_url} (smoke reports in the run summary)."
+        if out["note"]:
+            body += f" Name: {out['note']}"
+        try:
+            number, url = self.gh.pr_create(branch, title, body)
+        except PublishError:
+            self.git.delete(branch, head)
+            raise
+        self.log(f"{branch}: opened {url}")
+        self.summary.append(f"- [{title}]({url})")
+        try:
+            self.gh.pr_arm(number)
+            self._wait(group, branch, number, url, main, head, message)
+        except PublishError:
+            self.gh.pr_close(number)
+            raise
+        return "merged"
+
+    def _wait(self, group, branch, number, url, pushed_on, head, message):
+        delay = 15
+        ours = {head}
+        while True:
+            if self.clock() >= self.deadline:
+                raise PublishError(f"{url}: not merged within the run's {self.budget // 60} min budget")
+            self.sleep(delay)
+            delay = min(delay * 2, 60)
+            view = self.gh.pr_view(number)
+            if view["state"] == "MERGED":
+                main = self.git.fetch_main()
+                cat = self.git.catalog(main)
+                missing = [r for s, r in (builder.item_state(cat, b, b["planned"]) for b in group)
+                           if s != builder.EXACT]
+                if missing:
+                    raise PublishError(f"{url} merged but main does not hold the result: " + "; ".join(missing))
+                self.log(f"{url}: merged; {len(group)} item(s) on main")
+                return
+            if view["state"] == "CLOSED":
+                raise PublishError(f"{url}: closed by someone else")
+            # The PR's head may lag our last push for a moment; anything else is someone else's push.
+            if view.get("headRefOid") and view["headRefOid"] not in ours:
+                raise PublishError(f"{url}: someone else pushed to {branch}")
+            if view.get("headRefOid") != head:
+                continue
+            bad = failed_checks(view)
+            if bad:
+                raise PublishError(f"{url}: checks failed: {', '.join(bad)}")
+            if view.get("mergeStateStatus") in ("BEHIND", "DIRTY"):
+                main = self.git.fetch_main()
+                if main == pushed_on:
+                    continue
+                base_cat, catalog, states, _, _ = self._tree(main, group, branch)
+                if any(s != builder.READY for s, _ in states.values()):
+                    raise PublishError(f"{branch}: the item set would change on the new main: "
+                                       + "; ".join(r for s, r in states.values() if s != builder.READY))
+                check_local(base_cat, catalog, branch, message)
+                new_head = self.git.commit(main, catalog, message)
+                if not self.git.push(branch, new_head, head):
+                    raise PublishError(f"{branch}: lease rejected; someone else moved the branch")
+                self.log(f"{branch}: regenerated on {main[:12]}")
+                head, pushed_on = new_head, main
+                ours.add(head)
+                self.gh.pr_arm(number)
+                delay = 15
+            elif not view.get("autoMergeRequest"):
+                self.gh.pr_arm(number)
+
+    def publish(self, groups):
+        # One budget for the whole run (the job's timeout-minutes is a little longer).
+        self.deadline = self.clock() + self.budget
+        failures = []
+        for group in groups:
+            try:
+                self.publish_group(group)
+            except PublishError as exc:
+                ids = ", ".join(f"{b['app_id']}@{b['entry']['version']}" for b in group)
+                self.log(f"::error::{exc}")
+                self.summary.append(f"- FAILED {ids}: {exc}")
+                failures.append(str(exc))
+        return failures
+
+
+# --- cleanup and reconcile ---------------------------------------------------
+
+def _close(git, gh, branch, sha, pr, log, why):
+    if pr is not None:
+        log(f"close #{pr['number']} ({branch}): {why}")
+        gh.pr_close(pr["number"])
+    if sha is not None and not git.delete(branch, sha):
+        log(f"{branch}: not deleted (moved or already gone)")
+
+
+def cleanup(git, gh, run_id, attempt, log=print):
+    refs = git.builder_refs()
+    prs = {p["headRefName"]: p for p in gh.open_builder_prs()}
+    for branch in sorted(set(refs) | set(prs)):
+        if owner(branch) != (run_id, attempt):
+            continue
+        sha = refs.get(branch)
+        if HANDOFF in git.message(sha or prs[branch]["headRefOid"]):
+            log(f"keep {branch}: manual handoff")
+            continue
+        _close(git, gh, branch, sha, prs.get(branch), log, "this attempt is ending")
+
+
+def reconcile(git, gh, current_run=None, log=print):
+    """Returns the branches closed or deleted."""
+    refs = git.builder_refs()
+    prs = {p["headRefName"]: p for p in gh.open_builder_prs()}
+    closed = []
+    runs = {}
+    for branch in sorted(set(refs) | set(prs)):
+        sha = refs.get(branch)
+        pr = prs.get(branch)
+        message = git.message(sha or pr["headRefOid"])
+        if HANDOFF in message:
+            log(f"keep {branch}: manual handoff")
+            continue
+        who = owner(branch, message + "\n" + ((pr or {}).get("body") or ""))
+        if who is None:
+            log(f"keep {branch}: no single owning run")
+            continue
+        run_id, attempt = who
+        if run_id == current_run:
+            log(f"keep {branch}: this run")
+            continue
+        if run_id not in runs:
+            runs[run_id] = gh.run(run_id)
+        info = runs[run_id]
+        if info is None:
+            log(f"keep {branch}: run {run_id} not found")
+            continue
+        active = info["status"] in ACTIVE and (attempt is None or info["attempt"] == attempt)
+        if active:
+            log(f"keep {branch}: run {run_id} is {info['status']}")
+            continue
+        _close(git, gh, branch, sha, pr, log, f"run {run_id} attempt {attempt or '?'} has finished")
+        closed.append(branch)
+    return closed
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="cmd", required=True)
+    pu = sub.add_parser("publish")
+    pu.add_argument("--plan", required=True)
+    pu.add_argument("--entries", required=True)
+    pu.add_argument("--run-id", type=int, required=True)
+    pu.add_argument("--attempt", type=int, required=True)
+    pu.add_argument("--handoff", action="store_true", help="no PR token: push for a human to open the PR")
+    pu.add_argument("--budget", type=int, default=1800, help="seconds to wait for this run's PRs, in all")
+    cl = sub.add_parser("cleanup")
+    cl.add_argument("--run-id", type=int, required=True)
+    cl.add_argument("--attempt", type=int, required=True)
+    rc = sub.add_parser("reconcile")
+    rc.add_argument("--run-id", type=int)
+    args = p.parse_args(argv)
+    git, gh = Git(), GitHub()
+    if args.cmd == "cleanup":
+        cleanup(git, gh, args.run_id, args.attempt)
+        return 0
+    if args.cmd == "reconcile":
+        reconcile(git, gh, args.run_id)
+        return 0
+    plan = json.loads(Path(args.plan).read_text(encoding="utf-8"))
+    built = [json.loads(f.read_text(encoding="utf-8")) for f in sorted(Path(args.entries).glob("*.json"))
+             if f.name.startswith(("new-", "rebuild-"))]
+    groups = load_groups(plan["include"], built)
+    done = {(b["app"]["repo"].split("/", 1)[1], f"v{b['entry']['version']}") for b in built}
+    pub = Publisher(git, gh, args.run_id, args.attempt, args.handoff, args.budget,
+                    server=os.environ.get("GITHUB_SERVER_URL", "https://github.com"),
+                    repo=os.environ.get("GITHUB_REPOSITORY", bc.CATALOG_REPO))
+    failures = pub.publish(groups)
+    unbuilt = [f"{i['app']} {i['tag']}" for i in plan["include"]
+               if (i["repo"].split("/", 1)[1], i["tag"]) not in done]
+    if unbuilt:
+        pub.summary.append(f"- not built (see the build jobs): {', '.join(unbuilt)}")
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as f:
+            f.write("### Catalog\n" + "\n".join(pub.summary) + "\n")
+    print("\n".join(pub.summary))
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
