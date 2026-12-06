@@ -79,6 +79,7 @@ DEFAULT_NAME_OK = {
     "lift_status": "Lift Status",
     "pagliacci": "Pagliacci",
     "restaurants": "Restaurants",
+    "road_conditions": "Road Conditions",
     "sentinel": "Sentinel",
     "shuttle": "Shuttle",
     "speakers": "Speakers",
