@@ -8883,6 +8883,36 @@
       "repo": "blackdiamondhub/bdh-app-voice",
       "versions": [
         {
+          "version": "0.3.0b16",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-voice@sha256:25c29315c315aeb0a62eaa663ceb93c83d3d4b34f7d4fce961bee6cc0211a9a8",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:891ff624965727863c83f0fd04c6d297e53b51b23a49105b697d9e1c3b20b75e",
+          "build": "gh-47606351343.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-voice/releases/download/v0.3.0b16/bdh_app_voice-0.3.0b16-py3-none-any.whl",
+          "sha256": "c94527873de29c6295f1ed7b75c3a3d68480b4483da5a6d9ef1bbcab70c180e1",
+          "permissions": [
+            "assistant.control",
+            "events.subscribe:sentinel/sync",
+            "stays.read",
+            "tools"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 256,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "AI review: plain, persistent error messages; skip bad audio; allow-listed diagnostics (0.3.0b16) (#34)\n\n* Review with AI: errors in plain words, kept across the progress poll (#32)\n\n- Each failure records a kind (key, refused, busy, unreachable, timeout,\n  service, unexpected; crashed/unknown for the run; clip_gone/clip_damaged\n  for skipped clips). The card's words are built from the kind with the\n  real Settings names; raw detail goes to the app log only.\n- The progress JSON carries the whole message; every poll redraws it, and it\n  stays after the run until the next run or Hide message (remembered per\n  run and message). Three failed polls show a quiet line; signed out stops\n  polling.\n- Clips with missing or damaged audio are skipped: not retried every run,\n  not counted toward the three-in-a-row stop, reviewed again when the audio\n  is back.\n- New columns (ai_error_kind; run kinds/skipped/stop_kind/paused/\n  wait_seconds) go through _migrate; old runs show a generic message.\n- The hub's global li rule is undone for the card's reasons list.\n- 0.3.0b16.\n\n* Review with AI: review fixes for errors (#32)\n\n- Credentials are taken out of exception text (the key, Ocp-Apim/\n  Authorization values, key=/token= in URLs, JWTs, long key-like runs)\n  before it is logged or stored in ai_error; the crash log is redacted\n  too. The ZIP's metadata.jsonl no longer carries ai_error or\n  ai_audio_sig.\n- read_wav rejects a WAV whose data is shorter than its header says.\n  Only FileNotFoundError is clip_gone; other OSError is clip_damaged.\n  A skipped clip stores its audio's fingerprint (ai_audio_sig: missing,\n  or size + SHA-256) and is reviewed again once the audio differs, not\n  when the mtime moves.\n- The poll has one request in flight (10 s abort timeout, counted as a\n  failure), drops replies older than the newest, checks the reply's\n  shape ({} is a failed poll), and a signed-out state isn't overwritten\n  by a late failure.\n- When the run ends, the final message, state, Last run and button are\n  drawn at once; only the reload waits for reloadWhenIdle().\n- The no-key line sits under Last run with the other messages (red, no\n  Hide). More than 4 reasons: the top 3 plus \"N · Other reasons\";\n  otherwise each reason gets its own line.\n- README: busy vs Paused, audio recovery, where redacted detail lives,\n  the rollback caveat.\n\n* Review with AI: whole-value redaction, one audio read, fingerprint of the failed bytes (#32)\n\nRound 3 of the review fixes.\n\n- Redaction strips the whole value of credential headers and params\n  (Authorization of any scheme, Cookie/Set-Cookie, Ocp-Apim-Subscription-Key,\n  X-*-Key/Token, key/token/sig/code query params). No token-format guessing.\n- Audio is read once; the same bytes are validated and sent. A failed clip\n  stores a fingerprint of the bytes that failed (or the read outcome) plus a\n  stat key. A directory at the clip path is damaged, not gone. Dataset lookup\n  failures are no longer treated as clip audio errors.\n- Eligibility of skipped clips uses a stat pre-check, hashing only when the\n  stat changed, so progress polls don't hash skipped WAVs.\n- A legacy skip with no fingerprint is retried once if the file exists and\n  stays skipped if it is absent.\n- README: Paused wording, audio recovery and redaction.\n\n* Review with AI: allow-listed diagnostics; read errors not cached (#32)\n\n- The log and ai_error hold only structured fields: kind, HTTP status or\n  Speech code, exception class, ConnectionId, URL scheme+host+path. An\n  exception's text is never logged or stored; a crash logs its class and\n  frame locations. The deny-list redactor stays as a second line only.\n- Only content damage (bad header, wrong format, truncated) is\n  fingerprinted and skipped until the bytes change. A read error (EIO,\n  permission, a directory) caches nothing: the next run retries it, the\n  poll only stats it, and it still doesn't count toward the stop.\n- README: Retry-After wording, allow-list and audio rules.\n\n* Review with AI: keep only recognised Speech codes in diagnostics (#32)\n\n- known_code(): a status field keeps a recognised RecognitionStatus or\n  CancellationErrorCode/Reason name (explicit set) or an HTTP status\n  (int, 100-599); any other value is stored as \"unknown\". _phrase() and\n  diagnostic() both go through it.\n- Tests: known_code cases; a 32-hex key sent as RecognitionStatus is\n  absent from the log, SQLite, page, JSON and ZIP, and stored as\n  status=unknown.\n- README: only recognised codes are kept.",
+          "released_at": "2026-12-06T03:56:28Z",
+          "built_at": "2026-12-06T04:05:48Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76996908",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "0.3.0b15",
           "kind": "image",
           "channel": "beta",
