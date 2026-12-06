@@ -12,9 +12,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-announcements@sha256:21bac65f37ddcdcc5626f454ea2e226a11f812ad755aa785d9f10c0c8441f865",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:552366030ce93487611725bf8de8534ef1dad26a93b0a30aaf2f84d913169b8b",
-          "build": "gh-47576666281.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-announcements@sha256:19212c177ee44edf6ab1afb4aabcb2f8134bc847fb5c826180f592aed89b4dc3",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:891ff624965727863c83f0fd04c6d297e53b51b23a49105b697d9e1c3b20b75e",
+          "build": "gh-47600480418.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-announcements/releases/download/v2.1.0b6/bdh_app_announcements-2.1.0b6-py3-none-any.whl",
           "sha256": "95f3cb20d4684bb3543d593cf25e5e1c03df1094ed37ab2d91bae0f9e708b285",
           "permissions": [
@@ -28,9 +28,9 @@
           "custom_base": false,
           "changelog": "Add the hub tile icon (2.1.0b6) (#12)\n\nSettings, the Store and What guests see draw announcements/hub/icon.svg through the catalog (blackdiamondhub/BlackDiamondHub#482). Green #5CC98A to #23794F, white megaphone at stroke 2.6; white is 2.06:1 on the top stop. A test checks the icon ships in the package and follows the tile rules.",
           "released_at": "2026-12-05T07:22:53Z",
-          "built_at": "2026-12-05T22:25:48Z",
+          "built_at": "2026-12-06T02:54:52Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933612",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76983802",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -286,9 +286,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-cameras@sha256:f938960477d58b3d4171ca5656618fc08989b8901c411e5b7b4f3634ae082815",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:552366030ce93487611725bf8de8534ef1dad26a93b0a30aaf2f84d913169b8b",
-          "build": "gh-47576666281.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-cameras@sha256:63d462949efe4cb2943134927b4f82c3f290e0112c9ce4f4e00c4941eeed5469",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:891ff624965727863c83f0fd04c6d297e53b51b23a49105b697d9e1c3b20b75e",
+          "build": "gh-47600480418.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-cameras/releases/download/v2.8.0b21/bdh_app_cameras-2.8.0b21-py3-none-any.whl",
           "sha256": "e14930b7309fc1c4e243d5ba0d0408b5eb9c37144ac59b98da51518380dd4a70",
           "permissions": [
@@ -307,9 +307,9 @@
           "custom_base": false,
           "changelog": "Cameras: drop the live blur, bound the app's threads (#118, 2.8.0b21) (#125)\n\n* Cameras: drop the live blur, bound the app's threads (#118, 2.8.0b21)\n\nThe #118 A/B never ran: its on-device stress gate (run 12041741) failed with\nHTTP 500s while memory had headroom. b20 ran the container into its 128 pid\nlimit (\"can't start new thread\", pids.events max 33). Lead ruling: keep the\nsharp stills, so b21 reverts b20 (#122) to b19's page and pop-up, and moves\nevery per-request thread onto fixed, bounded pools:\n\n- frames: background still refreshes run on LIVE_FETCHERS (2) threads with\n  at most LIVE_MAX_PENDING (16) keys queued, not a thread per key.\n- views: go2rtc registration shares one 4-thread pool across page loads and\n  the keeper (was 8 new threads per page load).\n- protect_api: one camera-list refresh at a time; waiting page loads take\n  its result, failures included, instead of each starting its own pools.\n- cameras.pool.Pool: never more than max_workers threads; when it can't\n  start a thread at all the caller runs the work itself, so a full\n  container serves requests slower instead of failing them. The warmer,\n  fetchers and state prefetch also survive a refused thread start.\n- Startup deletes the b20 trial's store, reports, lock and temp files.\n\nThreadBurstTests fires 2x48 concurrent page, pop-up and still requests\n(widths 160-1280, two NVRs, cold Protect cache): app threads stay <= 24 and\nevery answer is 200/204, also when no thread can start at all. Both fail on\nb20 (69fd186). Keeps the fb84c33 flake fixes (clean browser per Selenium\ntest, thread dump on a stuck popup flush).\n\n* b21: coalesced, deadline-bounded go2rtc PUTs; fixed Protect refresh pools\n\nReview of c50d394:\n1. go2rtc: concurrent page loads share one PUT per stream (_put_inflight);\n   a page load or pop-up waits PAGE_STREAM_WAIT (3 s) at most, listing\n   included, and renders without the stream after that. With no thread\n   to spare the request PUTs inline within the same deadline and skips\n   what it can't reach (the keeper or the next load retries).\n   Pool.try_submit lets the caller choose.\n2. Protect: fixed pools (1 refresher, 2 site, 4 call threads) whatever the\n   NVR count; callers wait REFRESH_WAIT (8 s) at most; Retry-After capped\n   at 5 s and no sleep under a lock (the refresh is a Future, no lock is\n   held while fetching). An inline refresh keeps every call and back-off\n   inside the caller's deadline.\n3. Single-flight: a caller binds to the refresh in progress when it\n   arrived (read before its cache scan), so a failure while it waits\n   answers for it; a later caller retries. A refresh for other sites is\n   waited out, then the caller refreshes its own.\n4. Trial-file cleanup runs at server start with BDH_CAMERAS_EVENTS=off.\n\nTests: Go2rtcDeadlineTests (slow, unavailable, no-thread inline),\nProtectRefreshBoundsTests (9 NVRs, Retry-After 120),\nProtectFlightBindingTests (overlap race, other-site refresh),\nTrialCleanupTests (events off).\n\n* b21: tests never reach a real NVR; clear_cache detaches the refresh\n\nCI on e397bcc took 163 s (45 s before) and failed the tracked\ntest_trigger_on_other_instance drain flake. Root cause of the slowdown:\nBrokerTests.test_nvr_access_test renders the NVR rows, which lists the\ncameras of a saved NVR at 10.0.0.5 for real. With the shared refresh\nthat 15 s connect timeout outlived the test (its caller gave up after\nREFRESH_WAIT) and held the refresher for the tests after it.\n\n- tests.py: setUpModule wraps requests.get/post/put/patch/delete so\n  anything but loopback raises ConnectionError at once; tests that mock\n  requests still do. NoRealNetworkTests pins it.\n- protect_api.clear_cache() detaches the refresh in progress: it began\n  from the old NVR list, so it doesn't cache or answer later callers.\n  Test: test_clear_cache_detaches_the_refresh_in_progress.\n\nbuilder.mi: full suite 5x OK (39-40 s), lint and hub_smoke OK.\n\n* tests: one live-server request at a time on the in-memory DB (#118)\n\nRoot cause of the selenium talk and unlock flakes (test_talk_error_shows_generic_toast\non CI at 1833aa7; test_talk_tap_starts_native_talk_and_unmutes and\ntest_unlock_needs_a_full_hold on builder.mi, 4 of 4 runs):\n\nWith SQLite in memory, Django's live server gives every request thread the\nsame database connection. Overlapping requests (the hub's display heartbeat\nand load reports, the page's diag beacons, the click's POST) broke its state:\n\"IndexError: pop from empty list\" in atomic(), a session read that came back\nshort. A session that fails to load is treated as gone, so the response\ndeleted the session cookie and the page's next POST failed CSRF (\"CSRF cookie\nnot set\"). The talk page then called talkStop from talkFailed, and the test's\nerror callback found no talk to end.\n\nThe live server now runs one request at a time (body and close included),\nand the websocket front's sync_to_async database calls take the same lock.\n\nLiveServerOverlapTests: 32 overlapping visits (page + 3 CSRF POSTs each).\nWithout the lock it fails 5 of 5 runs (14-32 of 32 visits); with it, 5 of 5 pass.\n\n* Bound talk_prepare's go2rtc wait like page renders (#118)\n\ntalk_prepare called _sync_streams with no deadline, so a slow or\nunreachable companion held the request for every PUT (the same unbounded\nrequest-path wait e397bcc fixed for the page and pop-up).\n\n- _sync_streams now defaults to PAGE_STREAM_WAIT (resolved at call time);\n  only the background keeper (keep_streams_once) passes wait=None.\n- RequestStreamWaitTests: every routed view that reaches _sync_streams\n  must be listed (AST walk), only the keeper may override the wait, and\n  page, pop-up and talk_prepare each answer within the deadline with a\n  slow companion and with an unavailable one. On the old views.py\n  talk_prepare waits 1.5 s / 4.0 s and the structural test fails.\n- The tests shut down their own PUT pools, so idle workers don't count\n  against ThreadBurstTests' thread budget later in the run.\n\n* One deadline per request and one publisher per Protect refresh\n\nReview of 8fd068a (#118), the same class throughout: deadlines and\nsingle-flight under bad timing.\n\n1. go2rtc (cameras/deadline.py, views.py)\n   - A Deadline is one wall-clock budget, shared by everything a request\n     does with go2rtc. The listing runs on _PUT_POOL as one coalesced\n     Future per go2rtc (a socket timeout is per read, not wall clock); the\n     request waits on it until the deadline, never does go2rtc I/O itself,\n     and what it gives up on finishes in the background.\n   - The grid registers every NVR's cameras once, on one budget.\n   - A listing taken before a stream's PUT finished doesn't re-PUT it:\n     finished PUTs are remembered against the listing's start time.\n2. Protect inline refresh (no thread to spare) runs on what's left of the\n   caller's deadline, passed through to every request and back-off.\n3. A caller is bound, before its cache scan, to every refresh started\n   since it arrived, finished or not: a failure that starts during its\n   scan answers it too; a later caller retries.\n4. The refresh alone publishes what it fetched (cache and detections),\n   whether or not its caller is still waiting, under the lock\n   clear_cache() takes and only in the cache generation it started in,\n   so an old refresh can't refill a cleared cache.\n\nTests (each fails at 8fd068a): test_listing_is_wall_clock_bounded,\ntest_grid_shares_one_budget_across_nvrs,\ntest_stale_listing_doesnt_put_a_registered_stream_again,\ntest_no_thread_no_go2rtc_io_in_the_request,\ntest_only_the_keeper_waits_without_a_deadline,\nProtectDeadlineAndPublishTests (inline deadline, failure during the\nscan, detections after the caller gave up, no refill after a clear).\n\n* Check and reserve PUTs atomically; no Protect I/O on request threads; snapshot NVR list with generation\n\nReview of 3a3e809 (#118, PR #125):\n\n1. go2rtc duplicate PUT: _register(since=listing.started) skips any stream\n   whose PUT finished after the listing began, in the same _put_lock\n   section that reserves the PUT.\n   Test: Go2rtcDeadlineTests.test_a_put_that_finishes_before_the_reservation_isnt_sent_again\n2. No blocking Protect I/O on a request thread: with no refresher thread\n   the flight resolves empty at once and callers serve the cache or\n   \"unavailable\". The thread-local request deadline is removed; the\n   Retry-After cap stays.\n   Test: ProtectDeadlineAndPublishTests.test_no_refresh_thread_no_protect_io_in_the_request\n3. Old NVR list refilling the cache: _snapshot() reads protect_sites() and\n   the generation together under _publish_lock; a caller whose generation\n   is stale starts nothing. config.protect_sites() stores its cache only if\n   forget_sites() didn't run during the read (_sites_epoch).\n   Tests: ProtectDeadlineAndPublishTests.test_an_nvr_list_read_before_a_change_doesnt_refill_the_cache,\n          SitesCacheTests.test_a_read_that_overlaps_forget_sites_isnt_stored\n\n* Protect readers take no lock; guard cached pop-ups with no thread to spare\n\nReview of 2407c63, item 1: _snapshot() took _publish_lock, which the\nrefresh holds while it saves detections over the broker, so a cache hit\nwaited out the broker write (0.50 s against a 0.15 s budget).\n\n_snapshot() now takes no lock: it reads the generation, then the NVR\nlist. Every NVR change runs forget_sites() and then clear_cache(), so a\nlist from before a change goes with the generation from before its bump,\nand that caller's refresh neither starts nor publishes (3a3e809 item 3\nstill holds). _publish_lock is now taken only by the refresh's publish and\nclear_cache() (NVR settings saves), never by a request reading cameras.\n\nTests:\n- ProtectDeadlineAndPublishTests.test_a_cache_hit_doesnt_wait_for_a_publish:\n  the publish pauses in the detections write; a cache hit must answer\n  meanwhile (fails at 2407c63).\n- ThreadBurstTests.test_no_thread_to_spare_cached_cameras_still_open: with\n  the cameras listed, the no-thread burst is all 200/204, pop-ups\n  included; the 404 is only for a camera that isn't cached.",
           "released_at": "2026-12-05T07:38:46Z",
-          "built_at": "2026-12-05T22:26:38Z",
+          "built_at": "2026-12-06T02:55:01Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933847",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76983828",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -5242,9 +5242,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-inventory@sha256:2530f19a8f0148c158a7df6b5fb3da25cef36c552f806f5dac0b8f306d9242a0",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:552366030ce93487611725bf8de8534ef1dad26a93b0a30aaf2f84d913169b8b",
-          "build": "gh-47576666281.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-inventory@sha256:50f0ef895381f1dab99f9542ac79b466a9debdf51dc9aa9587f33726f492d6d0",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:891ff624965727863c83f0fd04c6d297e53b51b23a49105b697d9e1c3b20b75e",
+          "build": "gh-47600480418.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-inventory/releases/download/v1.2.1b2/bdh_app_inventory-1.2.1b2-py3-none-any.whl",
           "sha256": "4429bdabd2453886ce2efb6ab63455338066484559c2595059b260b1540e1969",
           "permissions": [],
@@ -5256,9 +5256,9 @@
           "custom_base": false,
           "changelog": "Build on bdh-sdk 0.57 (1.2.1b2) (#6)\n\nRequires bdh-sdk 0.57 (the admin/guest roles), so this app's image is built on\nthe 0.57 runtime and the hub can stop translating the old owner/dashboard\nmode names. No behaviour change.",
           "released_at": "2026-12-01T23:42:18Z",
-          "built_at": "2026-12-05T22:25:43Z",
+          "built_at": "2026-12-06T02:54:47Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933588",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76983786",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -5920,9 +5920,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-radiant@sha256:8c6292ed867222a97d2e964cf7c7197e2618c1d15f8cd909ebf3c16b53b4a620",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:552366030ce93487611725bf8de8534ef1dad26a93b0a30aaf2f84d913169b8b",
-          "build": "gh-47576666281.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-radiant@sha256:fb86a1c46203a4a1da9ff556eb9551535113a3585763d44f541ce1847680c036",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:891ff624965727863c83f0fd04c6d297e53b51b23a49105b697d9e1c3b20b75e",
+          "build": "gh-47600480418.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-radiant/releases/download/v2.1.0b4/bdh_app_radiant-2.1.0b4-py3-none-any.whl",
           "sha256": "713962543d2d2d3ecd401f5ae2fd591b1b1a0270ade02f32a725f1155dcb6503",
           "permissions": [
@@ -5950,9 +5950,9 @@
           "custom_base": false,
           "changelog": "Store description: plant status, not dashboard (2.1.0b4) (#12)",
           "released_at": "2026-12-05T02:09:16Z",
-          "built_at": "2026-12-05T22:26:35Z",
+          "built_at": "2026-12-06T02:54:44Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933840",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76983773",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -6452,9 +6452,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-road_conditions@sha256:eec224cd5d67fccacbdb375d1d73c7265495d1f0755fc4fa07f17156768b5f85",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:15ba9eac672aa58c938f2f14993099b4d274e5d5d5b087ccf442536c29d070b1",
-          "build": "gh-47597523770.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-road_conditions@sha256:e0d4077515a150badbddfd727ace68d618302dae7087133d3abca19e36bee472",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:891ff624965727863c83f0fd04c6d297e53b51b23a49105b697d9e1c3b20b75e",
+          "build": "gh-47600480418.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-road-conditions/releases/download/v0.1.0b1/bdh_app_road_conditions-0.1.0b1-py3-none-any.whl",
           "sha256": "45d11ef5a711248d2637c0102f42638d9968773ab174e28f232ed64c475f0116",
           "permissions": [],
@@ -6466,9 +6466,9 @@
           "custom_base": false,
           "changelog": "Road Conditions 0.1.0b1 (#2)\n\n* Scaffold road_conditions app: manifest, CI, release and feed-check workflows\n\n* Providers: DriveBC/Open511, WSDOT, CBP/CBSA, supercharge.info parsers, recorded fixtures, feed check\n\n* Route geometry, section builder, Sumas seed and feed-to-road matching\n\n* Banner state machine and structured text (WIP: tests and voice follow)\n\n* Providers: literal-comma queries, short-page end for Open511, negation and skip fixes, parser tests\n\n* Matching tests on the Sumas seed and the Pullman route; pass bearing and section names\n\n* State machine, voice summary and their tests; chord bearing for event direction\n\n* Open511: terminal-check paging via Http.fetch, prose-time UTC check; feed check pages at 100 and paces for the burst limit\n\n* Store, poller, camera proxy and the trip_summary tool\n\nTrips with a revision (route and sections as JSON on the row, one guarded\nUPDATE); the corridor row pins every snapshot so a read that straddles an\nedit never becomes current; the poller with per-feed locks and backoff; the\ncamera proxy (host allowlist, public-address check, no redirects, size and\ntype limits, LRU cache); migrations with the bundled Sumas trip.\nTests: revision and corridor races, redaction sentinel, proxy rejections,\nassistant trip and direction resolution.\n\n* Guest UI: trip page, 60 s fragment, camera viewer and proxy view\n\n- present.py builds the view model (rows in travel order, charger boundary\n  rule, pass and border cards, footer credits) from state output.\n- Templates and road.css ported from the issue #1 mockups (rc- prefixed),\n  road.js for row expand, the camera overlay and the fragment refresh.\n- The assistant pop-up uses ?view=compact (the hub's _bare frames the same\n  app path, so the compact layout needs its own flag).\n- Tests: every fixture variant renders, banner per state, agency text only\n  in labelled details, night class from hub time, page never waits, camera\n  view allowlist and headers, static UI rules.\n\n* Settings: trips, route preview, WSDOT code\n\nAdmin settings page: trip list, add/edit with Photon place search and OSRM route preview (budgeted, cached, 429 back-off), atomic save with per-trip revision (409 on stale), hold-to-remove, WSDOT access code validated against WSDOT then stored in the vault. 40 tests incl. access, CSRF, two-admin race, sentinel secret never leaked.\n\n* Browser smoke test and screenshot tools\n\nSelenium (app CI): page, direction flip, row expand, camera viewer with Esc and focus return, no native dialogs, no overflow 601-1920. Tests now use the app's mount point so they pass inside the hub too. tools/serve.py runs the real app in the SDK runtime on live data or a fixture state; tools/shoot.py signs requests like the hub, shoots every state and width and sweeps 601-1920.\n\n* Poller waits for the app's migrations\n\nThe SDK runtime starts the app before it runs migrate, so the first poller tick hit missing tables (image smoke: 'poller tick failed (OperationalError)'). Test covers the wait. serve.py collects static like the image build.\n\n* Trip picker wraps at desktop widths; sweep covers two long trip names\n\nThe trip pills could not wrap above the phone breakpoint, so two trips pushed the\ntoolbar past the page from 601 to ~1320 px. The Selenium sweep now adds a second\ntrip with a long name. The screenshot checker ignores screen-reader-only elements,\nchildren of a scroll strip that fits, and controls whose label is the 48 px target.\n\n* Camera images that fail to load say 'Image unavailable'; toggle label is the 48 px target\n\nA camera with no image (proxy 404) left an empty thumbnail or viewer. The Selenium\ntest points a thumbnail at a missing camera and waits for the state.\n\n* Road reports down is Unknown, not 'No data'; cameras and the pass stay\n\nWhen the events feed had never been read after the start-up minute (seen live:\nOpen511 rate-limited the first poll), every section turned 'No data for this\nsection', the cameras disappeared and the banner said there was no road data.\nThose sections are covered; their reports are just unavailable. They are now\nUnknown with 'Road reports unavailable', the banner says to check DriveBC.ca,\nand cameras, stations and the pass card still show. The pass card only asks for\na WSDOT code on Washington sections.\n\n* Camera viewer keeps the image centred when there is no previous camera\n\nBootstrap's [hidden] { display: none !important } removed the hidden prev\nbutton from the viewer grid, pulling the image into the 140 px nav column.\nChildren now have explicit grid columns. Selenium asserts the image area is\ncentred and wide on the first camera. The shot harness grows the viewport to\nthe content height for full-page shots (the SDK shell scrolls inside body).\n\n* Release 0.1.0b1\n\n* Freshness decides the verdict; the page expires stale verdicts\n\nReviewer items 1-2; UX 3, 4, 5 and part of 6. Stale or incomplete readings never\nyield Open; stale events show as last reports; every verdict carries an expiry the\npage enforces without a refresh.\n\n* Road feeds are never published incomplete\n\nReviewer item 3. Records without an id get a synthetic one; geomless records stay as\nunplaced (Unknown); a missing lane state is Caution; corridor filtering clips\nsegments. Open511 BC answers bbox queries and past-the-end offsets with the same\n500/1008, so the app reads the province and a short page is the end; 1008 always\nfails the read. Parser -> snapshot -> verdict regressions.\n\n* Schedule and border times fail safe\n\nReviewer item 4. DriveBC's offsetless intervals keep both the UTC reading (matches\nthe prose) and the Open511-contract America/Vancouver reading; an event is active\nfrom the earliest start to the latest end. Unknown zones and unreadable times\ncount as active. CBP uses the port's own date; a future time is unknown, never\nrolled back a day. Boundary, DST/2026-change and future-time tests.\n\n* Pin reads to one corridor revision; atomic trip edits\n\nReviewer item 5. Snapshot time, revision and payload come from one row. Page and\nvoice re-read the trip and check the corridor revision around the feed read; a\nchange retries, then Unknown; a deleted trip re-picks. A forced refresh stays\npending while its feed is busy and never bypasses failure backoff. The last-trip,\ntrip-limit and draft-token checks run inside the write transaction. Interleaving\ntests for each.\n\n* Camera proxy: strict headers, a real deadline, safe eviction, honest image times\n\nTruncated PNG/JPEG dimension headers are rejected. TOTAL_TIMEOUT now\nbounds DNS (run in a pool), connect, TLS, headers and body, with a\nwatchdog that shuts the socket at the deadline. sweep() takes each\nkey's lock and re-checks the row before unlinking. Thumbnails carry the\nfeed image time (?v=); a cached file older than that is not served\nunder it, so a failed refresh reads 'Image unavailable'. The viewer\nsays 'Image time unknown' for WSDOT.\n\n* Scrub the WSDOT code from every log record; scan committed files\n\nredact.install() wraps the LogRecord factory so urllib3's DEBUG request\nlines, our own messages, dict reprs and tracebacks lose the AccessCode\nvalue before any handler sees them. Tests drive a real local HTTP\nserver at DEBUG with a sentinel code, and scan every fixture (gz\nincluded), the manifest and the source for a code value. The daily feed\ncheck runs at DEBUG and fails if the secret appears in its output.\n\n* Name section boundaries after towns (offline GeoNames gazetteer)\n\nBundles a 20 KB GeoNames cities1000 extract for BC/WA/ID/OR (CC BY 4.0,\nattributed in the footer for built trips and in the README). Every\ninterior boundary is the nearest town within 15 km or 'near <town>';\nlong-section splits slide up to a fifth of a step toward a town;\nsame-town pieces fold into a neighbour. Tests reject km-marker and\nroad-number endpoints on the Sumas seed, the Sumas route rebuilt from\nscratch and the Pullman route.\n\n* WSDOT cameras: one per site, capped, short names; short station names\n\nCameras group by road + milepost and, across providers, within 500 m\nalong the route; at most 8 per section, spread from first to last.\nTitles lose the 'SR 26 at MP 82.9:' prefix and '(2)' suffix; a bare\nroad+milepost title takes the nearest town. Station names lose\n' on I-90 at mp 37.75 station'. Tests cover every fixture camera and\nstation name, the cap, site uniqueness and spacing on both trips.\n\n* Viewer: cap WSDOT stills at 2x (640 px); clear 'Image unavailable' when stepping\n\n* shoot: an 'Image unavailable' tile and viewer shot\n\n* tests: camera view test resolves its URL; expiry test uses a clearly past time\n\n* tests: expiry test stamps verdicts on the hub's clock (closure bug in the probe)\n\n* shoot: the Image-unavailable shots expect their 404\n\n* Final review: missing stations and bare pass reports never read Open; verdict expires at a known closure start; WSDOT extents placed by road; crossings only at trip ends\n\nReviewer items 1-4 (issue #1 comment 7449185768):\n1. Station roster (data/stations.json, tools/make_roster.py): a section whose\n   roster station is absent from the feed is Unknown. WSDOT pass reports need\n   a road condition and a restriction, not just time + air temperature.\n2. A future closure/caution in my direction caps the verdict's expires_at.\n3. WSDOT endpoint alerts with both ends off-route are placed by road + extent;\n   unplaceable closures near a trip road make the banner Unknown.\n   Parser: 'all lanes closed' headlines count as closed.\n4. Settings rejects a border crossing that isn't a trip end (no routing call).\n\n* WSDOT direction: pass reports need restriction coverage for my direction to say Open, and fresh closures/warnings count even in incomplete reports; extent direction resolved from both endpoints, else both ways\n\nReviewer items 1 and 3 (issue #1 comment 7449537714), with the reviewer's probes as tests.",
           "released_at": "2026-12-06T02:08:41Z",
-          "built_at": "2026-12-06T02:19:49Z",
+          "built_at": "2026-12-06T02:54:47Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76976719",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76983782",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         }
@@ -7556,9 +7556,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-stays@sha256:ad35af31b8750f59b154e62b4dab55ad66778ae284b15b82ef1c39f4c17326ad",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:552366030ce93487611725bf8de8534ef1dad26a93b0a30aaf2f84d913169b8b",
-          "build": "gh-47576666281.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-stays@sha256:cddf32d2496d31d69dceba7c60b7630fef373609b46ebf774f0d20a897e52603",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:891ff624965727863c83f0fd04c6d297e53b51b23a49105b697d9e1c3b20b75e",
+          "build": "gh-47600480418.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-stays/releases/download/v3.0.0b8/bdh_app_stays-3.0.0b8-py3-none-any.whl",
           "sha256": "da4496c8642b42a743eca5b9bd34bb0a3aaae3ad6d3600fcede78071b5d5bbc9",
           "permissions": [
@@ -7579,9 +7579,9 @@
           "custom_base": false,
           "changelog": "3.0.0b8: Admin stay wording; declare and test stable stay ids (#15)\n\n* 3.0.0b8: Admin stay wording; declare and test stable stay ids\n\nStays' own bookings give the hub a stable stay id (the booking UUID); the HA-sensor source gives none. Declare that per source (homepage.STABLE_IDS) and test it against the hub's wall-screens contract (STAYS_SOURCE_WITH_IDS, stay_now). Replace 'Owner visit' copy with 'Admin stay' and say what it does for wall screens. Drop the test that relied on the retired HUB_ADMIN_STAY_USER.\n\n* Review fixes: admin_stay in assistant tools, notes copy, README; UX: Admin stay help, card 'your visit'\n\nAssistant schema and list results say admin_stay (owner still accepted as input). Notes copy says they reach the assistant. README: stable ids only matter for admin-stay sign-in. Admin stay help text per UX. Lodge card shows 'Next: your visit' for an upcoming admin stay. Tests for each.\n\n* Round 3: drop owner input alias; notes copy says only admins see them",
           "released_at": "2026-12-05T18:54:08Z",
-          "built_at": "2026-12-05T22:26:41Z",
+          "built_at": "2026-12-06T02:54:45Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933861",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76983777",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -7942,9 +7942,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-sunpeaks_events@sha256:d8f1a8643048909d6cf0657f1e4ea53b9cf97b583831f89e3a1021cabe755204",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:552366030ce93487611725bf8de8534ef1dad26a93b0a30aaf2f84d913169b8b",
-          "build": "gh-47576666281.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-sunpeaks_events@sha256:0da5b19a18b07173037c25a36255301eb5ee7e4d3b835ae80006f7953563273d",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:891ff624965727863c83f0fd04c6d297e53b51b23a49105b697d9e1c3b20b75e",
+          "build": "gh-47600480418.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-sunpeaks-events/releases/download/v1.2.0b3/bdh_app_sunpeaks_events-1.2.0b3-py3-none-any.whl",
           "sha256": "cba4c844e6ef16acd706b789d3db8a9b96abfa1df44b35f928d3d5dc86c7e97a",
           "permissions": [],
@@ -7958,9 +7958,9 @@
           "custom_base": false,
           "changelog": "New hub tile icon (1.2.0b3) (#8)\n\nThe UX-approved v2 icon (blackdiamondhub/BlackDiamondHub#482): amber #E6AC3A to #B9741A, white calendar frame and rings with one centred peak, feet lowered to y 49; white is 2.03:1 on the top stop. A test checks the icon ships in the package and follows the tile rules.",
           "released_at": "2026-12-05T07:32:02Z",
-          "built_at": "2026-12-05T22:26:39Z",
+          "built_at": "2026-12-06T02:54:43Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933855",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76983771",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -8297,9 +8297,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-timers@sha256:2f47e15850ac59bfd1cd3fcddf8f56ff5e27e0f5146b4fdad56d1bccdaa1e2a3",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:552366030ce93487611725bf8de8534ef1dad26a93b0a30aaf2f84d913169b8b",
-          "build": "gh-47576666281.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-timers@sha256:e6fb62a3101aafe594c64d1742c6b0a5df16b452a8a9cdb4b3a9dd79fedd37e9",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:891ff624965727863c83f0fd04c6d297e53b51b23a49105b697d9e1c3b20b75e",
+          "build": "gh-47600480418.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-timers/releases/download/v2.2.0b1/bdh_app_timers-2.2.0b1-py3-none-any.whl",
           "sha256": "61e642cc3403a6c9e8c87dfacab97adcb0d47957e855387a889e66905f1741a5",
           "permissions": [
@@ -8314,9 +8314,9 @@
           "custom_base": false,
           "changelog": "Sleep when no timer is running (2.2.0b1) (#19)\n\n* On-demand: hold the app awake while a timer runs or rings (2.2.0b1)\n\n\n* Tick the ring on time in the hold test\n\n---------",
           "released_at": "2026-12-04T01:29:20Z",
-          "built_at": "2026-12-05T22:26:40Z",
+          "built_at": "2026-12-06T02:54:40Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933859",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76983768",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -8862,9 +8862,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-voice@sha256:83b448c54f0ade45358cf3b520bbf78129f3042fe519607f6adad7a87d7c28f3",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:552366030ce93487611725bf8de8534ef1dad26a93b0a30aaf2f84d913169b8b",
-          "build": "gh-47577483402.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-voice@sha256:488d928edcd824cadc5524eb9260b91bc523d236efeb5b3d09bfd2d4c5e53ec9",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:891ff624965727863c83f0fd04c6d297e53b51b23a49105b697d9e1c3b20b75e",
+          "build": "gh-47600480418.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-voice/releases/download/v0.3.0b15/bdh_app_voice-0.3.0b15-py3-none-any.whl",
           "sha256": "3aabd4e81b4f147fa9a6d202e16edfac3e69b0b2b8d187ff8b13cc9cde5f1b19",
           "permissions": [
@@ -8881,9 +8881,9 @@
           "custom_base": false,
           "changelog": "Clips page: table and buttons fit at every width (0.3.0b15) (#33)\n\n* WIP: clips table fits its card in the hub frame at every width (0.3.0b15)\n\nUntested: sweep test not yet run on builder.mi.\n\n* Clips table fits its card at every width; label buttons keep one line (0.3.0b15)\n\nThe table's width came from its cells' words (max_seconds, a long transcript) and fixed minimums:\n926 px in an 898 px card on Mercer Island, False wake cut off from 641 to 1920 px. Long words now\nbreak, the label column has no minimum, buttons keep their words on one line and stack from 761\nto 959 px, the phone layout starts at 760 px, and Hide message no longer keeps a stale Clear width.\n\nThe width sweep renders the SDK runtime's own layout (as the hub's frame does) with real-length\nclips, at 46 sizes and zooms, for All, Needs you, Labelled by AI and open conflicts (opened at 1920,\n959 and 761 px). It fails on 0.3.0b14.\n\n* voice b15: whole words in short columns, player keeps 148 px, every state stays in its cards (#26)\n\nOnly free text (what was said, what the AI heard, the AI card's messages) may break inside a\nword; the short columns keep words whole and no line starts with a middle dot. Free text gives\nup the width: its heading may wrap, its minimum is 72 px, and stacked (761-959 px) cells pad\n5 px a side. The player stays 148 px (Chromium drops the elapsed time under ~144 px).\n\nTests: the sweep checks whole words and containment in every card, clipping box and the window\n(390 px added); a new sweep covers AI reviewing, a long AI error, empty, Not saved and the Undo\nbar, and proves the checker catches a button pushed past its card; a player test asserts the\nelapsed time shows while playing at 390-1920 px.\n\n* Voice b15: bound long display names in the clip list (ellipsis, full name as tooltip)\n\nA display's name (up to 64 letters) set the time column's minimum width and pushed the\nlabel buttons past the card (reviewer, round 2). The name now stops with an ellipsis inside\nthe width the IP address already takes (88 px; 160 px on phones), keeps its separator with a\nnon-breaking space, and has the whole name in its title. The phone layout's day separator\nuses a non-breaking space too (rule 27).\n\nThe width sweeps add displays named at 27 letters and at the 64-letter limit (with and\nwithout spaces) in every list and state, check each name has its whole name as tooltip, and\nskip text clipped on purpose by an ellipsis in the containment check.\n\n* Voice b15: non-breaking space before the AI card's separator (rule 27)",
           "released_at": "2026-12-05T22:27:26Z",
-          "built_at": "2026-12-05T22:35:23Z",
+          "built_at": "2026-12-06T02:54:53Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76935590",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76983807",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -9698,9 +9698,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-weather@sha256:9a91cc1c3e813955f64957d6bccb6843f3bb0632361fbdb2903f7740fcbb0688",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:552366030ce93487611725bf8de8534ef1dad26a93b0a30aaf2f84d913169b8b",
-          "build": "gh-47576666281.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-weather@sha256:e65043f36accbed4702519d7a1a6e776d8674b4c279e2bfc5548b5861168a0fd",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:891ff624965727863c83f0fd04c6d297e53b51b23a49105b697d9e1c3b20b75e",
+          "build": "gh-47600480418.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-weather/releases/download/v2.1.0b4/bdh_app_weather-2.1.0b4-py3-none-any.whl",
           "sha256": "a963eb4efb994b3f8e392e7507db4d31a9975842d207cdeaf349c0cb7b1d7b9f",
           "permissions": [],
@@ -9714,9 +9714,9 @@
           "custom_base": false,
           "changelog": "Fetch forecast, air quality and alerts in parallel (2.1.0b4) (#18)\n\nAfter a wake nothing is cached, and the page waited on the forecast, then\nair quality, then each alert source in turn. They now run at the same time,\nso the page still shows only fresh data but loads in the time of the\nslowest call. The homepage status hook does the same.",
           "released_at": "2026-12-03T23:27:24Z",
-          "built_at": "2026-12-05T22:26:33Z",
+          "built_at": "2026-12-06T02:54:40Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76933837",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76983767",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
