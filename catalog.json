@@ -284,7 +284,7 @@
         {
           "version": "2.8.0b21",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-cameras@sha256:bbe46b0f6ab26d59fd575788fe4f8eb985a16fc8def2a6ca8d8f7dc74807a2ce",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:ad2092905cb5a9df954c364e245d4f3f2c349f136eeb12b698a0e68c79f28f26",
