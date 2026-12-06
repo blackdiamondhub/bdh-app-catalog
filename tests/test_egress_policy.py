@@ -23,7 +23,7 @@ from test_images import BASE1, BASE2, catalog_with, image_entry, valid  # noqa: 
 TODAY = dt.date(2026, 12, 5)
 # The same module is vendored in bdh-supervisor and BlackDiamondHub; each repo
 # pins this hash, so a change in one is a change in all three.
-EGRESS_NAMES_SHA = "4db24ebd412625cc08f43c8caf679a764ea9d92723dc1f34e8bc0f85786b1739"
+EGRESS_NAMES_SHA = "238e0fb35847146325a97b8390dc2c2da24c0b125df1a189d763280a5c98c938"
 
 
 def exception(**extra):

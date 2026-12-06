@@ -60,11 +60,12 @@ jobs:
           VERSION: ${{ inputs.version }}
           BDH_AUDIT_EXCEPTIONS: audit-exceptions.json
         run: |
-          set -uo pipefail
-          echo "$GH_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          set -euo pipefail
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           lock="$RUNNER_TEMP/bdh-lock.txt"
-          python scripts/lock_check.py "$APP" "${VERSION#v}" -o "$lock"
-          case $? in
+          rc=0
+          python scripts/lock_check.py "$APP" "${VERSION#v}" -o "$lock" || rc=$?
+          case $rc in
             0) ;;
             3) if [ "$AUDIT_MODE" = fail ]; then
                  echo "::error title=Dependency audit::no authenticated lock in the image; rebuild it with the current builder"; exit 1
@@ -72,10 +73,7 @@ jobs:
                echo "::warning title=Dependency audit::no authenticated lock in the image; not audited (warn mode)"; exit 0 ;;
             *) echo "::error title=Dependency audit::the image's lock doesn't match the catalog entry"; exit 1 ;;
           esac
-          if [ ! -f .sdk/builder/audit.sh ]; then
-            echo "::notice title=Dependency audit::bdh-sdk v0 has no builder/audit.sh yet; skipped"; exit 0
-          fi
-          bash .sdk/builder/audit.sh "$lock" "$APP" "$AUDIT_MODE" promote
+          bash scripts/audit_gate.sh .sdk "$lock" "$APP" "$AUDIT_MODE" promote
       - name: Open the promotion PR
         env:
           GH_TOKEN: ${{ secrets.CATALOG_PR_TOKEN || github.token }}
