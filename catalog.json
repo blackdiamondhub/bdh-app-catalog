@@ -6444,9 +6444,34 @@
     "road_conditions": {
       "name": "Road Conditions",
       "description": "BlackDiamondHub app: road conditions, cameras, passes, Superchargers and border waits for admin-managed trips",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-road-conditions/v0.1.0b1/road_conditions/static/road_conditions/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-road-conditions/v0.1.0b2/road_conditions/static/road_conditions/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-road-conditions",
       "versions": [
+        {
+          "version": "0.1.0b2",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-road_conditions@sha256:b81b7f8dd4b741517916e6273ddc710a72b9ef176f71f72c99aebc294d9d94dd",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:891ff624965727863c83f0fd04c6d297e53b51b23a49105b697d9e1c3b20b75e",
+          "build": "gh-47603324107.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-road-conditions/releases/download/v0.1.0b2/bdh_app_road_conditions-0.1.0b2-py3-none-any.whl",
+          "sha256": "c9f18b8426e21b586a0806f9a803f7223a36d97e7449257e67712ef2f3e79d8c",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "on_demand",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "0.1.0b2: camera images via the egress proxy (CONNECT); pass-card fallback (#4)\n\n* Camera images through the egress proxy (CONNECT), pass-card image fallback, 0.1.0b2\n\nApp containers on a hub have no DNS; only HTTPS_PROXY reaches the internet.\ncamproxy now tunnels with CONNECT host:443 and verifies TLS for the host when a\nproxy is set (allowlist first), keeping the public-IP-pinned direct path when\nnot. Pass-card images that fail (even before road.js runs) show Image\nunavailable. Tests: no-DNS CONNECT proxy + TLS origin, outbound audit, template\nfallback check, Selenium all-cameras-failing.\n\n* Proxy: IP-literal endpoint only, real-deadline and real-TLS-context tests, stoppable test servers",
+          "released_at": "2026-12-06T03:25:24Z",
+          "built_at": "2026-12-06T03:28:56Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/76990082",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.1.0b1",
           "kind": "image",
