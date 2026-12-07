@@ -278,9 +278,41 @@
     "cameras": {
       "name": "Cameras",
       "description": "Live camera feeds via go2rtc and UniFi Protect",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b21/cameras/static/cameras/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b22/cameras/static/cameras/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-cameras",
       "versions": [
+        {
+          "version": "2.8.0b22",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-cameras@sha256:96a6f1a456f3c123a911a2a1daccca08d6b0f9d50cc947766ac9f186386533bd",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:ef5880388891d441c6171e2954eb06651f81e96b1e805e30cea4b5cb890e0a7d",
+          "build": "gh-47750214558.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-cameras/releases/download/v2.8.0b22/bdh_app_cameras-2.8.0b22-py3-none-any.whl",
+          "sha256": "143ae240e920e50e20db3123cc3ac4b94821bba7363117e384397c9807fbf94e",
+          "permissions": [
+            "alerts",
+            "events.subscribe:+/state/#",
+            "ha.read:*"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 192,
+          "companions": [
+            "go2rtc",
+            "aec"
+          ],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Cameras: keep the selected site tab across reloads (2.8.0b22) (#132)\n\n* Cameras: keep the picked site tab across hub reloads (#128, 2.8.0b22)\n\nThe tab was kept in a cameras_site cookie, but the hub's app proxy forwards\nonly the app's own session/CSRF cookies, so the server never saw it and every\nhub reload (update, sign-in, app restart, shell re-creating the iframe)\nreopened the first (home) tab. Keep it in the app origin's localStorage and\nrestore it before the streams start; ?site= still wins.\n\nTest: the reload/refresh paths behind a model of the hub proxy's cookie filter.\n\n* Cameras: restore the site tab before first paint, by NVR id (#128 review)\n\n- Decide the restored tab in a script before the tabs parse; while it\n  differs from the server's tab, the tabs and grid stay hidden\n  (html.cam-site-pending) until the script after the panels applies it.\n  The first player to start is the restored site's.\n- Remember the tab by NVR id (nvr:<id>, or name:<name> without one),\n  checked against the page's own list: names that slug alike can't\n  collide, an unknown or removed site opens the default tab.\n- Tests: the hub shell's sandboxed cross-origin iframe, a split page\n  delivery that watches every frame and player start, blocked storage,\n  colliding names, stale and removed sites.\n\n* Cameras tests: model the hub shell's framing headers; fix a helper name clash (#128 review)\n\n* Cameras: remember the site tab by a never-reused NVR uid (#128 review)\n\n* Cameras: NVR uid backfill is best effort; a failed write no longer breaks the read (#128 review)\n\n* CI: pin sdk_ref v0.65.0b3 until 0.65.0 final moves v0 (BlackDiamondHub#549)\n\n* Pop-ups settings: standard Settings width (UI rule 45; SDK 0.65 lint)",
+          "released_at": "2026-12-07T04:30:56Z",
+          "built_at": "2026-12-07T04:36:02Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/77307812",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.8.0b21",
           "kind": "image",
