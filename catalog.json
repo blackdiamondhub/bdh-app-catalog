@@ -278,9 +278,41 @@
     "cameras": {
       "name": "Cameras",
       "description": "Live camera feeds via go2rtc and UniFi Protect",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b22/cameras/static/cameras/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b23/cameras/static/cameras/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-cameras",
       "versions": [
+        {
+          "version": "2.8.0b23",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-cameras@sha256:1a137e63848e04adf56d9c08e5d02377be8c6994c6ec394d8da9b9c4f6e4b0a9",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:ef5880388891d441c6171e2954eb06651f81e96b1e805e30cea4b5cb890e0a7d",
+          "build": "gh-47753600180.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-cameras/releases/download/v2.8.0b23/bdh_app_cameras-2.8.0b23-py3-none-any.whl",
+          "sha256": "b6c54b13fcc0b53ea8dc1d864f9f2c0bee97d71665c84d1fcd578834e3f45f8b",
+          "permissions": [
+            "alerts",
+            "events.subscribe:+/state/#",
+            "ha.read:*"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 192,
+          "companions": [
+            "go2rtc",
+            "aec"
+          ],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Cameras tests: fix talk, mic and fullscreen flakes; overlap test on Postgres (#116, #127, 2.8.0b23) (#133)\n\n* tests: wait for handled fullscreenchange and a real talk start; LiveServerOverlapTests on Postgres, drop turn-taking (#116, #127)\n\n* tests: fullscreen tests fail instead of skipping and prove a new connection and new frames (#116 review)\n\n* tests: fullscreen stream waits report the card's players and sockets on timeout (#116)\n\n* Cameras 2.8.0b23: test fixes for #116 and #127",
+          "released_at": "2026-12-07T05:01:37Z",
+          "built_at": "2026-12-07T05:05:58Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/77315024",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.8.0b22",
           "kind": "image",
