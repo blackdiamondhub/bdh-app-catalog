@@ -216,6 +216,11 @@
           "type": "string",
           "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
         },
+        "lock_sha256": {
+          "description": "sha256 of the bdh-lock.txt the image was built from, which the image keeps at /opt/bdh/bdh-lock.txt. Promotion audits that copy, taken from this digest, after checking it against this hash. Absent on images built before the builder recorded it.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
         "attestation": {
           "description": "Build provenance of the image, pushed to the registry and stored on this repo.",
           "type": "object",

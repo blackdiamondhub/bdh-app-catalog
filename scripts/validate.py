@@ -34,6 +34,10 @@ rule for PRs from ``builder/*`` branches: the branch is run-owned
 its head commit's ``Builder-Item`` trailers list (see check_builder). A
 consistency check against runs overwriting each other, not authentication.
 
+The repo's ``egress-baseline.json`` and ``audit-exceptions.json`` are
+checked with the repo's catalog.json (or ``--policy-root DIR``): see
+scripts/policy.py.
+
 ``--network`` downloads the wheels of new/changed versions (all of them
 without ``--base``), checks their sha256, that the wheel's PluginSpec id and
 version match the entry, and runs ``gh attestation verify`` for versions
@@ -57,6 +61,7 @@ from urllib.parse import unquote, urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bdhcatalog as bc  # noqa: E402
+import policy  # noqa: E402
 import registry  # noqa: E402
 
 # Fields of a published version that may still change.
@@ -533,6 +538,8 @@ def main(argv=None):
     p.add_argument("--pr", action="store_true", help="apply the pull request rules against --base")
     p.add_argument("--head-ref", default="", help="the PR's head branch (builder/* PRs: run-owned, see check_builder)")
     p.add_argument("--head-message", help="file with the PR head commit's message (its Builder-* trailers)")
+    p.add_argument("--policy-root", help="directory holding egress-baseline.json and audit-exceptions.json "
+                                         "(default: the repo's, when validating the repo's catalog.json)")
     args = p.parse_args(argv)
 
     catalog = bc.load_catalog(args.catalog)
@@ -556,6 +563,11 @@ def main(argv=None):
             errors.append("not in canonical form; run scripts/add_version.py or "
                           "python -c \"import sys; sys.path.insert(0, 'scripts'); import bdhcatalog as b; "
                           "b.dump_catalog(b.load_catalog())\"")
+    policy_root = args.policy_root or (bc.ROOT if Path(args.catalog).resolve() == bc.CATALOG.resolve() else None)
+    if not errors and policy_root:
+        errs, warns = policy.check_all(catalog, policy_root)
+        errors += errs
+        warnings += warns
     if not errors and base is not None:
         errors += check_immutable(catalog, base)
     if not errors and args.pr:

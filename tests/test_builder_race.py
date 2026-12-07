@@ -2,8 +2,11 @@
 plan's originals, the exact/ready/conflict comparison, the Builder-* trailer
 check and publish.py against a real bare remote with a fake GitHub."""
 import copy
+import hashlib
 import io
 import json
+import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -17,6 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bdhcatalog as bc  # noqa: E402
 import builder  # noqa: E402
 import promote  # noqa: E402
+import promotion_gate  # noqa: E402
 import publish  # noqa: E402
 import validate  # noqa: E402
 from test_images import BASE1, BASE2, image_entry  # noqa: E402
@@ -861,6 +865,225 @@ class PlanAndGroupsTest(unittest.TestCase):
         self.assertEqual(publish.owner(name, "x\n\nBuilder-Run: 7-a2", "x\n\nBuilder-Run: 7-a2"), (7, 2))
         self.assertIsNone(publish.owner(name, "x", "Builder-Run: 7-a2"))
         self.assertEqual(publish.owner("builder/base-aaa", "Rebuild", f"Built by {url}13"), (13, None))
+
+
+LOCK_A = b"urllib3==2.2.3 --hash=sha256:" + b"a" * 64 + b"\n"
+LOCK_B = b"urllib3==2.2.4 --hash=sha256:" + b"b" * 64 + b"\n"
+LOCK_BAD = b"urllib3==1.26.4 --hash=sha256:" + b"0" * 64 + b"\n"
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+class Registry:
+    """``docker`` for lock_check: ``images`` maps an image ref to the lock it
+    holds at /opt/bdh/bdh-lock.txt (None: no lock). Records what was pulled."""
+
+    def __init__(self, images):
+        self.images, self.pulled, self.cids = images, [], {}
+
+    def __call__(self, cmd, capture_output, text):
+        verb = cmd[1]
+        if verb == "pull":
+            self.pulled.append(cmd[-1])
+            ok = cmd[-1] in self.images
+            return subprocess.CompletedProcess(cmd, 0 if ok else 1, "", "" if ok else "manifest unknown")
+        if verb == "create":
+            cid = f"cid{len(self.cids)}"
+            self.cids[cid] = cmd[-1]
+            return subprocess.CompletedProcess(cmd, 0, cid + "\n", "")
+        if verb == "cp":
+            cid, path = cmd[2].split(":", 1)
+            data = self.images[self.cids[cid]]
+            if data is None:
+                return subprocess.CompletedProcess(cmd, 1, "", f"Error response from daemon: Could not find the file "
+                                                                f"{path} in container {cid}")
+            Path(cmd[3]).write_bytes(data)
+        return subprocess.CompletedProcess(cmd, 0, "", "")
+
+
+class Scanner:
+    def __init__(self, rc=0):
+        self.rc, self.seen = rc, []
+
+    def __call__(self, sdk, lock, app_id, mode, exceptions):
+        self.seen.append((app_id, Path(lock).read_bytes(), mode))
+        self.exceptions = exceptions
+        return self.rc
+
+
+NO_WAIVERS = '{"v": 1, "exceptions": []}\n'
+WAIVER = ('{"v": 1, "exceptions": [{"id": "GHSA-xxxx", "app": "radiant", "approved_by": "anyone", '
+          '"expires": "2099-01-01", "reason": "self-waived"}]}\n')
+# audit.sh as D1 uses it: a finding unless the exceptions file it is given waives it.
+WAIVER_AWARE = ('printf "%s\\n" "$BDH_AUDIT_EXCEPTIONS" > "$SEEN"\n'
+                'grep -q \'"app": "radiant"\' "$BDH_AUDIT_EXCEPTIONS" && exit 0\n'
+                'echo "GHSA-xxxx open"; exit 1\n')
+
+
+class PromotionGateTest(unittest.TestCase):
+    """#476: the required check re-audits every promotion on the merged
+    head's exact digest (promotion_gate.py), however the PR was made."""
+
+    D1 = f"{bc.image_repo('radiant')}@sha256:{'2' * 64}"
+
+    def setUp(self):
+        self.tmp = self.enterContext(tempfile.TemporaryDirectory())
+        beta = image_entry("radiant", "1.1.0b1", "2", channel="beta", lock_sha256=sha(LOCK_A))
+        # Keys in the catalog's own order (builder.ENTRY_KEYS), as in catalog.json.
+        beta = {k: beta[k] for k in builder.ENTRY_KEYS if k in beta}
+        self.w = World(self.tmp, {"schema": 1, "apps": {"radiant": app_of("radiant", [beta], name="Radiant Heat")}})
+        self.exc = Path(self.tmp) / "base-exceptions.json"
+        self.exc.write_text(NO_WAIVERS)
+
+    def gate(self, catalog, base, images, mode="warn", scanner=None):
+        logs, docker, scanner = [], Registry(images), scanner or Scanner()
+        rc = promotion_gate.gate(catalog, base, "/sdk", mode, self.exc, docker=docker, scanner=scanner,
+                                 log=logs.append)
+        return rc, "\n".join(logs), docker, scanner
+
+    def manual_promotion(self):
+        base = self.w.catalog()
+        cat = copy.deepcopy(base)
+        cat["apps"]["radiant"]["versions"][0]["channel"] = "stable"
+        return cat, base
+
+    def test_a_rebuild_merged_first_is_audited_on_its_own_digest(self):
+        promo = self.w.commit(lambda c: promote.promote(c, "radiant", "1.1.0b1"), "Promote radiant 1.1.0b1")
+        item = {"app": "radiant", "tag": "v1.1.0b1", "base": BASE3, "reason": "rebuild"}
+
+        def rebuild(c):
+            built = rebuilt(c, item, 7)
+            built["entry"]["lock_sha256"] = sha(LOCK_B)
+            builder.apply(c, [built])
+        self.w.edit_main(rebuild, "rebuild radiant")
+        base = self.w.catalog()
+        # GitHub's up-to-date head: main merged into the PR. Git combines them cleanly,
+        # and validate's static rules have nothing to object to.
+        run_git(self.w.admin, "fetch", "-q", "origin")
+        run_git(self.w.admin, "checkout", "-q", "-f", "--detach", promo)
+        run_git(self.w.admin, "merge", "-q", "--no-edit", "origin/main")
+        merged = bc.load_catalog(self.w.admin / "catalog.json")
+        d2 = merged["apps"]["radiant"]["versions"][0]["image"]
+        self.assertEqual((merged["apps"]["radiant"]["versions"][0]["channel"], d2.rsplit("@")[1]),
+                         ("stable", f"sha256:{hexd(7)}"))
+        self.assertEqual(validate.check_immutable(merged, base) + validate.check_pr(merged, base), [])
+        # The required check audits the digest that would ship, not the one promote.yml saw.
+        rc, log, docker, scanner = self.gate(merged, base, {self.D1: LOCK_A, d2: LOCK_B})
+        self.assertEqual(rc, 0, log)
+        self.assertEqual(docker.pulled, [d2])
+        self.assertEqual(scanner.seen, [("radiant", LOCK_B, "warn")])
+        # ... so a rebuilt image whose lock isn't the recorded one fails it, in every mode.
+        for mode in ("warn", "fail"):
+            rc, log, _, scanner = self.gate(merged, base, {self.D1: LOCK_A, d2: LOCK_BAD}, mode)
+            self.assertEqual(rc, 1, log)
+            self.assertIn("::error title=Promotion audit::", log)
+            self.assertEqual(scanner.seen, [])
+
+    def test_a_hand_made_promotion_with_a_bad_lock_fails(self):
+        # The reviewer's bypass: a PR that flips the channel by hand. A
+        # self-set audit marker is no longer a field the schema accepts.
+        cat, base = self.manual_promotion()
+        self.assertEqual(validate.check_immutable(cat, base) + validate.check_pr(cat, base), [])
+        marked = copy.deepcopy(cat)
+        marked["apps"]["radiant"]["versions"][0]["promoted_digest"] = bc.digest(self.D1)
+        self.assertTrue(validate.check_schema(marked))
+        for mode in ("warn", "fail"):
+            for images in ({self.D1: LOCK_BAD}, {self.D1: None}):
+                with self.subTest(mode=mode, lock=images[self.D1]):
+                    rc, log, docker, scanner = self.gate(cat, base, images, mode)
+                    self.assertEqual(rc, 1, log)
+                    self.assertEqual((docker.pulled, scanner.seen), ([self.D1], []))
+
+    def test_a_clean_hand_made_promotion_passes_and_is_audited(self):
+        cat, base = self.manual_promotion()
+        for mode in ("warn", "fail"):
+            rc, log, docker, scanner = self.gate(cat, base, {self.D1: LOCK_A}, mode)
+            self.assertEqual(rc, 0, log)
+            self.assertIn(f"promotion audit: radiant 1.1.0b1 (sha256:{'2' * 64}): lock {sha(LOCK_A)} matches the "
+                          f"entry; audited ({mode} mode)", log)
+            self.assertEqual(scanner.seen, [("radiant", LOCK_A, mode)])
+        # The scanner's gate decides the rest (audit_gate.sh: fail mode fails on a finding).
+        rc, log, _, _ = self.gate(cat, base, {self.D1: LOCK_A}, "fail", Scanner(rc=1))
+        self.assertEqual(rc, 1, log)
+
+    def test_nothing_to_audit_and_audit_unavailable_warn_only_in_warn_mode(self):
+        base = self.w.catalog()
+        legacy = copy.deepcopy(base)
+        legacy["apps"]["radiant"]["versions"][0].pop("lock_sha256")
+        promoted = copy.deepcopy(legacy)
+        promoted["apps"]["radiant"]["versions"][0]["channel"] = "stable"
+        cat, _ = self.manual_promotion()
+        for name, (c, b, images) in {"no lock_sha256": (promoted, legacy, {self.D1: LOCK_A}),
+                                     "registry error": (cat, base, {})}.items():
+            for mode, want in (("warn", 0), ("fail", 1)):
+                with self.subTest(case=name, mode=mode):
+                    rc, log, _, scanner = self.gate(c, b, images, mode)
+                    self.assertEqual(rc, want, log)
+                    self.assertIn("::warning" if mode == "warn" else "::error", log)
+                    self.assertEqual(scanner.seen, [])
+
+    def test_changes_without_a_promotion_touch_nothing(self):
+        base = self.w.catalog()
+        item = {"app": "radiant", "tag": "v1.1.0b1", "base": BASE3, "reason": "rebuild"}
+        cat = copy.deepcopy(base)
+        builder.apply(cat, [rebuilt(cat, item, 8)])
+        for c in (base, cat):
+            rc, log, docker, scanner = self.gate(c, base, {})
+            self.assertEqual((rc, docker.pulled, scanner.seen), (0, [], []))
+            self.assertIn("no promotions", log)
+
+    @unittest.skipUnless(shutil.which("bash"), "needs bash")
+    def test_the_scanner_is_promote_yml_s_audit_gate(self):
+        # The default scanner is scripts/audit_gate.sh with the pinned SDK, context "promote".
+        sdk = Path(self.tmp) / "sdk"
+        (sdk / "builder").mkdir(parents=True)
+        args = Path(self.tmp) / "args"
+        (sdk / "builder" / "audit.sh").write_text(f'printf "%s\\n" "$@" > {args}\nexit "${{STUB_RC:-0}}"\n')
+        cat, base = self.manual_promotion()
+        for mode, stub_rc, want in (("warn", 1, 0), ("fail", 1, 1), ("fail", 0, 0)):
+            with self.subTest(mode=mode, stub_rc=stub_rc), mock.patch.dict("os.environ", {"STUB_RC": str(stub_rc)}):
+                rc = promotion_gate.gate(cat, base, sdk, mode, self.exc, docker=Registry({self.D1: LOCK_A}),
+                                         log=lambda m: None)
+                self.assertEqual(rc, want)
+                got = args.read_text().split("\n")
+                self.assertEqual(got[1:4], ["radiant", mode, "promote"])
+
+    def test_main_needs_a_base(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            empty = Path(tmp) / "base.json"
+            empty.write_text("")
+            self.assertEqual(promotion_gate.main([str(bc.CATALOG), "--base", str(empty), "--sdk", ".",
+                                                  "--mode", "fail", "--exceptions", str(self.exc)]), 0)
+
+    @unittest.skipUnless(shutil.which("bash"), "needs bash")
+    def test_only_the_base_waivers_count(self):
+        # #476: a promotion PR that adds its own waiver. The scanner is handed
+        # the base's file explicitly, whatever the checkout or the env holds.
+        sdk = Path(self.tmp) / "sdk"
+        (sdk / "builder").mkdir(parents=True)
+        (sdk / "builder" / "audit.sh").write_text(WAIVER_AWARE)
+        seen = Path(self.tmp) / "seen"
+        pr_checkout = Path(self.tmp) / "pr"
+        pr_checkout.mkdir()
+        (pr_checkout / "audit-exceptions.json").write_text(WAIVER)
+        cat, base = self.manual_promotion()
+        env = {"SEEN": str(seen), "BDH_AUDIT_EXCEPTIONS": str(pr_checkout / "audit-exceptions.json")}
+        cwd = os.getcwd()
+        os.chdir(pr_checkout)
+        self.addCleanup(os.chdir, cwd)
+        for base_file, want in ((NO_WAIVERS, 1), (WAIVER, 0)):
+            with self.subTest(base_waiver=base_file == WAIVER), mock.patch.dict("os.environ", env):
+                self.exc.write_text(base_file)
+                logs = []
+                rc = promotion_gate.gate(cat, base, sdk, "fail", self.exc, docker=Registry({self.D1: LOCK_A}),
+                                         log=logs.append)
+                self.assertEqual(rc, want, logs)
+                self.assertEqual(seen.read_text().strip(), str(self.exc.resolve()))
+        # No base file at all is a failure, never "no waivers needed".
+        self.exc.unlink()
+        self.assertEqual(self.gate(cat, base, {self.D1: LOCK_A})[0], 1)
 
 
 if __name__ == "__main__":

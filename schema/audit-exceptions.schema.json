@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Dependency audit exceptions",
+  "description": "Advisories the dependency audit (bdh-sdk builder/audit.py) accepts for a package at exact locked versions, for one app or all ('*'). Each is approved by a named person and lasts at most 90 days.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["v", "exceptions"],
+  "properties": {
+    "v": {"const": 1},
+    "exceptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "app", "package", "version", "reason", "approved_by", "approved", "expires"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{2,63}$"},
+          "app": {"type": "string", "pattern": "^(\\*|[a-z0-9][a-z0-9_-]{0,63})$"},
+          "package": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"},
+          "version": {
+            "oneOf": [
+              {"type": "string", "pattern": "^[A-Za-z0-9.+!_-]+$"},
+              {"type": "array", "minItems": 1, "uniqueItems": true,
+               "items": {"type": "string", "pattern": "^[A-Za-z0-9.+!_-]+$"}}
+            ]
+          },
+          "reason": {"type": "string", "minLength": 10, "maxLength": 500},
+          "approved_by": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,38}$"},
+          "approved": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"},
+          "expires": {"type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$"}
+        }
+      }
+    }
+  }
+}

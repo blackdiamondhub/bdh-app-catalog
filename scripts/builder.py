@@ -49,7 +49,7 @@ HUB_API = 2
 APP_CONFIG = "bdh-app.json"
 ENTRY_KEYS = ("version", "kind", "channel", "hub_api", "image", "base", "build", "wheel_url", "sha256",
               "permissions", "network", "lifecycle", "memory_mb", "companions", "provides",
-              "custom_base", "changelog", "released_at", "built_at", "attestation", "yanked")
+              "custom_base", "changelog", "released_at", "built_at", "attestation", "lock_sha256", "yanked")
 
 
 def now():
@@ -316,6 +316,13 @@ def make_entry(args):
         "built_at": now(),
         "attestation": {"url": args.attestation_url, "signer_workflow": bc.BUILDER_WORKFLOW},
     }
+    # The lock the image keeps (/opt/bdh/bdh-lock.txt, copied out of the built
+    # image by build.yml): promotion audits that copy against this hash.
+    lock = getattr(args, "image_lock", None)
+    if lock:
+        if Path(lock).read_bytes() != (d / "bdh-lock.txt").read_bytes():
+            raise SystemExit("the image's /opt/bdh/bdh-lock.txt is not the release's bdh-lock.txt")
+        entry["lock_sha256"] = bc.sha256_file(Path(lock))
     # The name only seeds a NEW app (see apply): a curated name given to the
     # build (build.yml -f name=), else the first tile's title, else the id.
     name = (getattr(args, "name", "") or "").strip()
@@ -368,7 +375,12 @@ def apply(catalog, built):
             if not bc.is_image(existing):
                 raise SystemExit(f"{app_id} {entry['version']} is a wheel entry; bump the version")
             for field in bc.REBUILD_FIELDS:
-                existing[field] = entry[field]
+                # lock_sha256 is absent when the image keeps no lock (built
+                # with an older SDK template): drop the old image's value.
+                if field in entry:
+                    existing[field] = entry[field]
+                else:
+                    existing.pop(field, None)
             rebuilds.append(app_id)
         else:
             app["versions"].append(entry)
@@ -443,6 +455,7 @@ def main(argv=None):
     en.add_argument("--changelog", default="")
     en.add_argument("--released-at", default=now())
     en.add_argument("--name", default="", help="display name for a NEW app (ignored for existing apps)")
+    en.add_argument("--image-lock", help="the bdh-lock.txt copied out of the built image (records lock_sha256)")
     en.add_argument("-o", "--output", required=True)
     ap = sub.add_parser("apply")
     ap.add_argument("entries", nargs="+")

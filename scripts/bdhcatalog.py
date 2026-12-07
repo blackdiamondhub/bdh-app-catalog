@@ -35,7 +35,7 @@ BASE_REPO = f"{IMAGE_PREFIX}bdh-app-runtime"
 SIGNER_WORKFLOWS = tuple(f"{o}/bdh-sdk/.github/workflows/app-release.yml" for o in ORGS)
 BUILDER_WORKFLOWS = tuple(f"{o}/bdh-app-catalog/.github/workflows/build.yml" for o in ORGS)
 # Fields of an image entry that a rebuild (same release, new base) changes.
-REBUILD_FIELDS = {"image", "base", "build", "built_at", "attestation"}
+REBUILD_FIELDS = {"image", "base", "build", "built_at", "attestation", "lock_sha256"}
 
 # Mirrors bdh_sdk.plugins / bdh_sdk.provides so a wheel can be read without
 # importing it (or the SDK).
