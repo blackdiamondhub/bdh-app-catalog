@@ -63,6 +63,14 @@ jobs:
             : > "$RUNNER_TEMP/base.json"
             echo "No base catalog; checking every version"
           fi
+          # Waivers for the promotion re-audit come from the same base, never
+          # from this change: a PR can't waive its own finding. A waiver
+          # merges in its own PR first.
+          if [ -n "$ref" ] && git cat-file -e "${ref}:audit-exceptions.json" 2>/dev/null; then
+            git show "${ref}:audit-exceptions.json" > "$RUNNER_TEMP/base-exceptions.json"
+          else
+            echo '{"v": 1, "exceptions": []}' > "$RUNNER_TEMP/base-exceptions.json"
+          fi
 
       - name: Validate catalog.json
         env:
@@ -92,9 +100,9 @@ jobs:
         # audited here, on its exact image digest, by the same lock_check +
         # audit_gate.sh path as promote.yml. So a hand-made promotion, or a
         # rebuild that merged after promote.yml's audit, can't skip it.
-        # Uses the ghcr.io login from the step above.
-        env:
-          BDH_AUDIT_EXCEPTIONS: audit-exceptions.json
+        # Uses the ghcr.io login from the step above, and the base's waivers
+        # (Base catalog), never the checkout's audit-exceptions.json.
         run: |
           set -euo pipefail
-          python scripts/promotion_gate.py catalog.json --base "$RUNNER_TEMP/base.json" --sdk .sdk --mode "$AUDIT_MODE"
+          python scripts/promotion_gate.py catalog.json --base "$RUNNER_TEMP/base.json" --sdk .sdk \
+            --mode "$AUDIT_MODE" --exceptions "$RUNNER_TEMP/base-exceptions.json"

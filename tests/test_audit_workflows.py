@@ -47,6 +47,22 @@ def step(workflow, name):
     return "\n".join(line[indent:] for line in block[run + 1:]) + "\n"
 
 
+def step_env(workflow, name):
+    """The step's literal ``env:`` values (those without ``${{ }}``), as the runner sets them."""
+    lines = (WF / workflow).read_text().splitlines()
+    start = next(i for i, line in enumerate(lines) if line.strip() == f"- name: {name}")
+    out, inside = {}, False
+    for line in lines[start + 1:]:
+        if line.strip().startswith("- ") or line.strip() == "run: |":
+            break
+        if line.strip() == "env:":
+            inside = True
+        elif inside and ":" in line and "${{" not in line:
+            key, value = line.strip().split(":", 1)
+            out[key] = value.strip()
+    return out
+
+
 def step_order(workflow):
     return [line.strip()[len("- name: "):] for line in (WF / workflow).read_text().splitlines()
             if line.strip().startswith("- name: ")]
@@ -167,6 +183,91 @@ class StepTests(unittest.TestCase):
         self.assertEqual(code, 1, out)
 
 
+@unittest.skipUnless(HAS_BASH and shutil.which("git"), "needs bash and git")
+class PromotionWaiverStepTest(unittest.TestCase):
+    """validate.yml's Base catalog + Re-audit promotions steps, as written,
+    on a git history: a promotion PR's own waiver doesn't count (#476)."""
+
+    LOCK = "urllib3==2.2.3 --hash=sha256:" + "a" * 64 + "\n"
+    IMAGE = "ghcr.io/blackdiamondhub/bdh-app-radiant@sha256:" + "2" * 64
+    WAIVER = {"id": "GHSA-xxxx", "app": "radiant", "approved_by": "anyone", "expires": "2099-01-01",
+              "reason": "waived"}
+    AUDIT = ('printf "%s\\n" "$BDH_AUDIT_EXCEPTIONS" > "$SEEN"\n'
+             'grep -q \'"app": "radiant"\' "$BDH_AUDIT_EXCEPTIONS" && exit 0\n'
+             'echo "GHSA-xxxx open"; exit 1\n')
+
+    def setUp(self):
+        import hashlib
+        import json
+        self.json = json
+        self.tmp = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.repo = self.tmp / "repo"
+        shutil.copytree(ROOT / "scripts", self.repo / "scripts", ignore=shutil.ignore_patterns("__pycache__"))
+        (self.repo / ".sdk" / "builder").mkdir(parents=True)
+        (self.repo / ".sdk" / "builder" / "audit.sh").write_text(self.AUDIT)
+        (self.tmp / "lock").write_text(self.LOCK)
+        self.entry = {"version": "1.1.0b1", "kind": "image", "channel": "beta", "image": self.IMAGE,
+                      "lock_sha256": hashlib.sha256(self.LOCK.encode()).hexdigest()}
+        bin_ = self.tmp / "bin"
+        bin_.mkdir()
+        (bin_ / "docker").write_text(DOCKER)
+        (bin_ / "docker").chmod(0o755)
+        (self.tmp / "rt").mkdir()
+        self.env = {**os.environ, "PATH": f"{bin_}:{os.environ['PATH']}", "RUNNER_TEMP": str(self.tmp / "rt"),
+                    "DOCKER_LOG": str(self.tmp / "docker.log"), "IMAGE_LOCK_SRC": str(self.tmp / "lock"),
+                    "SEEN": str(self.tmp / "seen"), "EVENT": "pull_request", "BEFORE": "", "AUDIT_MODE": "fail",
+                    "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",
+                    "GIT_COMMITTER_EMAIL": "t@t"}
+        self.git("init", "-q")
+
+    def git(self, *args):
+        subprocess.run(["git", *args], cwd=self.repo, env=self.env, check=True, capture_output=True)
+
+    def commit(self, channel, waivers):
+        cat = {"schema": 1, "apps": {"radiant": {"versions": [{**self.entry, "channel": channel}]}}}
+        (self.repo / "catalog.json").write_text(self.json.dumps(cat, indent=2) + "\n")
+        (self.repo / "audit-exceptions.json").write_text(self.json.dumps({"v": 1, "exceptions": waivers}) + "\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", channel)
+
+    def run_steps(self):
+        out = ""
+        for name in ("Base catalog", "Re-audit promotions"):
+            p = subprocess.run(["bash", "-c", step("validate.yml", name)], cwd=self.repo,
+                               env={**self.env, **step_env("validate.yml", name)},
+                               capture_output=True, text=True, timeout=120)
+            out += p.stdout + p.stderr
+            if p.returncode:
+                return p.returncode, out
+        return 0, out
+
+    def test_a_waiver_added_by_the_promotion_pr_itself_still_fails(self):
+        self.commit("beta", [])
+        self.commit("stable", [self.WAIVER])  # the promotion PR waives its own finding
+        code, out = self.run_steps()
+        self.assertEqual(code, 1, out)
+        self.assertIn("GHSA-xxxx open", out)
+        self.assertEqual((self.tmp / "seen").read_text().strip(), str(self.tmp / "rt" / "base-exceptions.json"))
+        self.assertNotIn("radiant", (self.tmp / "rt" / "base-exceptions.json").read_text())
+
+    def test_a_waiver_already_on_the_base_counts(self):
+        self.commit("beta", [self.WAIVER])
+        self.commit("stable", [self.WAIVER])
+        code, out = self.run_steps()
+        self.assertEqual(code, 0, out)
+        self.assertIn("audited (fail mode), scanner gate exit 0", out)
+
+    def test_a_base_without_the_file_has_no_waivers(self):
+        self.commit("beta", [])
+        (self.repo / "audit-exceptions.json").unlink()
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "no file")
+        self.commit("stable", [self.WAIVER])
+        code, out = self.run_steps()
+        self.assertEqual(code, 1, out)
+        self.assertEqual(self.json.loads((self.tmp / "rt" / "base-exceptions.json").read_text())["exceptions"], [])
+
+
 class WiringTests(unittest.TestCase):
     def test_build_audits_and_checks_the_lock_before_it_pushes(self):
         order = step_order("build.yml")
@@ -186,8 +287,15 @@ class WiringTests(unittest.TestCase):
         self.assertLess(order.index("Validate catalog.json"), order.index("Re-audit promotions"))
         self.assertIn("docker login ghcr.io", step("validate.yml", "Validate catalog.json"))
         run = step("validate.yml", "Re-audit promotions")
-        self.assertIn('python scripts/promotion_gate.py catalog.json --base "$RUNNER_TEMP/base.json" --sdk .sdk '
-                      '--mode "$AUDIT_MODE"', run)
+        self.assertIn('python scripts/promotion_gate.py catalog.json --base "$RUNNER_TEMP/base.json" --sdk .sdk', run)
+        self.assertIn('--mode "$AUDIT_MODE" --exceptions "$RUNNER_TEMP/base-exceptions.json"', run)
+        # Waivers come from the base ref, never the PR's working tree.
+        base = step("validate.yml", "Base catalog")
+        self.assertIn('git show "${ref}:audit-exceptions.json" > "$RUNNER_TEMP/base-exceptions.json"', base)
+        self.assertNotIn("BDH_AUDIT_EXCEPTIONS: audit-exceptions.json", (WF / "validate.yml").read_text())
+        promote_step = step("promote.yml", "Audit the candidate's own lock")
+        self.assertIn('git show origin/main:audit-exceptions.json > "$BDH_AUDIT_EXCEPTIONS"', promote_step)
+        self.assertNotIn("BDH_AUDIT_EXCEPTIONS: audit-exceptions.json", (WF / "promote.yml").read_text())
         text = (WF / "validate.yml").read_text()
         self.assertEqual(text.count("\n  validate:\n"), 1)
         self.assertIn("ref: v0", text)

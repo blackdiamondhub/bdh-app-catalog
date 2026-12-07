@@ -5,6 +5,7 @@ import copy
 import hashlib
 import io
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -906,9 +907,19 @@ class Scanner:
     def __init__(self, rc=0):
         self.rc, self.seen = rc, []
 
-    def __call__(self, sdk, lock, app_id, mode):
+    def __call__(self, sdk, lock, app_id, mode, exceptions):
         self.seen.append((app_id, Path(lock).read_bytes(), mode))
+        self.exceptions = exceptions
         return self.rc
+
+
+NO_WAIVERS = '{"v": 1, "exceptions": []}\n'
+WAIVER = ('{"v": 1, "exceptions": [{"id": "GHSA-xxxx", "app": "radiant", "approved_by": "anyone", '
+          '"expires": "2099-01-01", "reason": "self-waived"}]}\n')
+# audit.sh as D1 uses it: a finding unless the exceptions file it is given waives it.
+WAIVER_AWARE = ('printf "%s\\n" "$BDH_AUDIT_EXCEPTIONS" > "$SEEN"\n'
+                'grep -q \'"app": "radiant"\' "$BDH_AUDIT_EXCEPTIONS" && exit 0\n'
+                'echo "GHSA-xxxx open"; exit 1\n')
 
 
 class PromotionGateTest(unittest.TestCase):
@@ -923,10 +934,13 @@ class PromotionGateTest(unittest.TestCase):
         # Keys in the catalog's own order (builder.ENTRY_KEYS), as in catalog.json.
         beta = {k: beta[k] for k in builder.ENTRY_KEYS if k in beta}
         self.w = World(self.tmp, {"schema": 1, "apps": {"radiant": app_of("radiant", [beta], name="Radiant Heat")}})
+        self.exc = Path(self.tmp) / "base-exceptions.json"
+        self.exc.write_text(NO_WAIVERS)
 
     def gate(self, catalog, base, images, mode="warn", scanner=None):
         logs, docker, scanner = [], Registry(images), scanner or Scanner()
-        rc = promotion_gate.gate(catalog, base, "/sdk", mode, docker=docker, scanner=scanner, log=logs.append)
+        rc = promotion_gate.gate(catalog, base, "/sdk", mode, self.exc, docker=docker, scanner=scanner,
+                                 log=logs.append)
         return rc, "\n".join(logs), docker, scanner
 
     def manual_promotion(self):
@@ -1030,7 +1044,8 @@ class PromotionGateTest(unittest.TestCase):
         cat, base = self.manual_promotion()
         for mode, stub_rc, want in (("warn", 1, 0), ("fail", 1, 1), ("fail", 0, 0)):
             with self.subTest(mode=mode, stub_rc=stub_rc), mock.patch.dict("os.environ", {"STUB_RC": str(stub_rc)}):
-                rc = promotion_gate.gate(cat, base, sdk, mode, docker=Registry({self.D1: LOCK_A}), log=lambda m: None)
+                rc = promotion_gate.gate(cat, base, sdk, mode, self.exc, docker=Registry({self.D1: LOCK_A}),
+                                         log=lambda m: None)
                 self.assertEqual(rc, want)
                 got = args.read_text().split("\n")
                 self.assertEqual(got[1:4], ["radiant", mode, "promote"])
@@ -1040,7 +1055,35 @@ class PromotionGateTest(unittest.TestCase):
             empty = Path(tmp) / "base.json"
             empty.write_text("")
             self.assertEqual(promotion_gate.main([str(bc.CATALOG), "--base", str(empty), "--sdk", ".",
-                                                  "--mode", "fail"]), 0)
+                                                  "--mode", "fail", "--exceptions", str(self.exc)]), 0)
+
+    @unittest.skipUnless(shutil.which("bash"), "needs bash")
+    def test_only_the_base_waivers_count(self):
+        # #476: a promotion PR that adds its own waiver. The scanner is handed
+        # the base's file explicitly, whatever the checkout or the env holds.
+        sdk = Path(self.tmp) / "sdk"
+        (sdk / "builder").mkdir(parents=True)
+        (sdk / "builder" / "audit.sh").write_text(WAIVER_AWARE)
+        seen = Path(self.tmp) / "seen"
+        pr_checkout = Path(self.tmp) / "pr"
+        pr_checkout.mkdir()
+        (pr_checkout / "audit-exceptions.json").write_text(WAIVER)
+        cat, base = self.manual_promotion()
+        env = {"SEEN": str(seen), "BDH_AUDIT_EXCEPTIONS": str(pr_checkout / "audit-exceptions.json")}
+        cwd = os.getcwd()
+        os.chdir(pr_checkout)
+        self.addCleanup(os.chdir, cwd)
+        for base_file, want in ((NO_WAIVERS, 1), (WAIVER, 0)):
+            with self.subTest(base_waiver=base_file == WAIVER), mock.patch.dict("os.environ", env):
+                self.exc.write_text(base_file)
+                logs = []
+                rc = promotion_gate.gate(cat, base, sdk, "fail", self.exc, docker=Registry({self.D1: LOCK_A}),
+                                         log=logs.append)
+                self.assertEqual(rc, want, logs)
+                self.assertEqual(seen.read_text().strip(), str(self.exc.resolve()))
+        # No base file at all is a failure, never "no waivers needed".
+        self.exc.unlink()
+        self.assertEqual(self.gate(cat, base, {self.D1: LOCK_A})[0], 1)
 
 
 if __name__ == "__main__":

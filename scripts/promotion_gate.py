@@ -18,10 +18,15 @@ rebuild merged between promote.yml's audit and the merge goes unaudited.
   unavailable" (registry or Docker error) warn in ``warn`` mode and fail in
   ``fail`` mode.
 - The scanner's verdict follows audit_gate.sh: warn never fails, fail fails.
+- Waivers come only from ``--exceptions``: the base's audit-exceptions.json,
+  never the change's own (a PR could otherwise waive its own finding). The
+  scanner is given that file explicitly, so it neither reads the checkout's
+  copy nor fetches one; a waiver has to merge in its own PR first.
 
 Exit codes: 0 pass (or warn), 1 fail.
 """
 import argparse
+import os
 import subprocess
 import sys
 import tempfile
@@ -46,12 +51,17 @@ def promotions(catalog, base):
     return out
 
 
-def scan(sdk, lock, app_id, mode):
-    return subprocess.run(["bash", str(GATE), str(sdk), str(lock), app_id, mode, "promote"], check=False).returncode
+def scan(sdk, lock, app_id, mode, exceptions):
+    env = {**os.environ, "BDH_AUDIT_EXCEPTIONS": str(Path(exceptions).resolve())}
+    return subprocess.run(["bash", str(GATE), str(sdk), str(lock), app_id, mode, "promote"],
+                          check=False, env=env).returncode
 
 
-def gate(catalog, base, sdk, mode, docker=subprocess.run, scanner=scan, log=print):
-    """0 or 1, logging one line per promotion."""
+def gate(catalog, base, sdk, mode, exceptions, docker=subprocess.run, scanner=scan, log=print):
+    """0 or 1, logging one line per promotion. ``exceptions``: the base's audit-exceptions.json."""
+    if not Path(exceptions).is_file():
+        log(f"::error title=Promotion audit::no base exceptions file at {exceptions}")
+        return 1
     found = promotions(catalog, base)
     if not found:
         log("promotion audit: no promotions in this change")
@@ -63,7 +73,7 @@ def gate(catalog, base, sdk, mode, docker=subprocess.run, scanner=scan, log=prin
             lock = Path(tmp) / f"{n}-bdh-lock.txt"
             code, message = lock_check.check(entry, lock, run=docker)
             if code == lock_check.OK:
-                rc = scanner(sdk, lock, app_id, mode)
+                rc = scanner(sdk, lock, app_id, mode, exceptions)
                 log(f"promotion audit: {where}: {message}; audited ({mode} mode), scanner gate exit {rc}")
                 failed |= rc != 0
             elif code in (lock_check.ABSENT, lock_check.UNAVAILABLE):
@@ -83,12 +93,14 @@ def main(argv=None):
     p.add_argument("--base", required=True, help="the catalog.json this change is based on (empty: nothing to do)")
     p.add_argument("--sdk", required=True, help="a bdh-sdk checkout at v0 (builder/audit.sh)")
     p.add_argument("--mode", choices=["warn", "fail"], required=True)
+    p.add_argument("--exceptions", required=True,
+                   help="the BASE's audit-exceptions.json (validate.yml writes it from the base ref)")
     args = p.parse_args(argv)
     base_path = Path(args.base)
     if not base_path.exists() or not base_path.stat().st_size:
         print("promotion audit: no base catalog; nothing to compare")
         return 0
-    return gate(bc.load_catalog(args.catalog), bc.load_catalog(base_path), args.sdk, args.mode)
+    return gate(bc.load_catalog(args.catalog), bc.load_catalog(base_path), args.sdk, args.mode, args.exceptions)
 
 
 if __name__ == "__main__":
