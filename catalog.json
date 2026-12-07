@@ -7478,9 +7478,38 @@
     "speakers": {
       "name": "Speakers",
       "description": "Speaker grouping, volume and playback control for Sonos and Home Assistant media players",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-speakers/v3.3.0b5/speakers/static/speakers/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-speakers/v3.4.0b1/speakers/static/speakers/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-speakers",
       "versions": [
+        {
+          "version": "3.4.0b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-speakers@sha256:8de9f2347896a96567585edb060d6af18f61a9359c430672d9697b8eb0a8dffd",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:b7be43ee75af4b81519c3624e2931c499102a484061213f497233310935e9e84",
+          "build": "gh-47876030538.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-speakers/releases/download/v3.4.0b1/bdh_app_speakers-3.4.0b1-py3-none-any.whl",
+          "sha256": "dc435db54fc98134fe2f93830f5f7ce182ca00f91ce5932f87c0b638be237828",
+          "permissions": [
+            "ha.call:media_player.*",
+            "ha.read:media_player.*",
+            "media"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Tile volume stepper and live-group checks (3.4.0b1) (#25)\n\n* Speakers 3.4.0b1: volume stepper on the home tile (#22)\n\nA playing row gets a second line: [- 35% +] beside Pause/Skip, as an SDK\n0.65 Stepper (bdh-sdk#117 design v6).\n\n- volume.py: 5% steps (up snaps to the next multiple of 5, clamped to the\n  quiet cap; down is one step below the live value and never reads the\n  policy), a 4 s budget per tap on a bounded no-queue pool, and per-room\n  write fences released only after the worker finished and a later read.\n- Sonos strict path: our own GetZoneGroupState SOAP call with a timeout\n  (no SoCo topology cache), exact-group check before the write, readback.\n- HA: per-member accepted/refused/unknown classification and readback;\n  \"Volume changed in N of M rooms\".\n- quiet.strict_cap_for: a policy read that fails refuses up only.\n- Status(fresh=False) when a backend read failed or fell back.\n- service.snapshot(force=True) now forces the backends too.\n- soco pinned to 0.32.5; sdk_ref v0.65.0b5 in ci.yml and release.yml.\n\n* Speakers 3.4.0b1: review round 2 (#22)\n\n- Sonos: re-check the live group (same coordinator, same rooms) right before\n  SetGroupVolume; a regroup or coordinator handoff during the reads sends nothing.\n- Quiet cap: strict parser for the write-time read (malformed start/end/limit/\n  enabled/rooms or hub time zone -> Up refused, never defaulted); Down unaffected.\n- Tile budget starts at hook entry; no time left -> refused, nothing sent.\n- A group that still contains a hidden alias gets no stepper.\n- HA: any non-ok volume_set is 'unknown' and read back; wording\n  'Volume changed on N of M speakers'.\n- Readout above the cap shows the real level as 'Max NN%'.\n\n* Speakers 3.4.0b1: HA re-checks the group before each send; Max NN% at any limit (#22)",
+          "released_at": "2026-12-07T16:58:55Z",
+          "built_at": "2026-12-07T17:14:52Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/77629705",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "3.3.0b5",
           "kind": "image",
