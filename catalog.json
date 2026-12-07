@@ -7306,9 +7306,38 @@
     "speakers": {
       "name": "Speakers",
       "description": "Speaker grouping, volume and playback control for Sonos and Home Assistant media players",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-speakers/v3.3.0b4/speakers/static/speakers/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-speakers/v3.3.0b5/speakers/static/speakers/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-speakers",
       "versions": [
+        {
+          "version": "3.3.0b5",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-speakers@sha256:84bc211bf5f43d5922b630acff125bfcd7dabcb3b4e858cd98b17b72fe841b10",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:d85488932bc6d1d3163394086a26ba6044bb9c4ca149289875eede28cac2735e",
+          "build": "gh-47729978991.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-speakers/releases/download/v3.3.0b5/bdh_app_speakers-3.3.0b5-py3-none-any.whl",
+          "sha256": "6e381bb3db6df0c5c843fc68643fac91b747741af198878d7e5cd65fe4bfcf38",
+          "permissions": [
+            "ha.call:media_player.*",
+            "ha.read:media_player.*",
+            "media"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Speakers tile: SDK-safe row ids restore Pause/Skip (3.3.0b5) (#23)\n\n* Speakers tile: row ids the SDK accepts, so rows (Pause + Skip) show again (#22)\n\nGroup ids are backend-prefixed (sonos:RINCON_..., ha:<instance>:media_player.x),\nbut the SDK/hub drop status rows whose id isn't [-a-zA-Z0-9_]+. Every row was\ndropped, leaving only the tile's Pause everything button.\n\nRow ids are now \"g-\" + lower-case base32 of the group id; run_action decodes\nthem strictly, checks the group is still on the tile, and acts on the exact\ngroup id. Tests run the tile through the real bdh_sdk.hooks serializer with\nproduction-shaped Sonos and HA ids.\n\n3.3.0b5.\n\n* Tile: refuse stale rows after a regroup instead of redirecting (#22)\n\nA tile row drawn before a regroup could Pause/Skip a different group:\nsonos._group() follows the old leader into whatever group it joined.\n\n- Row ids now carry a digest of the group's rooms, so a changed group is a\n  different row; run_action refuses a digest that no longer matches.\n- service.transport_exact checks the live topology at dispatch: Sonos reads\n  the household now and needs the same leader and the same rooms; other\n  systems re-read their state. No redirect.\n- Row ids are length- and character-bounded before decoding.\n- Tests: TileRegroupRoutingTests run real homepage/service/Sonos routing on a\n  fake household, mocking only the speakers' play/pause/next.",
+          "released_at": "2026-12-07T01:33:24Z",
+          "built_at": "2026-12-07T01:36:50Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/77257288",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "3.3.0b4",
           "kind": "image",
