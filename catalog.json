@@ -6514,7 +6514,7 @@
         {
           "version": "0.2.0b3",
           "kind": "image",
-          "channel": "beta",
+          "channel": "stable",
           "hub_api": 2,
           "image": "ghcr.io/blackdiamondhub/bdh-app-road_conditions@sha256:18908189b9c1b01ca9cc6d9f21e132382ff88d5a8c53a454e5146a7f16b1a0fa",
           "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:ff04e8e0a3480c83408f8ffd81d7dd23578222f529543323175c0d9a38dbe0e3",
