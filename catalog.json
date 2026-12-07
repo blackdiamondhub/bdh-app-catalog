@@ -6641,9 +6641,34 @@
     "roborock": {
       "name": "Roborock",
       "description": "BlackDiamondHub app: Roborock robot vacuum (local control)",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-roborock/v0.1.0b1/bdh_roborock/static/roborock/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-roborock/v0.1.0b2/bdh_roborock/static/roborock/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-roborock",
       "versions": [
+        {
+          "version": "0.1.0b2",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-roborock@sha256:d75d1e48b7532d6e1def72a9d6c852199dc86f0d174bda51c2aa331cf2c5b2b6",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:b7be43ee75af4b81519c3624e2931c499102a484061213f497233310935e9e84",
+          "build": "gh-47877104270.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-roborock/releases/download/v0.1.0b2/bdh_app_roborock-0.1.0b2-py3-none-any.whl",
+          "sha256": "26ce7344d6958b3fa35c9ebc9e57848a062dad4c55b78ddd8eb1e7469d503e10",
+          "permissions": [],
+          "network": "lan",
+          "lifecycle": "on_demand",
+          "memory_mb": 192,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Roborock 0.1.0b2: try L01 first (connect 6.4 s -> 0.5 s), guest role tests (#3)\n\n* Try the remembered local protocol first; guests may use controls (0.1.0b2)\n\n- Cache the negotiated local protocol (L01/1.0) in the scrubbed /data cache and\n  preset it on each new LocalChannel so the first hello skips the 5 s V1 timeout.\n  A wrong value falls back as the library does and the cache is corrected.\n- Contract test on LocalChannel._local_protocol_version.\n- Role tests: guests can view and use controls/room cleaning; every settings,\n  sign-in and account route stays admin-only server-side.\n\n* ci: run against SDK v0.66.0b2 (hub main pins it)",
+          "released_at": "2026-12-07T17:14:19Z",
+          "built_at": "2026-12-07T17:19:56Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/77632135",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.1.0b1",
           "kind": "image",
