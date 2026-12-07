@@ -4923,6 +4923,39 @@
         }
       ]
     },
+    "groceries": {
+      "name": "Shopping List",
+      "description": "BlackDiamondHub app: the family's OurGroceries shopping lists",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-groceries/v0.1.0b1/groceries/static/groceries/hub/icon.svg",
+      "repo": "blackdiamondhub/bdh-app-groceries",
+      "versions": [
+        {
+          "version": "0.1.0b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-groceries@sha256:5049e3d84803209605974131e55c7fab38b8d85ab76f641fe24a6263ec281f68",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:8431f4a7801248a9a72669f975db61c24f9d4252d949352d185f5fd7765ea18d",
+          "build": "gh-47947199515.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-groceries/releases/download/v0.1.0b1/bdh_app_groceries-0.1.0b1-py3-none-any.whl",
+          "sha256": "518b7a191e1848fb140b3d140ade8f1a462bbbf3c88b7943f6259c7b11ea09b9",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "on_demand",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "groceries v1: Shopping List (0.1.0b1) (#5)\n\n* groceries v1: OurGroceries lists page, settings, tile and admin-only voice tools (#1)\n\n* Tests: patch credentials rather than the cached broker store; check the real library's aiohttp\n\n* UI: base font, no focus ring on tap-opened menus, disabled Add at night, settings columns at phone width\n\nFound in the fixture screenshots.\n\n* Round 1 review fixes (#1): beta release base, safe move and Undo, acknowledged writes, list-bound actions, cookie log redaction, item counts, exact-match voice, runtime identity tests, UX states\n\n- release.yml ships on the 0.66.0b2 beta runtime\n- Undo restores source category/crossed-off; deletes only an entry the move created\n- writes check the OurGroceries answer; an unclear answer says so, never claims success\n- actions and suggestions bound to the list on screen; stale answers dropped\n- library cookie DEBUG logs suppressed; secrets never reach logs or responses\n- voice: exact match first, ambiguous names asked back before any change\n- guest/signed-out/admin, settings save, CSRF and no-store tests; guest catalog test\n- UX: all designed states, stale time, failed-action notes scrolled into view,\n  phone PRIMARY badge, outlined radios, 48/64 px hit areas, tile can't-reach text\n\n* Round 2 review fixes (#1): move deletes the source only after the target row is seen by id; id-only Undo; reserved names mean the primary\n\n- acked: empty or success:false answers are unknown, so the list is read back\n- move: a fresh read must show the target row (by id, active) before the source delete;\n  otherwise the source stays and the page says it may not have moved\n- Undo offered only when OurGroceries named the created target row's id; it re-adds the\n  source row with its value, category and crossed-off state, checks it by id, then deletes\n  exactly that target id and checks it's gone. Never matches by text.\n- voice: 'groceries', 'shopping list', 'the list'... resolve to the primary before list names\n\n* Move: the target row seen by id must also hold the moved value before the source is deleted (#1)",
+          "released_at": "2026-12-07T23:41:42Z",
+          "built_at": "2026-12-07T23:45:41Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/77793272",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        }
+      ]
+    },
     "hub_calendar": {
       "name": "Calendar",
       "description": "A family calendar merging iCal feeds with events added on the hub",
