@@ -6556,6 +6556,39 @@
         }
       ]
     },
+    "roborock": {
+      "name": "Roborock",
+      "description": "BlackDiamondHub app: Roborock robot vacuum (local control)",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-roborock/v0.1.0b1/bdh_roborock/static/roborock/hub/icon.svg",
+      "repo": "blackdiamondhub/bdh-app-roborock",
+      "versions": [
+        {
+          "version": "0.1.0b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-roborock@sha256:f7939a698effec2549ae0b07dde924d3b77c3ba7a33e4cf4b9b7227ce1206691",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:ef5880388891d441c6171e2954eb06651f81e96b1e805e30cea4b5cb890e0a7d",
+          "build": "gh-47752128356.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-roborock/releases/download/v0.1.0b1/bdh_app_roborock-0.1.0b1-py3-none-any.whl",
+          "sha256": "416fe1f2b4b961df9272db1ad7636b8953b4b3ef7ec3c985104ef80a637d895a",
+          "permissions": [],
+          "network": "lan",
+          "lifecycle": "on_demand",
+          "memory_mb": 192,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Roborock app slice 1 (0.1.0b1) (#2)\n\n* Scaffold the app with bdh-sdk 0.64 (package bdh_roborock)\n\n* feat: slice 1 - connection, admin sign-in, status, map and clean chosen rooms\n\nOne lazy shared connection per container, filtered to the selected robot.\nWrites go over the local session only (liveness check first, one send,\nno replay, no MQTT fallback); a fail-closed allowlist guards both\ntransports. Room cleaning is bound to the status map flag (read before and\nafter the map fetch) and a fresh local room mapping, and is disabled when\nthat can't be proved. Email-code sign-in keeps the client id server-side\nbetween steps, with a persistent throttle. Credentials live in bdh_sdk\nsecrets; /data holds only a scrubbed, versioned JSON cache; a redaction\nfilter is installed before first use. Room masks come from the upstream\nblock framing plus a small room-pixel layer, falling back to boxes or the\nroom list. Passes 2-3 stay behind ROBOROCK_PASSES until the live check.\n\nTests: guard, redaction canaries, throttle, cache cold/warm/corrupt,\ndrop-after-delivery (one send, zero MQTT writes), LAN denied, unsupported\nmaps, views/CSRF/admin, and Selenium at 1920x1080 and 390x844 with a 48 px\ncontrol check. Synthetic data and upstream fixtures only.\n\n* docs: drop a robot-reported value from a comment\n\n* Normalize line endings to LF\n\nSome files were committed with CRLF. No content changes; .gitattributes keeps text files LF.\n\n* WIP: address slice-1 review: room binding over local, state rules, night theme, UX fixes\n\nUnit 114 OK, Selenium 15 OK, lint and hub_smoke OK on builder.mi.\nScreenshot review, live read-only probe and the issue delta still to come.\n\n* Passes on by default; toast above the phone bar; day/night theme pinned in tests\n\n* Round-2 review: bind held intent to the link, one map snapshot, owned startup teardown, strict reply decoding; UX notes\n\n* Round 3: per-link generation, labels from the binding, unproven teardown blocks writes\n\n* Round 4: an unproven teardown (local or MQTT, timeout or stubborn close) blocks writes until restart; no background recovery\n\n* Round 5: every transport lifecycle ends proven clean or tainted; taint arms the write barrier at once; local-socket ledger\n\n* connection: prove socket release by fd and taint failed library retry attempts (round 6 WIP)\n\n* tests: a new local attempt releases every earlier socket first (round 6)\n\n* connection: the ledger owns each local transport from connection_made (round 7)\n\n* tests: an unproven socket stays owned by the ledger until close_all closes it (round 7)\n\n* connection: kernel socket scan backstop and library contract tests (round 8)\n\n* tests: ledger proof without the kernel scan; untracked robot socket before a new attempt (round 8)\n\n* ci: SDK workflows at v0.65.0b3 (hub main needs 0.65); back to @v0 at 0.65.0 final\n\n* settings: let the SDK set the Settings column width (UI rule 45, 0.65 lint)\n\n* tests: read the library pin from the installed app metadata (CI installs a wheel)",
+          "released_at": "2026-12-07T04:41:00Z",
+          "built_at": "2026-12-07T04:52:48Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/77312092",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        }
+      ]
+    },
     "scenes": {
       "name": "Lights & Scenes",
       "description": "Activate Home Assistant scenes from the hub",
