@@ -6691,9 +6691,34 @@
     "roborock": {
       "name": "Roborock",
       "description": "BlackDiamondHub app: Roborock robot vacuum (local control)",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-roborock/v0.1.1b1/bdh_roborock/static/roborock/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-roborock/v0.2.0b1/bdh_roborock/static/roborock/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-roborock",
       "versions": [
+        {
+          "version": "0.2.0b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-roborock@sha256:9b77ced3ed0e242be9899c0d31dba3c0144ce40639ce43236f0378c41300ef79",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:8431f4a7801248a9a72669f975db61c24f9d4252d949352d185f5fd7765ea18d",
+          "build": "gh-47946548793.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-roborock/releases/download/v0.2.0b1/bdh_app_roborock-0.2.0b1-py3-none-any.whl",
+          "sha256": "b1f78d75d986ea5421efb3610c51d8ec8df051c8ecf40922ccd76267398ac1a9",
+          "permissions": [],
+          "network": "lan",
+          "lifecycle": "on_demand",
+          "memory_mb": 192,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Slice 2: voice tools and hub quick actions (0.2.0b1) (#7)\n\n* WIP slice 2: voice tools and quick actions (0.2.0b1)\n\n* slice 2: voice tools and quick actions, 0.2.0b1\n\nVoice tools (clean_rooms, clean_home, pause, resume, send_home, status) with live names from the robot binding; exact full name wins, ambiguous or unknown names send nothing. Hub quick actions by live status, rechecked under the write lock. Deadline guard: nothing sent with under 2 s left. Spoken starts say Sent, and show the app's main page.\n\n* slice 2: review fixes (cold tap wait, matcher, clarification, stale status, copy)",
+          "released_at": "2026-12-07T23:33:55Z",
+          "built_at": "2026-12-07T23:41:35Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/77791889",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.1.1b1",
           "kind": "image",
