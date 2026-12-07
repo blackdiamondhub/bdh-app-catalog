@@ -6508,9 +6508,34 @@
     "road_conditions": {
       "name": "Road Conditions",
       "description": "BlackDiamondHub app: road conditions, cameras, passes and border waits for admin-managed trips",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-road-conditions/v0.2.0b3/road_conditions/static/road_conditions/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-road-conditions/v0.2.0b5/road_conditions/static/road_conditions/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-road-conditions",
       "versions": [
+        {
+          "version": "0.2.0b5",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-road_conditions@sha256:4f418c65851287f861e884596f138a22157512047c98f873ed7cfb75ec336f5e",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:b7be43ee75af4b81519c3624e2931c499102a484061213f497233310935e9e84",
+          "build": "gh-47913890467.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-road-conditions/releases/download/v0.2.0b5/bdh_app_road_conditions-0.2.0b5-py3-none-any.whl",
+          "sha256": "308d8d63aa32f1f2d2a05488d5ca688d5cfde2f10b926f9e03a58a114e8aaf36",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "on_demand",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "0.2.0b5: cameras on the whole route, map camera placement fixes (#10)\n\n* Map: a camera that steps aside moves along its road, never off it (0.2.0b4)\n\nA camera marker that would overlap a busier marker (the pass, an event) was moved a\nfixed 40-46 px sideways, which put it a km or more off the highway near Coquihalla\nSummit. It now tries 46 and 92 px along its own section's line, in either direction,\nand otherwise hides until a zoom (as any overlapping marker does).\n\nTest: every visible camera marker on every section at zooms 8-12 sits on its camera\nor on its section's line, and at least one steps aside (fails on the old code).\n\n* Map: cameras on the whole route, one group per section (0.2.0b5)\n\nWith no section selected, each section with cameras gets one camera\nmarker on its own road, counting that section's cameras. A group with no\nfree spot joins the nearest shown neighbour and its card names both\nsections; no camera is ever hidden on the whole route. Tapping a group\nopens the camera card (bottom sheet on a phone) headed with the section\nand count, without changing the selection.\n\nMap buttons and the attribution bar count as occupied space; the fit pads\nso status markers never sit under them. Labels that would run past the\nmap edge flip to the other side or hide.\n\nAlso fixes the reviewer's b4 blockers: a camera hides only when something\nreally covers it (no 4 px padding), and a camera slides along its road\nonly to a spot inside the map and clear of the buttons, else it stays at\nits real spot.\n\nTest: test_cameras_on_the_whole_route_and_a_section_at_every_size at\n1920, 1440, 768x1024 and 390, replacing the b4 step-aside test.\n\n* Map: overview groups anywhere on their road, route ends outrank cameras, sheet keeps the map in view (0.2.0b5)\n\n- Whole-route camera groups search their whole section line (shortest road first, pad-0 retry) and merge only into an on-screen neighbour.\n- The two route ends (and the border label) outrank camera markers; other towns still yield.\n- Phone group sheet is capped so the map and tapped marker stay above it.\n- Browser test: ends visible, <=2 sections per marker at >=768, sheet bounds, pan keeps groups on screen.",
+          "released_at": "2026-12-07T20:27:41Z",
+          "built_at": "2026-12-07T20:41:00Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/77715676",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.2.0b3",
           "kind": "image",
