@@ -26,11 +26,13 @@ echo "docker $*" >> "$DOCKER_LOG"
 case "$1" in
   create) echo cid123 ;;
   cp) [ -n "${IMAGE_LOCK_SRC:-}" ] || exit 1; cp "$IMAGE_LOCK_SRC" "$3" ;;
-  login) cat >/dev/null ;;
+  login) cat >/dev/null; exit "${LOGIN_RC:-0}" ;;
 esac
 exit 0
 """
 LOCK_CHECK = """import os, sys
+if "--digest-out" in sys.argv:
+    open(sys.argv[sys.argv.index("--digest-out") + 1], "w").write("sha256:" + "a" * 64 + "\\n")
 sys.exit(int(os.environ.get("LC_RC", "0")))
 """
 
@@ -144,7 +146,9 @@ class StepTests(unittest.TestCase):
             (0, 0, "warn", 0, True), (0, 1, "warn", 0, True), (0, 3, "warn", 0, True),
             (0, 0, "fail", 0, True), (0, 1, "fail", 1, True), (0, 3, "fail", 1, True),
             (3, 0, "warn", 0, False), (3, 0, "fail", 1, False),
-            (1, 0, "warn", 1, False), (2, 0, "warn", 1, False),
+            # 4: the check couldn't run (registry or Docker error): audit unavailable.
+            (4, 0, "warn", 0, False), (4, 0, "fail", 1, False),
+            (1, 0, "warn", 1, False), (1, 0, "fail", 1, False), (2, 0, "warn", 1, False),
         ]
         for lc, rc, mode, want, scanned in cases:
             with self.subTest(lock_check=lc, scanner=rc, mode=mode):
@@ -152,6 +156,19 @@ class StepTests(unittest.TestCase):
                 code, out = self.run_step("promote.yml", step_name, LC_RC=str(lc), STUB_RC=str(rc), AUDIT_MODE=mode)
                 self.assertEqual(code, want, out)
                 self.assertEqual(self.scanned(), [lock, "weather", mode, "promote"] if scanned else None)
+                if lc == 4 and mode == "warn":
+                    self.assertIn("audit unavailable", out)
+                # The digest it checked is handed to the PR step, whatever the outcome.
+                self.assertEqual((self.tmp / "rt" / "audited-digest").read_text(), f"sha256:{'a' * 64}\n")
+
+    def test_promote_a_failed_registry_login_is_not_fatal_in_warn_mode(self):
+        self.scanner()
+        step_name = "Audit the candidate's own lock"
+        code, out = self.run_step("promote.yml", step_name, LOGIN_RC="1", LC_RC="4")
+        self.assertEqual(code, 0, out)
+        self.assertIn("docker login to ghcr.io failed", out)
+        code, out = self.run_step("promote.yml", step_name, LOGIN_RC="1", LC_RC="4", AUDIT_MODE="fail")
+        self.assertEqual(code, 1, out)
 
 
 class WiringTests(unittest.TestCase):
@@ -165,9 +182,25 @@ class WiringTests(unittest.TestCase):
         order = step_order("promote.yml")
         self.assertLess(order.index("Audit the candidate's own lock"), order.index("Open the promotion PR"))
 
+    def test_the_promotion_records_the_digest_it_audited(self):
+        audit, pr = step("promote.yml", "Audit the candidate's own lock"), step("promote.yml", "Open the promotion PR")
+        self.assertIn('--digest-out "$RUNNER_TEMP/audited-digest"', audit)
+        self.assertIn('audited=$(cat "$RUNNER_TEMP/audited-digest")', pr)
+        self.assertIn('scripts/promote.py "$APP" "$VERSION" --audited-digest "$audited"', pr)
+
+    def test_the_report_is_bounded_and_always_uploaded(self):
+        text = (WF / "audit-report.yml").read_text()
+        self.assertIn("timeout-minutes: 25", text)
+        self.assertIn("--budget 1200", text)
+        self.assertIn("packages: read", text)
+        lines = text.splitlines()
+        up = lines.index("      - name: Upload the report")
+        self.assertIn("if: always()", lines[up + 1])
+
     def test_steps_run_under_errexit(self):
         for workflow, name in [("build.yml", "Dependency audit"), ("build.yml", "Lock kept in the image"),
-                               ("promote.yml", "Audit the candidate's own lock")]:
+                               ("promote.yml", "Audit the candidate's own lock"),
+                               ("audit-report.yml", "Audit every app")]:
             with self.subTest(step=name):
                 self.assertTrue(step(workflow, name).startswith("set -euo pipefail\n"))
 

@@ -54,6 +54,12 @@ jobs:
         # The lock inside the beta's image (by digest), checked against the
         # lock_sha256 the builder recorded, audited with today's advisories.
         # Never a release asset: that can be replaced after the build.
+        # The digest it checked goes to the PR step, which records it as the
+        # entry's promoted_digest; validate (the required check) fails the
+        # PR if the entry's image is any other digest when it merges.
+        # A verified mismatch always fails; "nothing to audit" (no
+        # lock_sha256) and "audit unavailable" (registry or Docker error)
+        # warn in warn mode and fail in fail mode.
         env:
           GH_TOKEN: ${{ github.token }}
           APP: ${{ inputs.app }}
@@ -61,16 +67,21 @@ jobs:
           BDH_AUDIT_EXCEPTIONS: audit-exceptions.json
         run: |
           set -euo pipefail
-          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin \
+            || echo "::warning title=Dependency audit::docker login to ghcr.io failed"
           lock="$RUNNER_TEMP/bdh-lock.txt"
           rc=0
-          python scripts/lock_check.py "$APP" "${VERSION#v}" -o "$lock" || rc=$?
+          python scripts/lock_check.py "$APP" "${VERSION#v}" -o "$lock" \
+            --digest-out "$RUNNER_TEMP/audited-digest" || rc=$?
           case $rc in
             0) ;;
-            3) if [ "$AUDIT_MODE" = fail ]; then
-                 echo "::error title=Dependency audit::no authenticated lock in the image; rebuild it with the current builder"; exit 1
+            3|4)
+               if [ $rc = 3 ]; then why="no authenticated lock in the image (rebuild it with the current builder)"
+               else why="audit unavailable (registry or Docker error; see the log above)"; fi
+               if [ "$AUDIT_MODE" = fail ]; then
+                 echo "::error title=Dependency audit::$why"; exit 1
                fi
-               echo "::warning title=Dependency audit::no authenticated lock in the image; not audited (warn mode)"; exit 0 ;;
+               echo "::warning title=Dependency audit::$why; not audited (warn mode)"; exit 0 ;;
             *) echo "::error title=Dependency audit::the image's lock doesn't match the catalog entry"; exit 1 ;;
           esac
           bash scripts/audit_gate.sh .sdk "$lock" "$APP" "$AUDIT_MODE" promote
@@ -85,7 +96,8 @@ jobs:
           git config user.name "bdh-builder[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           VERSION="${VERSION#v}"
-          python scripts/promote.py "$APP" "$VERSION"
+          audited=$(cat "$RUNNER_TEMP/audited-digest")
+          python scripts/promote.py "$APP" "$VERSION" --audited-digest "$audited"
           git show origin/main:catalog.json > "$RUNNER_TEMP/base.json"
           python scripts/validate.py --base "$RUNNER_TEMP/base.json" --pr
           branch="promote/$APP-$VERSION"
@@ -93,7 +105,7 @@ jobs:
           git checkout -q -B "$branch"
           git commit -qam "$title" -m "Promoted by $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           git push -qf origin "$branch"
-          body="Moves $APP $VERSION from the beta channel to stable (same image). Requested by @$GITHUB_ACTOR in $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID."
+          body="Moves $APP $VERSION from the beta channel to stable (same image, audited at $audited). Requested by @$GITHUB_ACTOR in $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID."
           url=$(gh pr list --head "$branch" --json url --jq '.[0].url' || true)
           if [ -z "$url" ]; then
             url=$(gh pr create --head "$branch" --base main --title "$title" --body "$body" 2>&1) || {

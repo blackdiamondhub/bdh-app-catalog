@@ -1,10 +1,16 @@
 name: Dependency audit report
 
 # Once a day: audits the lock of every app's newest stable and beta version,
-# and the runtime base's, against OSV (bdh-sdk builder/audit.py, warn mode,
-# this repo's audit-exceptions.json) and writes one table to the run summary.
-# The switch from warn to fail reads it: every row clean 7 days in a row.
-# Changes nothing.
+# and of each runtime base they're built on, against OSV (bdh-sdk
+# builder/audit.py, this repo's audit-exceptions.json) and writes one table to
+# the run summary and the audit-report artifact. Each lock is the one the
+# catalogued image holds (see scripts/audit_report.py). A row is clean only if
+# it would pass in fail mode. The switch from warn to fail reads it: every row
+# clean 7 days in a row. Changes nothing.
+#
+# Bounded: the script stops scanning at its 20-minute budget (unfinished rows
+# are failed scans) inside the step's 25 and the job's 30 minutes, and writes
+# its partial table after every row, so a cut-off run still uploads one.
 
 on:
   schedule:
@@ -13,6 +19,9 @@ on:
 
 permissions:
   contents: read
+  # The runtime image's sha-<commit> tags, and pulling app images when a
+  # release asset isn't the catalogued lock.
+  packages: read
 
 jobs:
   report:
@@ -31,11 +40,23 @@ jobs:
         with:
           python-version: "3.13"
       - name: Audit every app
+        timeout-minutes: 25
         run: |
+          set -euo pipefail
           if [ ! -f .sdk/builder/audit-requirements.txt ]; then
             echo "::notice::bdh-sdk v0 has no builder/audit.py yet; nothing to report"; exit 0
           fi
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin \
+            || echo "::warning::docker login to ghcr.io failed; image reads may fail"
           python -m venv "$RUNNER_TEMP/audit"
           "$RUNNER_TEMP/audit/bin/pip" install -q --disable-pip-version-check --require-hashes \
             -r .sdk/builder/audit-requirements.txt
-          python scripts/audit_report.py --sdk .sdk --pip-audit "$RUNNER_TEMP/audit/bin/python -m pip_audit"
+          python scripts/audit_report.py --sdk .sdk --pip-audit "$RUNNER_TEMP/audit/bin/python -m pip_audit" \
+            --out audit-report --budget 1200 --scan-timeout 180 --jobs 4
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: audit-report
+          path: audit-report/
+          if-no-files-found: ignore

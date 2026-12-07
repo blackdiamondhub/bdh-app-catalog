@@ -43,7 +43,8 @@ def render(data):
 
 
 def load(path):
-    """(data, errors): a missing file is an error (both files are required)."""
+    """(data, errors): a missing file, or one that isn't a JSON object, is an
+    error (both files are required). ``data`` is a dict or None."""
     try:
         text = Path(path).read_text(encoding="utf-8")
     except OSError as exc:
@@ -52,6 +53,9 @@ def load(path):
         data = json.loads(text)
     except ValueError as exc:
         return None, [f"{Path(path).name}: not JSON ({exc})"]
+    if not isinstance(data, dict):
+        # null, a list or a scalar would skip every check below.
+        return None, [f"{Path(path).name}: must be a JSON object, not {type(data).__name__}"]
     if text != render(data):
         return data, [f"{Path(path).name}: not in canonical form (2-space JSON, one trailing newline)"]
     return data, []
@@ -117,11 +121,11 @@ def check_all(catalog, root=ROOT, today=None):
     errors, warnings = [], []
     baseline, errs = load(Path(root) / BASELINE.name)
     errors += errs
-    if baseline is not None and not errs:
+    if not errs:
         errors += check_baseline(baseline, catalog)
     exceptions, errs = load(Path(root) / EXCEPTIONS.name)
     errors += errs
-    if exceptions is not None and not errs:
+    if not errs:
         e, w = check_exceptions(exceptions, catalog, today)
         errors += e
         warnings += w

@@ -863,5 +863,89 @@ class PlanAndGroupsTest(unittest.TestCase):
         self.assertEqual(publish.owner("builder/base-aaa", "Rebuild", f"Built by {url}13"), (13, None))
 
 
+class PromotionAuditRaceTest(unittest.TestCase):
+    """#476: a rebuild that merges between the promotion's audit and its PR
+    combines cleanly with the channel flip in git, so validate (the required
+    check, re-run on the up-to-date head) is what must stop it."""
+
+    def setUp(self):
+        self.tmp = self.enterContext(tempfile.TemporaryDirectory())
+        # Keys in the catalog's own order (builder.ENTRY_KEYS), as in catalog.json.
+        beta = image_entry("radiant", "1.1.0b1", "2", channel="beta")
+        beta = {k: beta[k] for k in builder.ENTRY_KEYS if k in beta}
+        self.w = World(self.tmp, {"schema": 1, "apps": {"radiant": app_of("radiant", [beta], name="Radiant Heat")}})
+        self.audited = f"sha256:{'2' * 64}"
+
+    def promote_commit(self):
+        # promote.yml's PR: what lock_check saw is the entry's digest at the time.
+        return self.w.commit(lambda c: promote.promote(c, "radiant", "1.1.0b1"), "Promote radiant 1.1.0b1")
+
+    def rebuild_main(self, n=7):
+        item = {"app": "radiant", "tag": "v1.1.0b1", "base": BASE3, "reason": "rebuild"}
+        self.w.edit_main(lambda c: builder.apply(c, [rebuilt(c, item, n)]), "rebuild radiant")
+
+    def check(self, merged, base):
+        return validate.check_immutable(merged, base) + validate.check_pr(merged, base)
+
+    def test_a_rebuild_merged_first_fails_the_promotion(self):
+        promo = self.promote_commit()
+        self.rebuild_main()
+        base = self.w.catalog()
+        # GitHub's up-to-date head: main merged into the PR. Git combines them cleanly.
+        run_git(self.w.admin, "fetch", "-q", "origin")
+        run_git(self.w.admin, "checkout", "-q", "-f", "--detach", promo)
+        run_git(self.w.admin, "merge", "-q", "--no-edit", "origin/main")
+        merged = bc.load_catalog(self.w.admin / "catalog.json")
+        entry = merged["apps"]["radiant"]["versions"][0]
+        self.assertEqual((entry["channel"], bc.digest(entry["image"])), ("stable", f"sha256:{hexd(7)}"))
+        errors = self.check(merged, base)
+        self.assertTrue(any("re-run promote.yml" in e for e in errors), errors)
+
+    def test_promoting_the_audited_digest_passes(self):
+        base = self.w.catalog()
+        promoted = self.w.catalog(f"refs/scratch/{self.promote_commit()}")
+        entry = promoted["apps"]["radiant"]["versions"][0]
+        self.assertEqual(entry["promoted_digest"], self.audited)
+        keys = list(entry)
+        self.assertEqual(keys[keys.index("channel") + 1], "promoted_digest")
+        self.assertEqual(keys, [k for k in builder.ENTRY_KEYS if k in entry])
+        self.assertEqual(self.check(promoted, base), [])
+        # Re-run on the rebuilt digest: the promotion audits and records that one.
+        self.rebuild_main()
+        base = self.w.catalog()
+        cat = copy.deepcopy(base)
+        promote.promote(cat, "radiant", "1.1.0b1", f"sha256:{hexd(7)}")
+        self.assertEqual(self.check(cat, base), [])
+
+    def test_promote_refuses_a_digest_it_did_not_audit(self):
+        cat = self.w.catalog()
+        with self.assertRaises(SystemExit):
+            promote.promote(cat, "radiant", "1.1.0b1", f"sha256:{hexd(9)}")
+        self.assertEqual(cat["apps"]["radiant"]["versions"][0]["channel"], "beta")
+
+    def test_promoted_digest_is_set_only_by_a_promotion(self):
+        self.w.edit_main(lambda c: promote.promote(c, "radiant", "1.1.0b1"), "promote")
+        base = self.w.catalog()
+        # A stable rebuild keeps it as history.
+        item = {"app": "radiant", "tag": "v1.1.0b1", "base": BASE2, "reason": "rebuild"}
+        cat = copy.deepcopy(base)
+        builder.apply(cat, [rebuilt(cat, item, 8)])
+        self.assertEqual(cat["apps"]["radiant"]["versions"][0]["promoted_digest"], self.audited)
+        self.assertEqual(self.check(cat, base), [])
+        # Anything else that adds, changes or drops it fails.
+        for change in (lambda e: e.update(promoted_digest=f"sha256:{hexd(8)}"),
+                       lambda e: e.pop("promoted_digest")):
+            cat = copy.deepcopy(base)
+            change(cat["apps"]["radiant"]["versions"][0])
+            self.assertTrue(any("promoted_digest changed" in e for e in validate.check_immutable(cat, base)))
+        beta = copy.deepcopy(base)
+        beta["apps"]["radiant"]["versions"][0]["channel"] = "beta"
+        self.assertTrue(any("only for stable" in e for e in validate.check_semantics(beta)))
+        cat = copy.deepcopy(base)
+        cat["apps"]["radiant"]["versions"].insert(0, image_entry("radiant", "1.2.0", "4",
+                                                                  promoted_digest=f"sha256:{'4' * 64}"))
+        self.assertTrue(any("can't carry promoted_digest" in e for e in validate.check_immutable(cat, base)))
+
+
 if __name__ == "__main__":
     unittest.main()

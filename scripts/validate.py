@@ -165,6 +165,8 @@ def check_semantics(catalog):
                 parts = unquote(url[len(prefix):]).split("-")
                 if len(parts) < 2 or parts[1] != version:
                     errors.append(f"{where}: wheel filename is not for version {version}")
+            if "promoted_digest" in v and bc.channel(v) != bc.STABLE:
+                errors.append(f"{where}: promoted_digest is only for stable entries")
             if bc.is_image(v):
                 name = v.get("image", "").split("@", 1)[0]
                 if name not in bc.image_repos(app_id):
@@ -250,8 +252,19 @@ def check_immutable(catalog, base):
                     (bc.channel(old), bc.channel(new)) != (bc.BETA, bc.STABLE):
                 errors.append(f"{where}: channel changed from {bc.channel(old)} to {bc.channel(new)}; "
                               "a version may only be promoted from beta to stable")
+            promoted = bc.is_image(old) and (bc.channel(old), bc.channel(new)) == (bc.BETA, bc.STABLE)
+            if promoted:
+                # The audit is bound to a digest: a rebuild that merges
+                # between the audit and this PR (git combines the two
+                # cleanly) must not be promoted on the old digest's audit.
+                if new.get("promoted_digest") != bc.digest(new.get("image")):
+                    errors.append(f"{where}: promoted to stable on {new.get('image', '').rsplit('@', 1)[-1]}, "
+                                  f"but the promotion audited {new.get('promoted_digest') or 'nothing'}; "
+                                  "re-run promote.yml so it audits this digest")
+            elif old.get("promoted_digest") != new.get("promoted_digest"):
+                errors.append(f"{where}: promoted_digest changed; only a promotion from beta to stable sets it")
             for field in set(old) | set(new):
-                if field in mutable or field == "channel":
+                if field in mutable or field in ("channel", "promoted_digest"):
                     continue
                 # Moving a URL to the renamed org is not a change.
                 if not bc.org_moved(old.get(field), new.get(field), field):
@@ -269,6 +282,9 @@ def check_immutable(catalog, base):
         for v in app.get("versions", []):
             if v["version"] in old_versions:
                 continue
+            if "promoted_digest" in v:
+                errors.append(f"{app_id} {v['version']}: a new version can't carry promoted_digest "
+                              "(only a promotion from beta to stable sets it)")
             try:
                 want = bc.channel_for(v["version"])
             except ValueError:
