@@ -6508,9 +6508,34 @@
     "road_conditions": {
       "name": "Road Conditions",
       "description": "BlackDiamondHub app: road conditions, cameras, passes and border waits for admin-managed trips",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-road-conditions/v0.2.0b5/road_conditions/static/road_conditions/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-road-conditions/v0.2.0b6/road_conditions/static/road_conditions/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-road-conditions",
       "versions": [
+        {
+          "version": "0.2.0b6",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-road_conditions@sha256:b39140ef239420fe8306f11e344bd7185e8a28b200a71b73c932b02397c8ec2b",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:8431f4a7801248a9a72669f975db61c24f9d4252d949352d185f5fd7765ea18d",
+          "build": "gh-47941036867.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-road-conditions/releases/download/v0.2.0b6/bdh_app_road_conditions-0.2.0b6-py3-none-any.whl",
+          "sha256": "a18364697a3e77ce1fbe87f36a170709859185be56d3a77a9c1f03b8b4706ddf",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "on_demand",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "0.2.0b6: highlight a camera group's sections, Whole route button (#11)\n\n* Map: a camera group's card highlights its sections; Whole route shows off the fit (0.2.0b6)\n\nRefs #5. Stefan's two nits on b5:\n- While a whole-route camera group's card or sheet is open, its section(s)\n  are drawn with the selected-line style and the rest dimmed, like a\n  selection. No zoom, no page selection change; closing the card clears it.\n  A merged group highlights every section it holds.\n- The Whole route button showed only with a section selected\n  (hidden = sel == null since b1). It now shows whenever the map is off the\n  whole-route fit: a section selected, a group open, or a pan/zoom away.\n  Tapping it closes any card and refits.\n\nAlso: when no route group is on screen after a pan, b5 showed hidden groups\nat their home spot even under a map control. Now the first group whose home\nspot is inside the map and clear of the buttons shows and takes the rest.\nThe layout stays frozen while a card is open, so nothing regroups under it.\n\nTest: the whole-route browser test (1920, 1440, 768, 390) checks the lit\nlines with a group open and after close, the button after a section\nselect, a group open, a zoom and a pan, that clicking it hides it and\nrestores the fit, and that no marker sits under the buttons after the pan.\nIt fails on b8a9122.\n\n* Map: a group's card opens beside its marker, clear of the lines it lights (0.2.0b6)\n\nRefs #5 (UX on ac84bc9). On the wall the merged \"10\" card opened above its\nmarker and the autopan hid the marker under the legend and both lit\nsections behind the card.\n\nA whole-route group's card now opens beside its marker (level, reaching\nup or reaching down, right or left), whichever leaves the most of its lit\nlines in view. The map then shifts, without a zoom, so the marker, the card\nand as much of those lines as fits are clear of the map buttons, the legend\nand the attribution bar. A card taller than that free height scrolls its\npictures inside. Nothing is laid out again under an open card; closing it\nlays the map out.\n\nTest: at 1920 and 1440 every group's card is opened; the tapped marker is\nclear and at least 60% of each lit section is in view, not under the card,\nlegend or buttons. It fails on ac84bc9 (Merritt -> Hope 52%).",
+          "released_at": "2026-12-07T22:56:22Z",
+          "built_at": "2026-12-07T23:08:28Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/77779454",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.2.0b5",
           "kind": "image",
