@@ -6641,9 +6641,34 @@
     "roborock": {
       "name": "Roborock",
       "description": "BlackDiamondHub app: Roborock robot vacuum (local control)",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-roborock/v0.1.0b2/bdh_roborock/static/roborock/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-roborock/v0.1.1b1/bdh_roborock/static/roborock/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-roborock",
       "versions": [
+        {
+          "version": "0.1.1b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-roborock@sha256:702e66b01b577510d3872e30ca5cd37f646ec6a53230b7525a8d75e3b99a7fba",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:b7be43ee75af4b81519c3624e2931c499102a484061213f497233310935e9e84",
+          "build": "gh-47908267102.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-roborock/releases/download/v0.1.1b1/bdh_app_roborock-0.1.1b1-py3-none-any.whl",
+          "sha256": "5c428bdbe1d0fc878a1bf3a7fe1445120cb2d9dc8c9dbfe2357455a197830892",
+          "permissions": [],
+          "network": "lan",
+          "lifecycle": "on_demand",
+          "memory_mb": 192,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Slice 1.1: map rotation and tappable rooms (0.1.1b1) (#4)\n\n* 0.1.1b1: map Rotate (remembered per screen and robot map) and map taps that select the same chip as the list\n\nTaps are allowed only on a drawing fetched between two reads of the same\nroom binding (map rev + binding hash), with stale replies dropped; the\nroom list keeps working when the check fails. Unnamed areas are drawn\nhatched, aren't tappable and say why. The shape under the finger wins over\na neighbour's 48 px disc. Send-time checks unchanged.\n\n* roborock 0.1.1b1: review fixes (reply order, drawn geometry, robot-only names, ghost areas, selection ring, dock marker, unnamed chip contrast)\n\n* roborock 0.1.1b1: taps follow the latest map proof; unnamed chips and map labels wrap without ellipsis or a lone number",
+          "released_at": "2026-12-07T20:05:30Z",
+          "built_at": "2026-12-07T20:13:01Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/77703541",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.1.0b2",
           "kind": "image",
