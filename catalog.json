@@ -6508,9 +6508,34 @@
     "road_conditions": {
       "name": "Road Conditions",
       "description": "BlackDiamondHub app: road conditions, cameras, passes and border waits for admin-managed trips",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-road-conditions/v0.2.0b2/road_conditions/static/road_conditions/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-road-conditions/v0.2.0b3/road_conditions/static/road_conditions/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-road-conditions",
       "versions": [
+        {
+          "version": "0.2.0b3",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-road_conditions@sha256:18908189b9c1b01ca9cc6d9f21e132382ff88d5a8c53a454e5146a7f16b1a0fa",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:ff04e8e0a3480c83408f8ffd81d7dd23578222f529543323175c0d9a38dbe0e3",
+          "build": "gh-47799391256.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-road-conditions/releases/download/v0.2.0b3/bdh_app_road_conditions-0.2.0b3-py3-none-any.whl",
+          "sha256": "bf7647d779de5dad1cf4d9b30eaeee93033012a111ad1c3f6d90e3348175c607",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "on_demand",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Road Conditions 0.2.0b3: keep CBP waits when officers enter the next hourly slot (#8)\n\n* CBP: a wait posted for a later hourly slot is as old as the read before it appeared\n\nOfficers sometimes enter the next slot (Sumas showed 'At 2:00 am PST' from 00:08 PST on 12-07; at 01:14 PST five of 36 ports were 45 min to 1 h 50 min ahead). Such a time was unreadable, so the US-bound wait showed Unknown for up to two hours. Now: the stated time when it isn't ahead; an unchanged entry keeps its earlier answer (so a midnight date roll never makes it newer); a new entry up to 3 h ahead is as old as the previous stored read; with no previous read, unknown. The CBP feed gets its last stored read (keeps_previous). Tests pinned to the real Sumas sample.\n\n* 0.2.0b3\n\n* CBP: an entry's age is fixed when its text first appears; unusable polls and the stated time never renew it",
+          "released_at": "2026-12-07T10:13:42Z",
+          "built_at": "2026-12-07T10:23:47Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/77430822",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.2.0b2",
           "kind": "image",
