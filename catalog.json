@@ -12,9 +12,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-announcements@sha256:ec44941495b0b5c053bfdafd6cccb0b2577b55f61b356247041cdbce2e57a037",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1c817de510214c1e5e8c7efaae8db4fad7f04f3f575086c305248eb804d3a421",
-          "build": "gh-47699307032.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-announcements@sha256:1759426b9547b48e30ccae1c27dca983518f00c8a0ec4665d980997fabd08d17",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:56c090fc99fa604f4d7ceffe02b985c838990273dcba869d2c4d9499497f4bea",
+          "build": "gh-47726362396.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-announcements/releases/download/v2.1.0b6/bdh_app_announcements-2.1.0b6-py3-none-any.whl",
           "sha256": "95f3cb20d4684bb3543d593cf25e5e1c03df1094ed37ab2d91bae0f9e708b285",
           "permissions": [
@@ -28,9 +28,9 @@
           "custom_base": false,
           "changelog": "Add the hub tile icon (2.1.0b6) (#12)\n\nSettings, the Store and What guests see draw announcements/hub/icon.svg through the catalog (blackdiamondhub/BlackDiamondHub#482). Green #5CC98A to #23794F, white megaphone at stroke 2.6; white is 2.06:1 on the top stop. A test checks the icon ships in the package and follows the tile rules.",
           "released_at": "2026-12-05T07:22:53Z",
-          "built_at": "2026-12-06T20:45:01Z",
+          "built_at": "2026-12-07T01:04:14Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/77187625",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/77248399",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -5242,9 +5242,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-inventory@sha256:0115c07708a5f4f02f1f3bbd0ff565e61ea383eecd8c184ba9fee6a826ac9d6e",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1c817de510214c1e5e8c7efaae8db4fad7f04f3f575086c305248eb804d3a421",
-          "build": "gh-47699307032.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-inventory@sha256:430ef5238cffb71f3f66f6d91d75ba449532e5a829cb2079c14ae35e90bca587",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:56c090fc99fa604f4d7ceffe02b985c838990273dcba869d2c4d9499497f4bea",
+          "build": "gh-47726362396.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-inventory/releases/download/v1.2.1b2/bdh_app_inventory-1.2.1b2-py3-none-any.whl",
           "sha256": "4429bdabd2453886ce2efb6ab63455338066484559c2595059b260b1540e1969",
           "permissions": [],
@@ -5256,9 +5256,9 @@
           "custom_base": false,
           "changelog": "Build on bdh-sdk 0.57 (1.2.1b2) (#6)\n\nRequires bdh-sdk 0.57 (the admin/guest roles), so this app's image is built on\nthe 0.57 runtime and the hub can stop translating the old owner/dashboard\nmode names. No behaviour change.",
           "released_at": "2026-12-01T23:42:18Z",
-          "built_at": "2026-12-06T20:45:37Z",
+          "built_at": "2026-12-07T01:04:12Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/77187813",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/77248393",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -5920,9 +5920,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-radiant@sha256:e0d2718f09d19e3c1562d2a8987c0867a611b2b869ed6bd8d68eec4a14f88140",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1c817de510214c1e5e8c7efaae8db4fad7f04f3f575086c305248eb804d3a421",
-          "build": "gh-47699307032.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-radiant@sha256:a4ca057198f97362fa48c59be3f774eb1fe97c358240b9d729024960c0119d03",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:56c090fc99fa604f4d7ceffe02b985c838990273dcba869d2c4d9499497f4bea",
+          "build": "gh-47726362396.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-radiant/releases/download/v2.1.0b4/bdh_app_radiant-2.1.0b4-py3-none-any.whl",
           "sha256": "713962543d2d2d3ecd401f5ae2fd591b1b1a0270ade02f32a725f1155dcb6503",
           "permissions": [
@@ -5950,9 +5950,9 @@
           "custom_base": false,
           "changelog": "Store description: plant status, not dashboard (2.1.0b4) (#12)",
           "released_at": "2026-12-05T02:09:16Z",
-          "built_at": "2026-12-06T20:44:52Z",
+          "built_at": "2026-12-07T01:04:09Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/77187590",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/77248380",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -6452,9 +6452,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-road_conditions@sha256:2436ae68c2268e45bb3b0e0a1f7c17525512ca4e1f6b573db0461fd3e2e7f6fc",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1c817de510214c1e5e8c7efaae8db4fad7f04f3f575086c305248eb804d3a421",
-          "build": "gh-47699307032.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-road_conditions@sha256:7f2ed2103c58cf4f59a8fd74457b05a6fb6d1c905aed9db44ad2e3e83dfa789a",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:56c090fc99fa604f4d7ceffe02b985c838990273dcba869d2c4d9499497f4bea",
+          "build": "gh-47726362396.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-road-conditions/releases/download/v0.1.0b2/bdh_app_road_conditions-0.1.0b2-py3-none-any.whl",
           "sha256": "c9f18b8426e21b586a0806f9a803f7223a36d97e7449257e67712ef2f3e79d8c",
           "permissions": [],
@@ -6466,9 +6466,9 @@
           "custom_base": false,
           "changelog": "0.1.0b2: camera images via the egress proxy (CONNECT); pass-card fallback (#4)\n\n* Camera images through the egress proxy (CONNECT), pass-card image fallback, 0.1.0b2\n\nApp containers on a hub have no DNS; only HTTPS_PROXY reaches the internet.\ncamproxy now tunnels with CONNECT host:443 and verifies TLS for the host when a\nproxy is set (allowlist first), keeping the public-IP-pinned direct path when\nnot. Pass-card images that fail (even before road.js runs) show Image\nunavailable. Tests: no-DNS CONNECT proxy + TLS origin, outbound audit, template\nfallback check, Selenium all-cameras-failing.\n\n* Proxy: IP-literal endpoint only, real-deadline and real-TLS-context tests, stoppable test servers",
           "released_at": "2026-12-06T03:25:24Z",
-          "built_at": "2026-12-06T20:44:04Z",
+          "built_at": "2026-12-07T01:05:42Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/77187393",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/77248789",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -7581,9 +7581,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-stays@sha256:14f6573846c5e00dc78652164c3ff6e108eb3cdbcdf48b53875da04470e6aa76",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1c817de510214c1e5e8c7efaae8db4fad7f04f3f575086c305248eb804d3a421",
-          "build": "gh-47699307032.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-stays@sha256:fd10a258390c20dd1486bd1027572f73470c31ba23d25f13412141cbe9f497f6",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:56c090fc99fa604f4d7ceffe02b985c838990273dcba869d2c4d9499497f4bea",
+          "build": "gh-47726362396.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-stays/releases/download/v3.0.0b8/bdh_app_stays-3.0.0b8-py3-none-any.whl",
           "sha256": "da4496c8642b42a743eca5b9bd34bb0a3aaae3ad6d3600fcede78071b5d5bbc9",
           "permissions": [
@@ -7604,9 +7604,9 @@
           "custom_base": false,
           "changelog": "3.0.0b8: Admin stay wording; declare and test stable stay ids (#15)\n\n* 3.0.0b8: Admin stay wording; declare and test stable stay ids\n\nStays' own bookings give the hub a stable stay id (the booking UUID); the HA-sensor source gives none. Declare that per source (homepage.STABLE_IDS) and test it against the hub's wall-screens contract (STAYS_SOURCE_WITH_IDS, stay_now). Replace 'Owner visit' copy with 'Admin stay' and say what it does for wall screens. Drop the test that relied on the retired HUB_ADMIN_STAY_USER.\n\n* Review fixes: admin_stay in assistant tools, notes copy, README; UX: Admin stay help, card 'your visit'\n\nAssistant schema and list results say admin_stay (owner still accepted as input). Notes copy says they reach the assistant. README: stable ids only matter for admin-stay sign-in. Admin stay help text per UX. Lodge card shows 'Next: your visit' for an upcoming admin stay. Tests for each.\n\n* Round 3: drop owner input alias; notes copy says only admins see them",
           "released_at": "2026-12-05T18:54:08Z",
-          "built_at": "2026-12-06T20:44:46Z",
+          "built_at": "2026-12-07T01:05:54Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/77187565",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/77248864",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -7967,9 +7967,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-sunpeaks_events@sha256:c6bfa85426ce5b53077dc12465b0072ac880ae61427be3669e05010470a1a7c5",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1c817de510214c1e5e8c7efaae8db4fad7f04f3f575086c305248eb804d3a421",
-          "build": "gh-47699307032.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-sunpeaks_events@sha256:69abfad549b3cfb4830cba4a059632b65d875c5dcbe2561cd885b818b52d3a27",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:56c090fc99fa604f4d7ceffe02b985c838990273dcba869d2c4d9499497f4bea",
+          "build": "gh-47726362396.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-sunpeaks-events/releases/download/v1.2.0b3/bdh_app_sunpeaks_events-1.2.0b3-py3-none-any.whl",
           "sha256": "cba4c844e6ef16acd706b789d3db8a9b96abfa1df44b35f928d3d5dc86c7e97a",
           "permissions": [],
@@ -7983,9 +7983,9 @@
           "custom_base": false,
           "changelog": "New hub tile icon (1.2.0b3) (#8)\n\nThe UX-approved v2 icon (blackdiamondhub/BlackDiamondHub#482): amber #E6AC3A to #B9741A, white calendar frame and rings with one centred peak, feet lowered to y 49; white is 2.03:1 on the top stop. A test checks the icon ships in the package and follows the tile rules.",
           "released_at": "2026-12-05T07:32:02Z",
-          "built_at": "2026-12-06T20:45:36Z",
+          "built_at": "2026-12-07T01:06:14Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/77187806",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/77248939",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -8322,9 +8322,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-timers@sha256:41425c16f7e3e01829909bbf810b2662287220ecdf0177510f3fd0300f4e6ace",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1c817de510214c1e5e8c7efaae8db4fad7f04f3f575086c305248eb804d3a421",
-          "build": "gh-47699307032.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-timers@sha256:9e6d2a20a9d25dcaae6f4b03d5604f04acd22f09ec17e712955ba5b1c90c7c0d",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:56c090fc99fa604f4d7ceffe02b985c838990273dcba869d2c4d9499497f4bea",
+          "build": "gh-47726362396.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-timers/releases/download/v2.2.0b1/bdh_app_timers-2.2.0b1-py3-none-any.whl",
           "sha256": "61e642cc3403a6c9e8c87dfacab97adcb0d47957e855387a889e66905f1741a5",
           "permissions": [
@@ -8339,9 +8339,9 @@
           "custom_base": false,
           "changelog": "Sleep when no timer is running (2.2.0b1) (#19)\n\n* On-demand: hold the app awake while a timer runs or rings (2.2.0b1)\n\n\n* Tick the ring on time in the hold test\n\n---------",
           "released_at": "2026-12-04T01:29:20Z",
-          "built_at": "2026-12-06T20:45:04Z",
+          "built_at": "2026-12-07T01:05:00Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/77187636",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/77248605",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -8887,9 +8887,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-voice@sha256:6700ed6366fe0787c5dd40c97f6bda837fb63a3cfb75ec59f5fda43be135748f",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:93edc06bae6a8f43674251afd4f5cde7062d111e9ce371733a8606da4bcf9457",
-          "build": "gh-47716827979.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-voice@sha256:9919d623b1720eda81eec5096b0d82c10b0d6a3f7b01aa8b21573a78805e46e3",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:56c090fc99fa604f4d7ceffe02b985c838990273dcba869d2c4d9499497f4bea",
+          "build": "gh-47726362396.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-voice/releases/download/v0.3.0b17/bdh_app_voice-0.3.0b17-py3-none-any.whl",
           "sha256": "770b68b1375135501b53c41b10c31328d70f3ddae98801302bab9d3d94557425",
           "permissions": [
@@ -8906,9 +8906,9 @@
           "custom_base": false,
           "changelog": "voice 0.3.0b17: hub time zone, site facts, end reasons, wake-word status UI (#40)\n\n* Assistant: local time in the hub's time zone, not a fixed UTC-7 (#27)\n\nThe assistant told the model the time at a hard-coded UTC-7, an hour off at\nMercer Island (America/Los_Angeles, UTC-8) in winter. voice/localtime.py now\ngives the hub's zone (Settings > Location via bdh_sdk.location, then the\nBDH_TIME_ZONE the hub passed at install, then UTC), logs a missing or unknown\nzone once and never raises. The assistant looks it up off the event loop at\nconversation start and names the zone in the instructions; the Settings pages\nuse the same helper.\n\nTests: both sites' zones summer and winter, LA spring-forward and fall-back,\nmissing/unknown/garbage zones, broker errors, an unusable default, and a source\nscan that fails on fixed-offset timezone(...) or naive local clocks.\n\n* Assistant: site name and place from the hub, never hard-coded (#35)\n\nThe instructions said Black Diamond Lodge in Sun Peaks at every site. They now\nname the site from the hub's brand (BDH_HUB_BRAND, bdh_sdk.branding) and its\nplace from Settings > Location (bdh_sdk.location), looked up off the event loop.\nName only, place only ('a home in ...') or neither ('the home') all work; a\nmissing fact is logged once and nothing raises. The SDK's default brand name is\nthe product, not a site, so it counts as missing.\n\nTests: both sites, never naming the other site, each fallback, broker and brand\nerrors, and a scan of app code/templates/static that fails on any site name or\nplace (with a test that it catches the old text).\n\n* Plain-word end reasons on the clips, Conversations and conversation pages (#31)\n\nOne label map (views.END_REASONS, end_label) turns every stored end reason into\nthe words in the UX design, used by the clips Woke cell, the Conversations Ended\ncolumn and a conversation's Ended line. An unknown code shows as 'other' and is\nlogged once, never printed. session_ended reads 'hub ended it' (lead ruling).\n\ntest_end_reasons scans the writers (assistant, listen, conversations) for every\ncode they can store and fails on one without a label, proves the scan catches a\nnew code, renders the three pages with one row per code and checks they show\nonly the labels, and checks no template reads end_reason directly. The browser\nfixtures used a made-up 'model' code; they now use 'done'.\n\n* Status and Conversations: one card per row on phones (#36)\n\nOn a 390 px phone the Screens listening table was 409 px and the detections\ntable 385 px in a 340 px card, so Mic level and Play were cut off. Up to 760 px\n(the hub's settings phone layout) each row is now a card with labelled values;\nPlay sits beside the time with a 48 px target. Display names stop with an\nellipsis, the whole name in the tooltip, so they never widen a table; the kiosk\nversion and mic level don't break inside.\n\nThe Conversations table had the same fault (Ended and Record cut off at 390 px):\nit gets the same card layout, the start time a 48 px link.\n\nStatusPageBrowserTests: on phones, portrait and landscape (320-390 wide, 360-390\ntall), and across the width sweep (601-1920, 125% and 150% zoom), nothing in a\ncard on Status or Conversations goes past it, no table is wider than its card,\nthe page doesn't scroll sideways, words stay whole and Play is at least 48 px\ntall on phones. Also screenshots of Status, clips and Conversations for bdh-ux\n(VD_SHOTS).\n\n* Conversations on phones: screen and mode on one line, \"lobby · guest\" (#36)\n\n* Every control at least 48 px at every size, the wall touch screen included (#36)\n\nThe 1920x1080 view is the wall's touch screen, so the touch-target rule holds at\nevery size, not just on phones. Play on the Status page is 48 px tall and 96 px\nwide at every width. The Conversations start-time link and the back buttons on\nConversations, a conversation and Clips (the hub's .hst-btn is 44 px) are now\n48 px.\n\nThe fits check now measures every link, button and field on the page, not just\nPlay, and does so at every size: phones, the 601-1920 sweep and 125%/150% zoom.\nIt also opens one conversation at 390x844, 844x390 and 1920x1080.\n\n* voice 0.3.0b17\n\n* Assistant: with no site name or place, it is at \"a home\", not \"the home\" (#35)\n\n* One bounded, off-loop read of the hub's Location per conversation (#27 review)\n\nA conversation read the Location twice (zone, then place), each a broker\ncall that can take 30 s on retries, and waited for both: the session\ncould reach max_seconds before it started. sitefacts.lookup() now reads it\nonce in a single worker, waits at most LOOKUP_SECONDS (2 s), shares the\nread in flight with other wakes and falls back to the last good read,\nthen the installed zone and the site name alone.\n\nThe default-zone failure is logged by exception kind, so it is logged\nonce rather than once per message.\n\n* End reason scan: find reasons passed by keyword (#31 review)\n\nreason= to end()/stop() and any end_reason= keyword were missed.\n\n* Phone cards on fixed lines, screens named with their IPs, accent links, whole pairs, 48x48 targets (#36 UX and review)\n\nUX 1-5 and review R3-R5: grid cards with fixed lines; detections show the\nscreen's IP, long unbroken names stop with an ellipsis instead of overflowing;\nstart-time links in the accent colour with a chevron on phones; number/unit,\ntime-zone and date pairs never split; 'App' replaces 'Kiosk' on Status; no\nstray comma before 'in progress'. The touch check is 48x48 in both dimensions\non Status, Clips, Conversations (both pages) and one conversation at phone,\nlandscape, laptop and wall sizes; the hub's shared .hst-btn (44 px) is reported\napart, not failed.\n\n* A conversation's page in plain words; no 'Kiosk' anywhere (#36)\n\n'1 reply'/'1 tool call' singular; the Gateway session row is gone; tool calls\nread as sentences ('Ended the conversation', 'Used fireplace on (level 3)')\ninstead of raw calls; no glyphs the wall font lacks. A source scan fails on any\nshown 'Kiosk' and proves it catches the old Status header.\n\n* Conversations: show the screen's name on phone cards, no empty line under it on the wall (#36)\n\nThe table's max-width: 0 (which cuts long names at the column width) outranked\nthe phone reset, squeezing the name to 0 px ('Screen: · guest'); the <br> after\nthe block name left an empty line on the wall. The cards test now fails if the\nname is under 20 px wide or sits apart from its mode.\n\n* Conversation page: tool results in plain words, raw text only in Details for support (#36)\n\nRuling on Q6: a tool call that worked shows only its plain line, never the raw result. One that\nfailed shows a red note with an X icon and plain words (\"Didn't work: the hub said no\"), then a\nclosed \"Details for support\" (48 px toggle, its own chevron) holding the raw name/args/error.\nErrors the assistant writes map to words (TOOL_TROUBLE); an unknown one reads \"Didn't work\" and\nis logged.\n\nTests (fail on 1194f67): success hides the raw result; failure reads in plain words with Details\nclosed and a chevron; every error string assistant.py writes has words (source scan); an unknown\nerror reads \"Didn't work\" and is logged. test_plain_words_only ignores the Details text, which\nthe ruling allows.\n\n* Status, Clips, Conversations: UX round 3 and review items (#36, #27)\n\nUX (#36):\n- Clips name cell: the name alone on line 1, cut with \"…\" at the cell's edge (no separator after\n  it); \"IP · word\" under it on phones; one line when the IP is the name. In the table (card at\n  most 898 px, the wall's too) \"IP · word\" on one line squeezed \"Then you said\" until its words\n  split, so there IP and word have a line each, no separator.\n- Status phone detection cards: a dim \"No clip\" in Play's slot; Score and Play/No clip share\n  one right edge on every card.\n- Phone \"Connected since\": a no-break space after the date's comma.\n\nReview (#27):\n- R1: Conversation cards at 320 px: the screen has its own line, so \"lobby\" is never squeezed\n  by admin or no gateway; the mode stays in its field.\n- R2: a valid 31-letter app version is cut with \"…\" (tooltip whole); the time keeps its width\n  (fit-content column, min-content floor); the long screen name spanning the card can't widen it.\n- R3: the touch check sets apart only the known 44 px shared .hst-btn height, never a width; the\n  pager's presence is checked on its own, so the test holds once SDK 0.65 makes it 48 px; a\n  probe proves a narrow shared-class link fails. The Details toggle is measured too.\n\nTests: conversation cards at 320 and 360 with guest, admin and no gateway; cells' text inside\ntheir grid cell; a long-version fixture; test_status_cards_line_up (score edge, No clip, since\non one line, version cut); the word checks flag a word after a line ending in \"·\". Screenshots\nadd a conversation with a working and a failed tool call, Details closed and open.\n\n* voice#27 review: a conversation page never logs a tool's raw error text\n\ntool_trouble logged error[:80] on every page view, copying guest data from a\ntool's own error into the app log. It now logs only the tool name (sanitised)\nand the error length; the raw text stays in Details for support (admins only).\nTest: a failed call with a sentinel in its error; the sentinel is on the page\n(in Details) and nowhere in the captured logs (fails on 9530de4).\n\n* voice#36 UX: the version is never cut, labels never wrap; the failure note is one tinted box\n\nStatus: the app version shows whole (no ellipsis or tooltip). At 1920 it may take\na second line, breaking only after + or - (<wbr>); otherwise overflow-wrap. On\nphones App and Connected since get a line each and labels are nowrap.\nConversation: a failed tool's words and Details for support sit in one red-tint\npadded box.\nTests (fail on 9530de4): test_the_version_is_whole_and_labels_never_wrap (phones,\n1280, 1920: full LONG_VERSION visible, no cut, breaks only after +/-, no label\nwraps); test_a_failed_tool_is_one_tinted_note (390/1920: tinted, padded, words\nthen Details inside, toggle >= 48 px); the unit test checks the note markup.\n\n* voice#36 review: a long unbroken version segment no longer widens the Status table\n\noverflow-wrap: break-word left the auto-layout table's min-content at the longest\nsegment, so a valid 1.2.3+WWWWWWWWWWWWWWWWWWWWWWWWWW made an 810 px table in a\n703 px card at 761 px. The version is now overflow-wrap: anywhere: still whole,\n<wbr> after + and - preferred, and a long segment wraps instead of widening the table.\nTests: the width sweep (601-1920, zoom 125/150) and the phone test add two screens\nwith valid 32-letter versions that have one long segment, assert each table is no\nwider than its card and every version is shown whole (the sweep fails on 3ef5784).",
           "released_at": "2026-12-06T23:24:56Z",
-          "built_at": "2026-12-06T23:35:51Z",
+          "built_at": "2026-12-07T01:05:22Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/77222922",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/77248707",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -9783,9 +9783,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-weather@sha256:48a070a4bbcf482d6dc19a7288a0c8367f2b5c8080ee97b9c983dd8ccbdf72ad",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1c817de510214c1e5e8c7efaae8db4fad7f04f3f575086c305248eb804d3a421",
-          "build": "gh-47699307032.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-weather@sha256:f2b809ee6a5f5a0e1d77dc8f9e66fd1d19ed8982735897f5970b20e9cb296647",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:56c090fc99fa604f4d7ceffe02b985c838990273dcba869d2c4d9499497f4bea",
+          "build": "gh-47726362396.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-weather/releases/download/v2.1.0b4/bdh_app_weather-2.1.0b4-py3-none-any.whl",
           "sha256": "a963eb4efb994b3f8e392e7507db4d31a9975842d207cdeaf349c0cb7b1d7b9f",
           "permissions": [],
@@ -9799,9 +9799,9 @@
           "custom_base": false,
           "changelog": "Fetch forecast, air quality and alerts in parallel (2.1.0b4) (#18)\n\nAfter a wake nothing is cached, and the page waited on the forecast, then\nair quality, then each alert source in turn. They now run at the same time,\nso the page still shows only fresh data but loads in the time of the\nslowest call. The homepage status hook does the same.",
           "released_at": "2026-12-03T23:27:24Z",
-          "built_at": "2026-12-06T20:44:57Z",
+          "built_at": "2026-12-07T01:04:54Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/77187609",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/77248576",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
