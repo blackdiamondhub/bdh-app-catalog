@@ -80,6 +80,7 @@ DEFAULT_NAME_OK = {
     "pagliacci": "Pagliacci",
     "restaurants": "Restaurants",
     "road_conditions": "Road Conditions",
+    "roborock": "Roborock",
     "sentinel": "Sentinel",
     "shuttle": "Shuttle",
     "speakers": "Speakers",
