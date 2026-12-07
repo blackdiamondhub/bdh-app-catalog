@@ -31,8 +31,6 @@ esac
 exit 0
 """
 LOCK_CHECK = """import os, sys
-if "--digest-out" in sys.argv:
-    open(sys.argv[sys.argv.index("--digest-out") + 1], "w").write("sha256:" + "a" * 64 + "\\n")
 sys.exit(int(os.environ.get("LC_RC", "0")))
 """
 
@@ -158,8 +156,6 @@ class StepTests(unittest.TestCase):
                 self.assertEqual(self.scanned(), [lock, "weather", mode, "promote"] if scanned else None)
                 if lc == 4 and mode == "warn":
                     self.assertIn("audit unavailable", out)
-                # The digest it checked is handed to the PR step, whatever the outcome.
-                self.assertEqual((self.tmp / "rt" / "audited-digest").read_text(), f"sha256:{'a' * 64}\n")
 
     def test_promote_a_failed_registry_login_is_not_fatal_in_warn_mode(self):
         self.scanner()
@@ -182,11 +178,27 @@ class WiringTests(unittest.TestCase):
         order = step_order("promote.yml")
         self.assertLess(order.index("Audit the candidate's own lock"), order.index("Open the promotion PR"))
 
-    def test_the_promotion_records_the_digest_it_audited(self):
-        audit, pr = step("promote.yml", "Audit the candidate's own lock"), step("promote.yml", "Open the promotion PR")
-        self.assertIn('--digest-out "$RUNNER_TEMP/audited-digest"', audit)
-        self.assertIn('audited=$(cat "$RUNNER_TEMP/audited-digest")', pr)
-        self.assertIn('scripts/promote.py "$APP" "$VERSION" --audited-digest "$audited"', pr)
+    def test_the_required_check_re_audits_promotions(self):
+        # validate.yml's one job is the required check; the re-audit runs in it,
+        # after the catalog is validated (and logged in to ghcr.io), on the base.
+        order = step_order("validate.yml")
+        self.assertLess(order.index("Base catalog"), order.index("Re-audit promotions"))
+        self.assertLess(order.index("Validate catalog.json"), order.index("Re-audit promotions"))
+        self.assertIn("docker login ghcr.io", step("validate.yml", "Validate catalog.json"))
+        run = step("validate.yml", "Re-audit promotions")
+        self.assertIn('python scripts/promotion_gate.py catalog.json --base "$RUNNER_TEMP/base.json" --sdk .sdk '
+                      '--mode "$AUDIT_MODE"', run)
+        text = (WF / "validate.yml").read_text()
+        self.assertEqual(text.count("\n  validate:\n"), 1)
+        self.assertIn("ref: v0", text)
+
+    def test_one_audit_mode_everywhere(self):
+        modes = {}
+        for wf in ("build.yml", "promote.yml", "validate.yml"):
+            lines = [l.strip() for l in (WF / wf).read_text().splitlines() if l.strip().startswith("AUDIT_MODE:")]
+            self.assertEqual(len(lines), 1, wf)
+            modes[wf] = lines[0].split(":", 1)[1].strip()
+        self.assertEqual(len(set(modes.values())), 1, modes)
 
     def test_the_report_is_bounded_and_always_uploaded(self):
         text = (WF / "audit-report.yml").read_text()
@@ -200,7 +212,8 @@ class WiringTests(unittest.TestCase):
     def test_steps_run_under_errexit(self):
         for workflow, name in [("build.yml", "Dependency audit"), ("build.yml", "Lock kept in the image"),
                                ("promote.yml", "Audit the candidate's own lock"),
-                               ("audit-report.yml", "Audit every app")]:
+                               ("audit-report.yml", "Audit every app"),
+                               ("validate.yml", "Re-audit promotions")]:
             with self.subTest(step=name):
                 self.assertTrue(step(workflow, name).startswith("set -euo pipefail\n"))
 

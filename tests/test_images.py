@@ -280,9 +280,7 @@ class ChannelTest(unittest.TestCase):
         catalog = copy.deepcopy(base)
         promote.promote(catalog, "demo", "v2.1.0b1")
         entry = catalog["apps"]["demo"]["versions"][0]
-        # Same build; it also records the digest the promotion audited (#476).
-        self.assertEqual(entry, {**self.beta(), "channel": "stable",
-                                 "promoted_digest": bc.digest(self.beta()["image"])})
+        self.assertEqual(entry, {**self.beta(), "channel": "stable"})
         self.assertEqual(valid(catalog) + validate.check_immutable(catalog, base)
                          + validate.check_pr(catalog, base), [])
         for args in (("demo", "2.1.0b1"), ("demo", "2.0.0"), ("demo", "9.9.9"), ("nope", "2.1.0b1")):

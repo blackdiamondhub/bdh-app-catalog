@@ -287,13 +287,6 @@ class LockCheckTest(unittest.TestCase):
             code = lock_check.main(["demo", "v2.0.0b1", "-o", str(Path(tmp) / "l"), "--catalog", str(path)],
                                    run=FakeDocker({lock_check.LOCK_PATH: self.LOCK}))
             self.assertEqual(code, 0)
-            # --digest-out: the digest promote.py records as promoted_digest, whatever the outcome.
-            for docker in (FakeDocker({lock_check.LOCK_PATH: self.LOCK}), FakeDocker(pull_ok=False)):
-                out = Path(tmp) / "digest"
-                out.unlink(missing_ok=True)
-                lock_check.main(["demo", "2.0.0b1", "-o", str(Path(tmp) / "l"), "--catalog", str(path),
-                                 "--digest-out", str(out)], run=docker)
-                self.assertEqual(out.read_text(), f"sha256:{'a' * 64}\n")
             with self.assertRaises(SystemExit):
                 lock_check.main(["demo", "9.9", "-o", "x", "--catalog", str(path)], run=FakeDocker())
 

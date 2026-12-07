@@ -13,10 +13,9 @@ build; the image digest can't).
 An entry without ``lock_sha256`` has nothing authenticated to compare with,
 so its image isn't touched at all.
 
-``--digest-out FILE`` writes the digest of the entry this checked
-(``sha256:...``), whatever the outcome; promote.py records it in the entry
-as ``promoted_digest`` and validate.py fails the promotion if the entry's
-image is any other digest by the time it merges.
+promote.yml runs this before it opens the PR, and validate.yml (the
+required check) runs it again through promotion_gate.py on the merged
+head's exact digest.
 
 Exit codes: 0 the lock is the one recorded; 1 a verified mismatch (the
 image's copy differs from ``lock_sha256``, or the image has no copy although
@@ -100,11 +99,8 @@ def main(argv=None, run=subprocess.run):
     p.add_argument("version")
     p.add_argument("-o", "--output", required=True)
     p.add_argument("--catalog", default=str(bc.CATALOG))
-    p.add_argument("--digest-out", help="write the checked entry's image digest here (promote.py records it)")
     args = p.parse_args(argv)
     entry = find_entry(bc.load_catalog(args.catalog), args.app_id, args.version)
-    if args.digest_out:
-        Path(args.digest_out).write_text(bc.digest(entry["image"]) + "\n")
     code, message = check(entry, args.output, run=run)
     print(f"{args.app_id} {entry['version']} ({bc.digest(entry['image'])}): {message}")
     return code

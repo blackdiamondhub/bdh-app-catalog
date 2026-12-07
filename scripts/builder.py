@@ -47,7 +47,7 @@ import registry  # noqa: E402
 
 HUB_API = 2
 APP_CONFIG = "bdh-app.json"
-ENTRY_KEYS = ("version", "kind", "channel", "promoted_digest", "hub_api", "image", "base", "build", "wheel_url", "sha256",
+ENTRY_KEYS = ("version", "kind", "channel", "hub_api", "image", "base", "build", "wheel_url", "sha256",
               "permissions", "network", "lifecycle", "memory_mb", "companions", "provides",
               "custom_base", "changelog", "released_at", "built_at", "attestation", "lock_sha256", "yanked")
 
