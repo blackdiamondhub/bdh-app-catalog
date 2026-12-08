@@ -5805,9 +5805,38 @@
     },
     "petkit": {
       "name": "PETKIT",
-      "description": "PETKIT feeders for BlackDiamondHub",
+      "description": "PetKit feeders for BlackDiamondHub, as a hub connector",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-petkit/v0.3.0b1/petkit/static/petkit/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-petkit",
       "versions": [
+        {
+          "version": "0.3.0b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-petkit@sha256:682a8f36f21285aace9ef6ceba16895dc4ffc9cf2c23a0c376fc4f304224596c",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:55c167f70f14999438d479941faeeb03dff8da96c31ce7eddbe9b20298398b9f",
+          "build": "gh-48052438721.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-petkit/releases/download/v0.3.0b1/bdh_app_petkit-0.3.0b1-py3-none-any.whl",
+          "sha256": "9a3507c2d451b4b5637e80f877f37ea41728247ce51f4900f542ee9ac357bb35",
+          "permissions": [
+            "appliances.register",
+            "appliances.report"
+          ],
+          "network": "outbound",
+          "lifecycle": "always",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "PetKit 0.3.0b1: appliance model (M5) (#13)\n\n* PetKit 0.3.0b1: a hub connector on the appliance model (M5)\n\n- Feeders are proposed to the hub (pet_feeder/1, extended as petkit.feeder/1);\n  an admin connects each one. Readings show before that; nothing is sent.\n- Feeds and schedule saves go through the hub's confirm sheet and limits, then\n  connector.execute -> connector/write.py, the only vendor-write module.\n- Restart-safe per-feeder cooldown (sqlite gate), identity pinned to\n  account:device:serial, one transport attempt, \"Fed\" only on a matching record.\n- The app's own confirm page, drafts and service layer are gone; migration 0003\n  cancels open drafts. Voice is read-only in this beta.\n- Tests: connector harness (FakeAppliances + ExecuteHarness), views, migration,\n  Playwright page tests with a width sweep for admin and guest.\n- bdh-sdk >=0.66.0b2; CI pins sdk_ref v0.66.0b2.\n\n* petkit: PluginSpec.connector is petkit.connector.write\n\nconnector/__init__.py is import-free, as SDK 0.66.0b3 lint requires for a\nhub-loaded file. The runtime imports spec.connector and takes its execute;\nthe source-guard test checks that.\n\n* petkit: account and send-by checked at the write\n\nAfter the permit, the feed and schedule writes re-read the saved account and\ncheck the command's send_by right at the write. A changed, signed-out or\nunreadable account, or a passed deadline, sends nothing: the cooldown is\nreleased and the command ends uncertain with zero writes. A new password\nfor the same account still feeds.\n\n* ci: build against bdh-sdk v0.66.0b3\n\n* petkit: one send gate at the transport for every physical write\n\nThe feed and the schedule save each pass a per-operation SendGate inside\nSingleAttemptRequest, at the moment the POST is issued, after any session\nrefresh or relogin. The gate re-checks the account and send_by (NotSent: no\nbytes go out), then sets post_started. Physical writes don't follow\nredirects; a 3xx is uncertain, sent once. A write without an armed gate\nnever leaves.\n\nThe cooldown is released if and only if post_started is False, in the\noperation's own finally on the cloud loop, so the bridge's timeout\ncancelling it mid account-read releases too.\n\nTests run the real cloud.feed/save_plan, client and aiohttp against a\nloopback PetKit: relogin crossing send_by or an account change (zero POSTs,\nreleased), outer timeout before/after the POST, 307/308 (one POST,\nuncertain), plus negative controls.\n\n* petkit 0.3.0: UX result copy per command, result on the issuing tab, held controls\n\n- Result line under the control that sent the command: feed on Today, schedule/pause at the\n  top of the Schedule list. Bold state word + detail; icon per tone; Not sent red, Not\n  confirmed amber, pending neutral with spinner; amber/red clear after 10 s.\n- views.words(kind, state, reason, ...) picks copy per command (feed, meal_save, meal_remove,\n  pause, resume); the page passes kind + validated context on the status URL.\n- Feed button keeps \"Feed N portion(s)\"; the reason goes on an amber line above it; cooldown\n  and limit count down live and the button re-enables itself.\n- Controls held while pending; the page keeps the last reported state until the answer.\n- Offline result switches the badge to Offline.\n- Pause/Resume layout: outline Resume day, Paused chip, dimmed rows, \"Paused today\".\n- Settings path \"Settings → Apps → PetKit\"; guests get one guest line, never admin steps.\n- release.yml: pin app-release.yml to v0.66.0b3 (4aa9511) until a stable SDK has bdh-sdk #129.\n- Tests: command x state x reason matrix, exact UX copy, browser tests for issuing tab,\n  held controls, 10 s clear, offline badge, sheet rate limits, guest wording.\n\n* petkit 0.3.0: UX final copy, role-worded 503, polling gives up as Not confirmed\n\nUX a94590c2 final copy:\n- failed: per-command red word + \"The feeder couldn't do it. Try again.\"\n- superseded: grey \"Replaced\" + \"A newer request took its place.\", fa-circle-info.\n- Policy refusal: red \"Not sent\"; guests \"Not allowed from here.\", admins also\n  \"Check PetKit's permissions in Settings → Apps → PetKit.\"\n- Too soon / limit results carry the time when the page knows it (\"Try again in m:ss.\" /\n  \"Try again at h:mm AM\"); the hub's fallback lines otherwise.\n- Sheet timeout reads like the hub's not-confirmed line for that command (one table,\n  views.UNCONFIRMED, handed to the page with json_script).\n- The amber reason line hides while the result under the button gives the same reason\n  (offline, busy, too soon, limit) and returns when the result clears.\n\neb5eb3eb follow-ups:\n- A state 503 tells guests \"Feeding isn't available here right now.\"; admins get the reason.\n- When status polling runs out without a final answer: amber Not confirmed, controls back,\n  nothing re-sent.\n\nTests: copy strings (failed, superseded, policy by role, fallbacks, sheet timeout), only\npolicy refusals name Settings and only to admins, the page's not-confirmed table matches\nthe views, 503 by role, amber-line visibility for the four reasons, polling exhaustion\n(feed and pause; zero extra sends), and a removed meal leaves only once Removed is seen\n(with a refused negative control).",
+          "released_at": "2026-12-08T11:41:09Z",
+          "built_at": "2026-12-08T12:05:17Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/78051740",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.2.0",
           "kind": "image",
