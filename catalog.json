@@ -6985,9 +6985,36 @@
     "roborock": {
       "name": "Roborock",
       "description": "BlackDiamondHub app: Roborock robot vacuum (local control)",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-roborock/v0.3.1b1/bdh_roborock/static/roborock/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-roborock/v0.4.0b1/bdh_roborock/static/roborock/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-roborock",
       "versions": [
+        {
+          "version": "0.4.0b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-roborock@sha256:7a5976e86c640dcdce0a0afb206e33a44682852fb2443ad88947721722de9978",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:cbd40e139286383c4ad8860a71453c87a6cbd45b9849e4e62d3815c318a3cea4",
+          "build": "gh-48147969591.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-roborock/releases/download/v0.4.0b1/bdh_app_roborock-0.4.0b1-py3-none-any.whl",
+          "sha256": "fdc32fa7bb33286b826edbc6c6e3e67737fb431378817b5525a9e9f2c7d55104",
+          "permissions": [
+            "notify.phone"
+          ],
+          "network": "lan",
+          "lifecycle": "on_demand",
+          "memory_mb": 192,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "0.4.0b1: History tab (#15) (#17)\n\n* WIP #15: run path parsing, Run/Sent models\n\n* WIP #15: history store, job, labels, endpoints\n\n* WIP #15: tabs, history.js, db hop, test_runs (tests not green yet)\n\n* History: routine-list info log, test fixes, selenium History tests, 0.4.0b1\n\n* History: chip pills, phone card width, units never wrap, rail-aware job chips; History selenium with width sweep\n\n* History: bounded refresh, link at start, map retries, prune old links, Routine identity; UX fixes\n\nR1 catch_up and replay fit the 120 s budget; the page stops polling at 130 s.\nR2 the link is minted at connection start under the account lock (0.3.x upgrades write rows before any tab open; one link when starts race).\nR3 a failed map read is one of three tries; a reply with no map gives up at once; no map is asked for twice in one refresh.\nR4 rows of an old link or robot go at the next prune.\nR5 Routines are matched by scene, not name; start code 1 gets the generic label.\nUX: Updated always shown (amber only after a failed refresh), 48 px Try again, fixed run-map marker sizes, newest run open at >=1280, Clean icon parity, History button height.\n\n* History: connecting and the summary share one 20 s deadline\n\nPast it the job ends in error (the tab shows its error state); nothing retries until the next open or Refresh.",
+          "released_at": "2026-12-08T19:48:52Z",
+          "built_at": "2026-12-08T19:59:45Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/78274496",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.3.1b1",
           "kind": "image",
