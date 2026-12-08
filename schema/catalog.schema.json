@@ -158,7 +158,7 @@
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "pattern": "^(ha\\.read:[a-z0-9_*]+(\\.[a-z0-9_*]+)?|ha\\.call:[a-z0-9_]+\\.([a-z0-9_]+|\\*)|events\\.(publish|subscribe):[A-Za-z0-9_./*#+-]+|alerts|speakers|media|displays\\.read|stays\\.read|ha\\.ws|tools|assistant\\.control|notify\\.phone|prefs\\.read|appliances\\.report|reads:[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+/[0-9]+)$"
+            "pattern": "^(ha\\.read:[a-z0-9_*]+(\\.[a-z0-9_*]+)?|ha\\.call:[a-z0-9_]+\\.([a-z0-9_]+|\\*)|events\\.(publish|subscribe):[A-Za-z0-9_./*#+-]+|alerts|speakers|media|displays\\.read|stays\\.read|ha\\.ws|tools|assistant\\.control|notify\\.phone|prefs\\.read|appliances\\.report|appliances\\.register|appliances\\.(read|history):([a-z][a-z0-9_]{0,39}(\\.[a-z][a-z0-9_]{0,39})?/[1-9][0-9]{0,3}|\\*)|appliances\\.control:[a-z][a-z0-9_]{0,39}(\\.[a-z][a-z0-9_]{0,39})?/[1-9][0-9]{0,3}(\\.([a-z][a-z0-9_]{0,39}|\\*))?|reads:[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+/[0-9]+)$"
           }
         },
         "network": {
@@ -316,7 +316,7 @@
           "uniqueItems": true,
           "items": {
             "type": "string",
-            "pattern": "^(ha\\.read:[a-z0-9_*]+(\\.[a-z0-9_*]+)?|ha\\.call:[a-z0-9_]+\\.([a-z0-9_]+|\\*)|events\\.(publish|subscribe):[A-Za-z0-9_./*#+-]+|alerts|speakers|media|displays\\.read|stays\\.read|ha\\.ws|tools|assistant\\.control|notify\\.phone|prefs\\.read|appliances\\.report|reads:[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+/[0-9]+)$"
+            "pattern": "^(ha\\.read:[a-z0-9_*]+(\\.[a-z0-9_*]+)?|ha\\.call:[a-z0-9_]+\\.([a-z0-9_]+|\\*)|events\\.(publish|subscribe):[A-Za-z0-9_./*#+-]+|alerts|speakers|media|displays\\.read|stays\\.read|ha\\.ws|tools|assistant\\.control|notify\\.phone|prefs\\.read|appliances\\.report|appliances\\.register|appliances\\.(read|history):([a-z][a-z0-9_]{0,39}(\\.[a-z][a-z0-9_]{0,39})?/[1-9][0-9]{0,3}|\\*)|appliances\\.control:[a-z][a-z0-9_]{0,39}(\\.[a-z][a-z0-9_]{0,39})?/[1-9][0-9]{0,3}(\\.([a-z][a-z0-9_]{0,39}|\\*))?|reads:[a-z][a-z0-9_]*(\\.[a-z0-9_]+)+/[0-9]+)$"
           }
         },
         "network": {
