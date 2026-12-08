@@ -4956,6 +4956,39 @@
         }
       ]
     },
+    "home_appliances": {
+      "name": "Appliances",
+      "description": "BlackDiamondHub app: your appliances (heat pumps, water heater, lights, pet feeder) at a glance",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-appliances/v0.1.0b1/home_appliances/static/home_appliances/hub/icon.svg",
+      "repo": "blackdiamondhub/bdh-app-appliances",
+      "versions": [
+        {
+          "version": "0.1.0b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-home_appliances@sha256:bf572558d4f51441ac65847ba06402f1e2f4f467c2c3746cc4fb08cd5f2352cd",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:8431f4a7801248a9a72669f975db61c24f9d4252d949352d185f5fd7765ea18d",
+          "build": "gh-47969440720.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-appliances/releases/download/v0.1.0b1/bdh_app_appliances-0.1.0b1-py3-none-any.whl",
+          "sha256": "33a6307cc473d70e0fd2959ee9e7461d050cb91d749fc3a1ef21f311aad59aa1",
+          "permissions": [],
+          "network": "none",
+          "lifecycle": "on_demand",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Scaffold home_appliances (bdh_sdk.scaffold 0.66.0b2)",
+          "released_at": "2026-12-07T18:05:38Z",
+          "built_at": "2026-12-08T02:17:59Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/77846874",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        }
+      ]
+    },
     "hub_calendar": {
       "name": "Calendar",
       "description": "A family calendar merging iCal feeds with events added on the hub",
