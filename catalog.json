@@ -4269,8 +4269,37 @@
     "gemstone": {
       "name": "Gemstone",
       "description": "Play, design and set up Gemstone Lights",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-gemstone/v0.3.0b1/gemstone/static/gemstone/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-gemstone",
       "versions": [
+        {
+          "version": "0.3.0b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-gemstone@sha256:4a738a78889bddf8a00e1df6dacf6795caa55d73c1195a8b5798056a1427c2ac",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:55c167f70f14999438d479941faeeb03dff8da96c31ce7eddbe9b20298398b9f",
+          "build": "gh-48056650383.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-gemstone/releases/download/v0.3.0b1/bdh_app_gemstone-0.3.0b1-py3-none-any.whl",
+          "sha256": "3e48d3b99e1311ddceb19e5f3935d579417392991b12fc005ea325e24f9c9bfc",
+          "permissions": [
+            "appliances.register",
+            "appliances.report"
+          ],
+          "network": "outbound",
+          "lifecycle": "always",
+          "memory_mb": 160,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "ci: pin the release workflow to bdh-sdk v0.66.0b3 (betas lock on hub-api-N-beta) (#32)",
+          "released_at": "2026-12-08T11:26:41Z",
+          "built_at": "2026-12-08T12:10:43Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/78053683",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.2.0b3",
           "kind": "image",
