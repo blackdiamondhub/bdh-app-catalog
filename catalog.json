@@ -278,9 +278,41 @@
     "cameras": {
       "name": "Cameras",
       "description": "Live camera feeds via go2rtc and UniFi Protect",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b23/cameras/static/cameras/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b24/cameras/static/cameras/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-cameras",
       "versions": [
+        {
+          "version": "2.8.0b24",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-cameras@sha256:a71e963324b0dd323ed3d49733f4f663e85cab4676a57bd11c7a8d46c4e145a1",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:55c167f70f14999438d479941faeeb03dff8da96c31ce7eddbe9b20298398b9f",
+          "build": "gh-48090052825.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-cameras/releases/download/v2.8.0b24/bdh_app_cameras-2.8.0b24-py3-none-any.whl",
+          "sha256": "59281ed33b3c48c26c36377e8b9c71e73b67ae2ce6c6816e53273fdc0a2e5565",
+          "permissions": [
+            "alerts",
+            "events.subscribe:+/state/#",
+            "ha.read:*"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 192,
+          "companions": [
+            "go2rtc",
+            "aec"
+          ],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Popups retry survives any error (2.8.0b24) (#135)\n\n* popups: no error ends the subscribe retry\n\n_retry had try/finally with no except: anything but the settings read\nfailing (events.subscribe raising, say a BrokerError while the hub\nrestarts, or close_old_connections) ended the thread, and pop-ups stayed off\nuntil the next settings save or app restart.\n\n- _retry calls _guarded_attempt() -> _attempt(); anything raised is logged by\n  type only and the next attempt waits the usual doubling backoff.\n- close_old_connections failing never turns a done attempt into a retry.\n- _subscribe undoes a pass that fails part way and returns False, so a\n  retry never subscribes a topic twice, and start() falls back to the retry\n  instead of raising.\n- Settings-read failures are logged by type only.\n\nClass test: every call in an attempt (settings read, targets, subscribe,\nthe whole pass, closing connections) raising in turn and all at once keeps\nretrying with backoff until pop-ups are back, subscribed exactly once; a\npart-way failure leaves nothing half subscribed; negative control (the bare\nattempt kills the thread); log by type only.\n\n* Cameras 2.8.0b24: pop-ups keep retrying after any error\n\n* Guard start() and reload() too; keep local registration apart (review round 1)\n\n- start() (and so reload() on a settings save) runs its first attempt through\n  the same guard as the retry thread and falls back to the retry.\n- events.subscribe is local (the SDK retries the hub side itself): a trigger\n  it refuses is skipped and logged, not retried, so no trigger gets a second\n  handler. Only the settings read (the hub call) is retried.\n- Tests go through start() and reload(), fire one event per trigger and assert\n  exactly one handler call each, and none after stop().",
+          "released_at": "2026-12-08T15:06:45Z",
+          "built_at": "2026-12-08T15:11:32Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/78136242",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.8.0b23",
           "kind": "image",
