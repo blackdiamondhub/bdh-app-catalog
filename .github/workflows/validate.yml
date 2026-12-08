@@ -36,7 +36,17 @@ jobs:
       - name: Install jsonschema
         run: python -m pip install "jsonschema>=4.18"
 
+      - name: Install the hub's bdh-sdk (permission grammar parity)
+        # tests/test_permission_grammar.py checks the schema's permissions
+        # pattern against bdh_sdk.plugins.valid_permission. Keep this at
+        # BlackDiamondHub requirements.txt's bdh-sdk pin. No dependencies.
+        run: >-
+          python -m pip install --no-deps
+          "bdh-sdk @ https://github.com/blackdiamondhub/bdh-sdk/releases/download/v0.66.0b2/bdh_sdk-0.66.0b2-py3-none-any.whl#sha256=15bcfede1a128e1587955eaca9f82b1c28c8e13be6cc44bbdf4a638341a6eeab"
+
       - name: Unit tests
+        env:
+          BDH_SDK_GRAMMAR_REQUIRED: "1"
         run: python -m unittest discover -s tests -v
 
       - name: Base catalog
