@@ -6960,9 +6960,36 @@
     "roborock": {
       "name": "Roborock",
       "description": "BlackDiamondHub app: Roborock robot vacuum (local control)",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-roborock/v0.3.0b1/bdh_roborock/static/roborock/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-roborock/v0.3.1b1/bdh_roborock/static/roborock/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-roborock",
       "versions": [
+        {
+          "version": "0.3.1b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-roborock@sha256:3d97bed16a793bd86defcd2e8e2905ac7a95e01eb5f2b7bc7d0eab566dc1b807",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:f78c0549e8702d2409faec54fe2b640f411cbf9fe9874fea9b1a27f65ea4bb66",
+          "build": "gh-48126740024.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-roborock/releases/download/v0.3.1b1/bdh_app_roborock-0.3.1b1-py3-none-any.whl",
+          "sha256": "cd265fecb31c40ba594c8b484aea0e9f8c202d7fe85b071a636e4acb5c58d0d4",
+          "permissions": [
+            "notify.phone"
+          ],
+          "network": "lan",
+          "lifecycle": "on_demand",
+          "memory_mb": 192,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "0.3.1b1: nightly schedule from the cloud Routine list; log wakes and verdicts (#14) (#16)\n\n* 0.3.1b1: nightly schedule from the cloud Routine list; log wakes and verdicts (#14)\n\n- schedule.py parses the raw GET /v2/user/scene/device/{duid}: scene-level\n  enabled only, top-level triggers[] only (the nested param copy can be stale),\n  Routines that target our robot only; cron + timeZoneId -> hub-local minute\n  and weekdays.\n- guard.cloud_get: GET of that one path only; everything else Blocked.\n- Read at app start (covers scheduled wakes) and on a page open when the last\n  read is >6 h old. No timer, no new polling. On failure keep the last Routine\n  schedule, else learn as before; robot timers (start_type 3) still learned.\n- Wakes honour weekdays; a change re-arms and cancels stale keys.\n- State gains days/sched; a 0.3.0 file is migrated, not dropped.\n- Info logs: 'started by the scheduled wake <key>', 'judged the run of ...'.\n\n* 0.3.1b1: review fixes A1-A5 (#14)\n\n- A1: only the scene-level enabled flag decides, both ways\n- A2: the Routine list is re-read on a page navigation only (Connection.page_opened), never from status polls\n- A3: cloud_get sends the signed GET itself with redirects off; any 3xx is refused\n- A4: each Routine keeps its own zone, cron time and weekdays; wake and watch offsets are elapsed seconds from the real occurrence; malformed cron ranges are rejected\n- A5: the shared state file keeps the 0.3.0 shape; the Routine schedule lives in roborock-schedule.json (deleted on unlink)\n\n* Page open never 500s on a schedule refresh failure (#14)\n\nviews.index guards conn.page_opened(): any error is logged by type name\nand the page renders. Regression test: a watcher whose want_schedule\nraises, and one without the hook (the selenium stub that 500'd PR #16).",
+          "released_at": "2026-12-08T18:02:17Z",
+          "built_at": "2026-12-08T18:11:04Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/78224158",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.3.0b1",
           "kind": "image",
