@@ -6724,9 +6724,34 @@
     "roborock": {
       "name": "Roborock",
       "description": "BlackDiamondHub app: Roborock robot vacuum (local control)",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-roborock/v0.2.0b1/bdh_roborock/static/roborock/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-roborock/v0.2.1b1/bdh_roborock/static/roborock/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-roborock",
       "versions": [
+        {
+          "version": "0.2.1b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-roborock@sha256:94cf50af4fff75fa8d6ad0107f91cc39c927075909cfb71db3d85c8f7fe8d820",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:8431f4a7801248a9a72669f975db61c24f9d4252d949352d185f5fd7765ea18d",
+          "build": "gh-47961477287.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-roborock/releases/download/v0.2.1b1/bdh_app_roborock-0.2.1b1-py3-none-any.whl",
+          "sha256": "f9a743c9aa585e20ad84de8554263107fdaf9d04318d6b4079e92c2c32501408",
+          "permissions": [],
+          "network": "lan",
+          "lifecycle": "on_demand",
+          "memory_mb": 192,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "0.2.1b1: voice overlay layout, keep map on failed refetch, 'floor' matching (#8) (#10)\n\n* fix: voice-start page chips fit the alert frame; keep a drawn map on a failed refresh; drop a trailing floor/room word for an exact name (#8)\n\n- Room grids keep their column count when there is room and drop columns\n  when a chip would be narrower than its name needs (the voice show page\n  opens in the hub's ~1098x618 alert frame, where 3 job columns squeezed\n  names to 9-38 px under the tag).\n- A failed map refresh keeps the last drawing while it is of the active\n  map; a drawing of another map is still dropped. Taps still need the\n  drawing's own binding proof. Failures are logged once per reason.\n- 'kitchen floor'-style requests: a trailing floor/floors/room is dropped\n  only when what remains is an exact full room name.\n- 0.2.1b1\n\n* fix: keep a drawing on a failed refresh only while it is the same map; exact tiers before splitting (#8)\n\n- MapSnap records the map's creation time (binding add_time, equal on both\n  reads). A failed refresh keeps the drawing only when a fresh local\n  binding confirms the same slot and creation time; a map re-made in the\n  same slot, another map, or no binding to confirm drops it.\n- Matching tries the exact name, then the exact name with a trailing\n  floor/floors/room dropped, before comma joining or and/plus splitting:\n  'bed and bath floor' is the one room, never Bed + Bath.\n- Failure log de-dupes on (reason, kept) and never says 'kept' for no drawing.\n\n* fix: a kept drawing needs a binding read during this refresh (#8)\n\nAfter a failed map fetch the drawing is kept only when a local binding read\nin this same refresh confirms its slot and creation time. A binding still\nheld from before (e.g. the local link just dropped) proves nothing, so the\ndrawing goes to the placeholder.\n\n* test: keep the chip-fit layout check out of the not-ready and settings subclasses\n\nNotReadyScreenTests (no LAN grant) and SettingsScreenTests inherit every\nScreenTests test and null the ones that need the configured app page.\nThe new chip-fit test was missing from both lists, so CI ran it against\nthe not-ready screen. It also skips itself without the LAN grant now.",
+          "released_at": "2026-12-08T01:12:47Z",
+          "built_at": "2026-12-08T01:20:18Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/77827826",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.2.0b1",
           "kind": "image",
