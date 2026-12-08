@@ -5833,7 +5833,7 @@
       ]
     },
     "petkit": {
-      "name": "PETKIT",
+      "name": "PetKit",
       "description": "PetKit feeders for BlackDiamondHub, as a hub connector",
       "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-petkit/v0.3.0b1/petkit/static/petkit/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-petkit",
