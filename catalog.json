@@ -4269,9 +4269,37 @@
     "gemstone": {
       "name": "Gemstone",
       "description": "Play, design and set up Gemstone Lights",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-gemstone/v0.3.0b1/gemstone/static/gemstone/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-gemstone/v0.3.0b2/gemstone/static/gemstone/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-gemstone",
       "versions": [
+        {
+          "version": "0.3.0b2",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-gemstone@sha256:b6cd704b4b910a43c3d39c6f60d9c97937462f5892a82b2568ea377355e8d7b6",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:55c167f70f14999438d479941faeeb03dff8da96c31ce7eddbe9b20298398b9f",
+          "build": "gh-48084035671.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-gemstone/releases/download/v0.3.0b2/bdh_app_gemstone-0.3.0b2-py3-none-any.whl",
+          "sha256": "3a16faed227426a244632319c087c129c9399c3693ef82b4aa1f31f1ddbaeb64",
+          "permissions": [
+            "appliances.register",
+            "appliances.report"
+          ],
+          "network": "outbound",
+          "lifecycle": "always",
+          "memory_mb": 160,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Gemstone 0.3.0b2: worker survives errors (#33)\n\n* worker: a poll that raises never ends the worker thread\n\nOn Mercer Island the hub restarted while Gemstone read its saved account:\ncloud.saved_credentials raised BrokerError while tick() was entering\ncloud.operation(), outside every try in tick(), and the worker thread died.\nGemstone then stopped registering and reporting its lights until the app\nrestarted.\n\n_run now calls _guarded_tick(): anything a poll raises is logged by type\n(never upstream text) and the next poll runs on schedule.\n\nClass test: every step of tick() raising, one at a time and all at once,\nleaves the loop running (each step is asserted to have been reached), plus a\nnegative control (the bare tick dies on the broker error) and a log check.\n\n* Gemstone 0.3.0b2: the worker survives a failed poll",
+          "released_at": "2026-12-08T14:34:23Z",
+          "built_at": "2026-12-08T14:41:21Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/78122003",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.3.0b1",
           "kind": "image",
