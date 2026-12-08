@@ -4959,9 +4959,41 @@
     "home_appliances": {
       "name": "Appliances",
       "description": "BlackDiamondHub app: your appliances (heat pumps, water heater, lights, pet feeder) at a glance",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-appliances/v0.1.0b1/home_appliances/static/home_appliances/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-appliances/v0.1.0b2/home_appliances/static/home_appliances/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-appliances",
       "versions": [
+        {
+          "version": "0.1.0b2",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-home_appliances@sha256:d58a79a93ced96c1f5c6eba05d95d24b5e53cd9e576df265a1b0f6820b8eb646",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:8431f4a7801248a9a72669f975db61c24f9d4252d949352d185f5fd7765ea18d",
+          "build": "gh-47973679390.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-appliances/releases/download/v0.1.0b2/bdh_app_appliances-0.1.0b2-py3-none-any.whl",
+          "sha256": "4d07d82dfada2335ca547a66f01dc2da26386b8f8aa6c3178c00ccf02c195287",
+          "permissions": [
+            "appliances.control:heat_pump/1",
+            "appliances.control:lights/1",
+            "appliances.control:pet_feeder/1",
+            "appliances.control:water_heater/1",
+            "appliances.history:*",
+            "appliances.read:*"
+          ],
+          "network": "none",
+          "lifecycle": "on_demand",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "release.yml: pin app-release.yml to bdh-sdk 4b076dd (betas lock on hub-api-2-beta) until v0 has #129 (#2)",
+          "released_at": "2026-12-08T02:35:57Z",
+          "built_at": "2026-12-08T02:49:11Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/77858655",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.1.0b1",
           "kind": "image",
