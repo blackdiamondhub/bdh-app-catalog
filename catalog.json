@@ -6789,9 +6789,36 @@
     "roborock": {
       "name": "Roborock",
       "description": "BlackDiamondHub app: Roborock robot vacuum (local control)",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-roborock/v0.2.1b1/bdh_roborock/static/roborock/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-roborock/v0.3.0b1/bdh_roborock/static/roborock/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-roborock",
       "versions": [
+        {
+          "version": "0.3.0b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-roborock@sha256:e7f636d0021630d8da95918831b392e6e905143cd772a36d4cbcd63febce696c",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:a447cda07ddfa585cae9acde25b1033774ee464ac95d9c952013e39c9e3acb90",
+          "build": "gh-48000651353.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-roborock/releases/download/v0.3.0b1/bdh_app_roborock-0.3.0b1-py3-none-any.whl",
+          "sha256": "1d91e512f649c005c7cc60626f19c1f1a2e762d87774ebb7a44c26ca5d7b6106",
+          "permissions": [
+            "notify.phone"
+          ],
+          "network": "lan",
+          "lifecycle": "on_demand",
+          "memory_mb": 192,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "0.3.0b1: Last clean card, blinking stuck marker, failure-only push + tile state (#11) (#13)\n\n* WIP: last clean card, stuck marker, failure push (#11)\n\n* Last clean: tests for #11, zlib guard on record maps, narrow time line\n\n* last clean: review fixes (catch-up retry, claim before push, per-run failures, wake cancel retry, hold horizon, no stale 'Stuck here') + UX header/note order\n\n* last clean: push only for the record a run falls inside; lease the app up for an incomplete check\n\n* last clean: one push per record as well as per run; no final push on slack another run fits; unlink releases the check lease\n\n* last clean: a record more than one watched run fits never sends a final push",
+          "released_at": "2026-12-08T06:08:21Z",
+          "built_at": "2026-12-08T06:16:29Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/77918172",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.2.1b1",
           "kind": "image",
