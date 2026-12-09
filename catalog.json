@@ -5065,6 +5065,42 @@
         }
       ]
     },
+    "generac": {
+      "name": "Generac",
+      "description": "BlackDiamondHub connector: a Generac standby generator through Mobile Link (read-only)",
+      "repo": "blackdiamondhub/bdh-connector-generac",
+      "versions": [
+        {
+          "version": "0.1.0b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-generac@sha256:45c9e252aa4c86be18fad2915dd2976de8f9defc912a83ad059fd4eb27055a1e",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:2b0749d3c5326be116aac94ae9c467f1b15f6bc9bfa9269b1c1ad5419f15d8c4",
+          "build": "gh-48210009240.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-connector-generac/releases/download/v0.1.0b1/bdh_connector_generac-0.1.0b1-py3-none-any.whl",
+          "sha256": "c64f3bda7a3c1300e95a2ef61f110a25dd44beaab447d1b00703c2af9681a115",
+          "permissions": [
+            "appliances.register",
+            "appliances.report",
+            "notify.phone"
+          ],
+          "network": "outbound",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Generac connector 0.1.0b1 (#1)\n\n* Fix review findings 1-9 and settings UX (a)-(c)\n\n1 Auth0: carry only Auth0 session cookies, only to the exact Auth0 origin,\n  only on /authorize, /u/login, /authorize/resume; exact callback URI check.\n  Tests: Auth0SessionCookieTests, AuthGuardTests, CallbackTests.\n2 Binding epoch: an account change resets apparatus, key, routes, signals and\n  the exercise ledger; nothing leaves until discovery plus a matching\n  registration. Notes carry their epoch. Tests: test_binding.\n3 statusHistory envelope parsed and validated per page; 204, malformed,\n  unknown or failed pages never prove a miss. Tests: test_history.\n4 Exercise ok needs start and end evidence plus observation through end+5 min;\n  link loss is not an end; missed/unconfirmed/missed is not a streak.\n  Tests: ExerciseEvidenceTests, streak test.\n5 Cooldown before every request; optional-route 401 disables the route, not\n  the session; Auth0 Retry-After survives steps and restarts; optional work\n  budgeted against the next details deadline (re-budgeted after the schedule\n  read). Tests: OptionalRouteTests, Auth0RetryAfterTests, budget test.\n6 Urgent incidents clear only on affirmative evidence. Tests:\n  UrgentIncidentHoldTests.\n7 Cross-repo replay against hub main (hub_replay_test.py) plus night fault/off,\n  maintenance replays.\n8 Unaccepted exercise events are kept and retried; start notes dropped once\n  the run ends; approved copy pinned. Tests: EventQueueTests,\n  SettingsCopyPinTests.\n9 release.yml refuses to publish while knowledge/manual-refs.md is pending.\n  Tests: test_release_gate.\nUX (a)-(c): trimmed start/stop help, exercise day and time in site local time\n(12/24 h in, 12 h out), two-choice exercise mode.\n\n* Fix follow-up review findings 1-5, manual refs, sample ids, exercise_unscheduled\n\nReviewer findings on 5392c70 (each with a test that fails without the fix):\n1a. Queued notes need this pass's credential check: _live_key() is None until the\n    vault was read and matched (test_a_vault_outage_holds_queued_notes).\n1b. Vault.email() reads the setting under bdh_sdk.settings.strict(); a cached or\n    unreachable value is a VaultError (StrictEmailTests).\n1c. Details whose apparatusId differs from the bound generator are rejected before\n    any state or report (test_details_for_another_generator_are_never_reported_under_the_cached_key).\n2.  A miss needs connected reads with a known status (not None, not 0 \"Unknown\") from\n    D-15 min to D+2 h with no gap, and no unclassifiable history row; history alone\n    never proves one (UnclassifiedHistoryTests, the blackout test now expects\n    unconfirmed, test_unknown/unrecognised_status_reads_never_prove_a_miss).\n3.  A run's start must be a connected read, and every read from start to end must be\n    connected, known and at most 2 min apart (test_a_disconnected_first_read_cant_start_the_run,\n    test_a_disconnected_start_is_not_ok, test_a_stale_status_across_a_link_gap_cant_fill_the_duration,\n    test_an_unknown_status_mid_run_cant_fill_the_duration).\n4.  An /authorize/resume 429 is Blocked with its Retry-After and goes through the\n    persisted Auth0 throttle (test_a_resume_429_is_held_for_its_retry_after_across_a_restart).\n5.  scripts/manual-gate.sh (run by release.yml) fails when manual-refs.md is missing,\n    pending, lacks \"**Status: verified.**\", names no edition, or has a row without a\n    page or \"yes\" (test_release_gate runs the script on each case).\n\nLead items:\n- knowledge/manual-refs.md verified against Generac owner's manual Part No.\n  A0000253468 Rev. B (07/06/2020), 48/60/80 kW 4.5L; HOWTO_* copy reworded to match it\n  (clear with OFF then ENTER, BATTERY menu, IASD wording, ENTER clears the service\n  reminder, exercises only in AUTO, date/time prompt after battery disconnect).\n  Model number kept out of the repo (the identifier guard lists it).\n- Sample data registers as sample-<id>, so sample and live ids never collide\n  (test_sample_ids_never_collide_with_live_ones).\n- exercise_unscheduled: \"Use the day and time below\" with the field empty or\n  unreadable and no Mobile Link schedule raises the check with the ux A.1 variants\n  (ConfiguredButUnreadableTests); its guest text is GUEST_CHECK per ux.\n- Replay fixtures regenerated (how-to text only).\n\n* UX copy, poll pacing vs coverage jitter, one unknown-status rule\n\nUX (copy only):\n- Battery how-to step 3 and service how-to step 2 use the approved wording;\n  test_copy pins both exactly. Replay fixture maintenance.json regenerated.\n- \"The hub tries again by itself later\" stays: blocked/unexpected sign-in pages\n  are timed blocks (session.TIMED_BLOCKS, block_until = +24 h or Retry-After),\n  so the \"at {time}\" variant is used; test_copy pins that only timed blocks say\n  it, and test_auth's custom-prompt test now proves the self-retry after a day.\n\nReview finding 1 (polling overhead suppressed a proved miss):\n- worker._run sleeps to a monotonic deadline (next_wait: start + cadence), so\n  pass time no longer stretches the 5-minute interval.\n- exercise._p_covered allows JITTER = 30 s on slow-period gaps (330 s); a\n  skipped poll (~600 s) still fails coverage. The hot-window limit is unchanged.\n- rig.run_for mirrors _run, with pass_time and wake_late knobs.\n- Tests: PacingTests (pass time keeps 300 s gaps; 0.15 s passes plus late\n  wake-ups still prove a miss; a skipped poll gives unconfirmed) and a _run\n  deadline unit test.\n\nReview finding 2 (vendor status 0 skipped the history evidence check):\n- client.known_status() is the one place unknown status is normalized\n  (missing, None, 0, unmapped codes, non-integers -> None). History parsing,\n  exercise on_read/on_history, coverage, the run check and _unclassified use it.\n- Tests: history rows with no type, null, 0, 99 and a non-integer give\n  unconfirmed; a Ready row stays a miss (control); known_status unit test.\n- History coverage tests now assert a failed page (unknown envelope, 204,\n  malformed item) never advances coverage.",
+          "released_at": "2026-12-09T01:45:36Z",
+          "built_at": "2026-12-09T02:07:10Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/78420740",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        }
+      ]
+    },
     "groceries": {
       "name": "Shopping List",
       "description": "BlackDiamondHub app: the family's OurGroceries shopping lists",
