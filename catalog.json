@@ -5071,6 +5071,35 @@
       "repo": "blackdiamondhub/bdh-connector-generac",
       "versions": [
         {
+          "version": "0.1.0b3",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-generac@sha256:869ae8c575248e167fb8713bbcdeeef8b4ea3140979b3b83d8b900934637a3c7",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:4fdbe79e8818d777df4230b7a8d8338ebfdc05c50a098ba4b61c3d7ef419393c",
+          "build": "gh-48253993729.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-connector-generac/releases/download/v0.1.0b3/bdh_connector_generac-0.1.0b3-py3-none-any.whl",
+          "sha256": "d1b76d4c532c81b76571bb37359c1b280de8c4d07e6f448dcb10208bf0efd5fe",
+          "permissions": [
+            "appliances.register",
+            "appliances.report",
+            "notify.phone"
+          ],
+          "network": "outbound",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "0.1.0b3: exercise time is controller wall time (#3)\n\n* Generac 0.1.0b3: read the vendor exercise time as controller wall time\n\nMobile Link's schedule field timeUtc is wall time on the generator's\ncontroller (site time), not UTC. Sun Peaks reads 12:02 and its history\nshows every exercise starting 19:01-19:02 UTC (12:02 PM MST); b2 expected\n12:02 UTC, which would show the wrong next exercise and report a missed\nexercise every Sunday.\n\n- occurrences() places a vendor schedule on site-local dates with zoneinfo\n  (DST keeps the wall time); the exercise ledger passes the site zone.\n- The fake runs its exercise at the schedule's wall time in the site zone;\n  the sample generator exercises Sundays 12:02 PM site time.\n- Setting examples say Sun 12:02 PM; vendor-notes describe the field.\n- Class tests: the Sun Peaks fixture (12:02, day 0) against its history\n  starts, next exercise Sun Dec 13 12:02 PM MST, a DST zone across both\n  2026 transitions, monthly/biweekly on site dates, end-to-end at the lodge\n  zone, and the sample at Sun Peaks and Mercer Island.\n\n* fix: retire b2 exercise ledger, DST gap/fold verdicts, wait for site zone\n\n- One-time exercise-only ledger migration (ledger marker v2): retires\n  occurrences placed under the b2 UTC reading, their queued notes/events and a\n  wrong anchor; keeps b2-readable state format.\n- DST: spring-forward gap gets no verdict (logged once); fall-back fold is one\n  occurrence watched at both instants; vendor and manual schedules.\n- Schedule verdicts wait for a known site zone (explicit UTC allowed); losing\n  the zone leaves existing exercise alerts unchanged.\n\n* fix: hold b2 exercise output until the ledger update has run\n\nExercise-derived output (exercise_completed/run_recorded events, exercise and\nengine notes, the report's exercise fields, missed/failed/unconfirmed alerts)\nwaits while an older ledger's exercise data is unmigrated (e.g. first b3 pass\nwith no site zone). Problem alerts and readings keep flowing. Queued b2\nrun_recorded entries in the real window are reclassified on migration.",
+          "released_at": "2026-12-09T07:37:39Z",
+          "built_at": "2026-12-09T07:42:03Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/78522781",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "0.1.0b2",
           "kind": "image",
           "channel": "beta",
