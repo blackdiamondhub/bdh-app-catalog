@@ -7021,9 +7021,36 @@
     "roborock": {
       "name": "Roborock",
       "description": "BlackDiamondHub app: Roborock robot vacuum (local control)",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-roborock/v0.4.1b1/bdh_roborock/static/roborock/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-roborock/v0.4.2b1/bdh_roborock/static/roborock/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-roborock",
       "versions": [
+        {
+          "version": "0.4.2b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-roborock@sha256:61570c06060d63a557efe5a935fec3e905bbd87bdd545b350ff9cdbb72b2b9ee",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:4fdbe79e8818d777df4230b7a8d8338ebfdc05c50a098ba4b61c3d7ef419393c",
+          "build": "gh-48223994818.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-roborock/releases/download/v0.4.2b1/bdh_app_roborock-0.4.2b1-py3-none-any.whl",
+          "sha256": "acd93569a0c490d8497cb3fdcd012091b8496e6a63be1534b8e4b30de7a405b5",
+          "permissions": [
+            "notify.phone"
+          ],
+          "network": "lan",
+          "lifecycle": "on_demand",
+          "memory_mb": 192,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "0.4.2b1: Dock needs attention card, tile and 8 PM won't-clean-tonight push (#23) (#24)\n\n* WIP #23: dock attention (uncommitted work from previous session)\n\n* #23: dock attention tests, selenium shots, fixes\n\n- history: the evening push records notify.phone's result (sent/uncertain)\n- app.js: the dock card title shows the stale clock from an old sample\n- app.css: override the hub page's global li rule so dock rows start at the card's edge\n- tests: test_dock (decode, combine, card/tile/header, evening push window,\n  claims across restart, cold start, DST, pre-wake, cached tile, rollback, voice)\n- selenium: dock screens 1920/1098/390, overlay, night, width sweep, auto-clear,\n  ?show=dock, hub tile for one and two conditions\n\n* #23: review delta: cloud-only rearm, code 44 copy, day word, unscrolled shots",
+          "released_at": "2026-12-09T03:41:36Z",
+          "built_at": "2026-12-09T03:53:01Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/78454660",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.4.1b1",
           "kind": "image",
