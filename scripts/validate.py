@@ -80,6 +80,7 @@ DEFAULT_NAME_OK = {
     "fireplace": "Fireplace",
     "flights": "Flights",
     "gemstone": "Gemstone",
+    "generac": "Generac",
     "inventory": "Inventory",
     "lift_status": "Lift Status",
     "pagliacci": "Pagliacci",
