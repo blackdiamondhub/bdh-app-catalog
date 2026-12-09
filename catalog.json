@@ -5071,6 +5071,35 @@
       "repo": "blackdiamondhub/bdh-connector-generac",
       "versions": [
         {
+          "version": "0.1.0b2",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-generac@sha256:02410ed4d5fb17fe7577098bf4fe6c2fd7cb948003248130adf78f5c7a542653",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:4fdbe79e8818d777df4230b7a8d8338ebfdc05c50a098ba4b61c3d7ef419393c",
+          "build": "gh-48237902748.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-connector-generac/releases/download/v0.1.0b2/bdh_connector_generac-0.1.0b2-py3-none-any.whl",
+          "sha256": "ec806fafeed3e8e2e9e9c1da7714ba003e21694faf25b4ff742dcd7e4a0163f7",
+          "permissions": [
+            "appliances.register",
+            "appliances.report",
+            "notify.phone"
+          ],
+          "network": "outbound",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Generac 0.1.0b2: token requests never carry Auth0 cookies (#2)\n\nAuth0 sets did/did_compat on every answer, including the token endpoint's\nuse_dpop_nonce 400. The code exchange's nonce retry carried them and the\ntransport guard refused it (ForbiddenRequest cookie step), so no live sign-in\ncompleted. Token steps (code exchange, nonce retry, refresh) now start from an\nempty jar; the guard is unchanged.\n\n- Sign-in failures log the class, status and fixed detail word.\n- Fakes model the vendor: device cookies on every Auth0 answer, nonce rotation\n  per token, a load-balancer cookie on Mobile Link answers.\n- Tests: login + hourly refresh with cookies on every answer, refresh with a\n  left-over cookie, Mobile Link cookies never sent, the log detail word.",
+          "released_at": "2026-12-09T05:38:14Z",
+          "built_at": "2026-12-09T05:42:49Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/78485648",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "0.1.0b1",
           "kind": "image",
           "channel": "beta",
