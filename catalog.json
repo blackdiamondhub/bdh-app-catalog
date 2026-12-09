@@ -7108,9 +7108,36 @@
     "roborock": {
       "name": "Roborock",
       "description": "BlackDiamondHub app: Roborock robot vacuum (local control)",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-roborock/v0.4.2b1/bdh_roborock/static/roborock/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-roborock/v0.5.0b1/bdh_roborock/static/roborock/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-roborock",
       "versions": [
+        {
+          "version": "0.5.0b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-roborock@sha256:0b0dc6719c938083973f5b395df799296c8eb42ed17e7c997ef5476e6a672fca",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:4fdbe79e8818d777df4230b7a8d8338ebfdc05c50a098ba4b61c3d7ef419393c",
+          "build": "gh-48400252323.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-roborock/releases/download/v0.5.0b1/bdh_app_roborock-0.5.0b1-py3-none-any.whl",
+          "sha256": "d83b186c29700e6a79622e12aabc17d5ad746e53cd307dffc543c6a86f19b88b",
+          "permissions": [
+            "notify.phone"
+          ],
+          "network": "lan",
+          "lifecycle": "on_demand",
+          "memory_mb": 192,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "0.5.0b1: Readiness - Ready/Not ready tile, per-run check with user-set time (#25) (#26)\n\n* WIP #25: per-run readiness checks, tile and header\n\n* WIP #25: Scheduled cleans settings card and endpoint\n\n* WIP #25: update existing tests for the readiness tile and wake\n\n* WIP #25: readiness tests\n\n* WIP #25: 0.5.0b1, test fixes\n\n* WIP #25: selenium for the tile, header and Scheduled cleans card\n\n* WIP #25: README readiness/rollback; selenium waits retry stale elements\n\n* #25: keep the tile's time on one line (no lone AM/PM)\n\n* #25: 0.5.0b1 readiness - tile test reads the no-break space\n\n* WIP #25 review delta: quiet hours at send, no retroactive checks, header, last-check line, tile no-break\n\n* WIP #25 review delta: serialized settings saves + selenium\n\n* WIP #25 review delta: header sub-line assertion\n\n* WIP #25 review delta: 9 PM boundary and successor-wake tests",
+          "released_at": "2026-12-09T20:30:10Z",
+          "built_at": "2026-12-09T20:41:56Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/78880261",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.4.2b1",
           "kind": "image",
