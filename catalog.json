@@ -6985,9 +6985,36 @@
     "roborock": {
       "name": "Roborock",
       "description": "BlackDiamondHub app: Roborock robot vacuum (local control)",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-roborock/v0.4.0b1/bdh_roborock/static/roborock/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-roborock/v0.4.1b1/bdh_roborock/static/roborock/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-roborock",
       "versions": [
+        {
+          "version": "0.4.1b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-roborock@sha256:0ad0a2d58cac64af68b06ad6885e923837949294a1b641f435206ad2ba2246df",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:2b0749d3c5326be116aac94ae9c467f1b15f6bc9bfa9269b1c1ad5419f15d8c4",
+          "build": "gh-48209576523.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-roborock/releases/download/v0.4.1b1/bdh_app_roborock-0.4.1b1-py3-none-any.whl",
+          "sha256": "9fccb94ec3d8724150c665b8bedd28281d244ce967dd7ac776ec03789b25fe16",
+          "permissions": [
+            "notify.phone"
+          ],
+          "network": "lan",
+          "lifecycle": "on_demand",
+          "memory_mb": 192,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "0.4.1b1: show the last map instantly on start (#19) (#21)\n\n* 0.4.1b1: show the saved map at once on a cold start (#19)\n\nKeep the last good drawing (gzip, atomic) in /data/roborock-map.bin with the\naccount link hash, robot, map id, slot, creation time and binding rev. Load it\nin ensure_started, before the first render; show it display-only with the\nusual 'Map from' marker while connecting. Only for the same account, robot and\nactive map; wiped on sign-out, unlink and robot change; a corrupt or unreadable\nfile is ignored with a warning. The refresh cadence is unchanged (the first\npass still fetches). CI: sdk_ref v0.66.0b4 to match hub main.\n\n* 0.4.1b1: review fixes for the saved map (#19)\n\n- A restored drawing is display-only until a fresh fetch replaces it (never\n  proof for taps, even when the live binding matches); live room chips work.\n- The saved map is keyed on the Roborock account as well as the History link\n  and robot; signing in with another account deletes it.\n- The file is fully checked before it is shown: finite, sane timestamps, an\n  in-range index, and a drawing that parses with rooms. Otherwise it is\n  ignored, deleted and fetched as before.\n- No robot marker on a restored drawing (the legend shows Dock only) until a\n  live status puts it on the dock or a fresh drawing arrives.\n- 'Map from' names the day when it isn't today; the saved rotation applies\n  from the first render.",
+          "released_at": "2026-12-09T01:52:51Z",
+          "built_at": "2026-12-09T02:02:38Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/78419281",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.4.0b1",
           "kind": "image",
