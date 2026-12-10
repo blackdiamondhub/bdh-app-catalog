@@ -2443,9 +2443,51 @@
     "device_control": {
       "name": "Controls",
       "description": "Lodge device controls (scenes, lights, blinds, heaters, fans) via Home Assistant",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-device-control/v2.6.0b4/device_control/static/device_control/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-device-control/v2.7.0b1/device_control/static/device_control/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-device-control",
       "versions": [
+        {
+          "version": "2.7.0b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-device_control@sha256:e69a71c2f3d393f15ab43f96ccdd073e138c23a4a0af59d1978d3fbb1041f697",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:f49f856af42b8cf959a193a07787b2e831fac727a6a66c982c595a8dbbc0c019",
+          "build": "gh-48591352359.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-device-control/releases/download/v2.7.0b1/bdh_app_device_control-2.7.0b1-py3-none-any.whl",
+          "sha256": "04de6aff162a49e72290275b9d90c471c5b916fed871dc4f22f50e0d9298e2e5",
+          "permissions": [
+            "ha.call:cover.close_cover",
+            "ha.call:cover.open_cover",
+            "ha.call:cover.set_cover_position",
+            "ha.call:cover.stop_cover",
+            "ha.call:light.toggle",
+            "ha.call:light.turn_off",
+            "ha.call:light.turn_on",
+            "ha.call:scene.turn_on",
+            "ha.call:switch.toggle",
+            "ha.call:switch.turn_off",
+            "ha.call:switch.turn_on",
+            "ha.read:cover.*",
+            "ha.read:fan.*",
+            "ha.read:light.*",
+            "ha.read:scene.*",
+            "ha.read:switch.*"
+          ],
+          "network": "none",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Controls: floor plan view and editor (2.7.0b1) (#23)\n\n* Floor plan server: plan models, validator, draft/publish, media, import/export, guest plan API (WIP, #22)\n\n* floorplan: guest plan view, icon guessing, opening-bound shades count as placed\n\n* Floor plan editor: Floorplan Studio port trial (#22)\n\nPort the Floorplan Studio browser client (Apache-2.0, pinned 13b95a8)\nas the admin floor plan editor, under static/device_control/plan/fps/\nwith LICENSE/NOTICE kept and modified files marked (see FORK.md):\n- our adapter to the BDH plan document, our API client, no live stream;\n- BDH dialogs instead of native confirm(), dark restyle, 48 px targets;\n- BDH top bar, Publish check sheet, device link fields and icon picker;\n- furniture snaps to a wall's inner face, not its centreline;\n- the status bar readouts never wrap, so the canvas doesn't re-fit and\n  jump under the pointer (seen at 1440 px).\n\nPhoto memory, found by the real-runtime gate (96 MB, no network), where\na 12 MP JPEG OOM-killed the app:\n- JPEG decode scale bounds the decoded image to 4.2 MP; EXIF rotation in\n  place; no optimize pass; output at most 2048 px; PNG cap 4.2 MP;\n- the memory test measured after building its test image in the same\n  process, which hid the growth; it now measures in a fresh process;\n- Download plan streams a zip spooled under /data instead of building it\n  in memory.\n\nTests: editor-produced plan through save/reload/publish, Selenium for\nthe wall snap and status bar, decode-scale bound, memory budget.\n\n* Floor plan: reviewer findings 1-6 (CSRF/preview, legacy route ownership, HA read classes, durable ids, streaming export, import hardening)\n\n* Floor plan: fit the largest export round trip in 96 MB (malloc tuning, release body spool, no full-doc loads)\n\n* Guest view: UX 1-11 (one lights count, opens on Lights, 8 px pin gap, names clear of pins, plan fits, selection ring and pointer panel, legend ring, areas line, phone row and tap-to-zoom, wall-screen marker); tab hiding with a published plan\n\nRefs #22\n\n* Floor plan editor: plain room labels and fill, open-ended board, per-side wall kinds, More-controls devices in the editor, icon assets and sync test\n\n* Editor v3 shell, Settings card v3, entity-list cap keeps bound rows, publish-check and CSRF tests\n\n* Editor: v3 start card, opening faces the room at its centre on partly shared walls, plain validator and photo messages, shade buttons fit on tablet\n\n* Guest: dimmer is a bottom sheet on phones; editor: stale banner full width, status hint ellipsis; plain photo-limit messages\n\n* Controls plan: one lights-on count (no Lights badge with a plan); found in the MI live check\n\n* floorplan: beta 1 reviewer findings 1-8\n\n1 publish-check requires ?revision= and 409s on mismatch; editor publishes the revision it reviewed\n2 plan/reach.py: guest-reachable before/after from published plan + surviving legacy controls, every kind\n3 bound TV/Sonos/other cards hidden; tab-shell fingerprint (X-DC-Tabs) reloads mounted pages\n4 phone overview: pins outside every room are tappable (48 px hit area)\n5 adapter keeps mixed-wall segments and shared shade identity; property round-trip test\n6 deleting the last placement keeps More controls\n7 ZIP EOCD/central-directory precheck before ZipFile\n8 modified-file notices, FORK.md fixed, upstream hash check test\nAlso: preview renders exactly what guests see (no Lights badge); Attention\n'guests can't reach' list sent publish-check without a revision (regression), fixed with a Selenium test.\n\n* Floor plan: fix four beta 1 review findings\n\n1. Phone overview: loose dots get the collision layout (48 px hit boxes,\n   8 px apart, clamped to the stage); tests for close and coincident pins\n   and a 48x48 hit-area check on every tappable pin.\n2. Deleting a light's last pin on another floor keeps its saved home floor\n   (adapter + editor), so Floor Off targets don't move; node + Django tests.\n3. ZIP preflight reads the ZIP64 locator at its absolute offset (EOCD - 20),\n   so a maximum-length comment can't hide it; crafted ZIP64 test.\n4. Controls page and states route build tabs and fingerprint from one\n   published-plan snapshot; race test with a publish between reads.\n\n* Plan: 2-D pin spread with cluster picker; home floor survives deletes\n\n1. Dense pins (reviewer blocker 1). arrange() replaces the 1-axis push:\n   each pin takes the nearest clear spot on a half-pin grid around its own\n   position (2-D, inside the plan card); pins that still find no spot join\n   the nearest placed pin of their group, which becomes one cluster pin\n   with a count. Tapping a cluster opens a picker (48 px+ rows, icon and\n   state); a row opens that device's sheet. Same layout in the phone\n   overview and the zoomed room. Browser test at 390 px: 2/5/10 pins at\n   one spot plus a ring, both views.\n\n2. Home floor (reviewer blocker 2). New placements stamp bdh.floor (editor\n   placing, addPin, bindShade); the adapter keeps the device's own floor,\n   then the saved record's, and only then the current pin's. Adapter test\n   over all 6 deletion orders without a reload; Selenium repro in the real\n   editor for both orders.\n\n* Plan: stale sheets close on a new plan; zoom shows only its room's pins\n\nOpen pickers and sheets are tracked and closed when a new plan revision loads. Commands carry the revision the UI was rendered from, so stale ones get 409. Room zoom drops pins outside the viewport before arrange() clamps or clusters.\n\n* Plan: unknown state is never off; browser tests wait for the first states\n\nUntil a device's state is known its pin draws as checking, a tap opens its sheet with no on/off action and sends nothing, the summary says 'Checking lights' and Floor Off stays available (the server reads before switching). The view marks #dc-plan data-states=ready when states for the plan arrive; every guest browser test loads through _open_guest, which waits for it.\n\n* Plan: a failed or stale states read never makes a device actionable\n\nA device with no known state stays neutral with no on/off action when the read fails (sheet says Not responding right now; the poll retries). Each states request belongs to the plan it was made for; a response landing after another plan loaded is dropped and never marks the page ready. A new plan clears states and pending updates; act() leaves a newer plan's cache alone. States are fetched with cache: no-store.",
+          "released_at": "2026-12-10T16:17:15Z",
+          "built_at": "2026-12-10T16:21:21Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/79355669",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.6.0b4",
           "kind": "image",
