@@ -7206,9 +7206,36 @@
     "roborock": {
       "name": "Roborock",
       "description": "BlackDiamondHub app: Roborock robot vacuum (local control)",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-roborock/v0.5.0b1/bdh_roborock/static/roborock/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-roborock/v0.5.1b1/bdh_roborock/static/roborock/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-roborock",
       "versions": [
+        {
+          "version": "0.5.1b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-roborock@sha256:415a4f806a1f495792b36d9e199fe7d9e78958f1006683c0906b9809ccf8a67b",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:f49f856af42b8cf959a193a07787b2e831fac727a6a66c982c595a8dbbc0c019",
+          "build": "gh-48634345108.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-roborock/releases/download/v0.5.1b1/bdh_app_roborock-0.5.1b1-py3-none-any.whl",
+          "sha256": "a0a1f87ef804f3f131533a5bce1b0b6a503cec02be647c1058a845a1908aaa87",
+          "permissions": [
+            "notify.phone"
+          ],
+          "network": "lan",
+          "lifecycle": "on_demand",
+          "memory_mb": 192,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "0.5.1b1: save the map rotation on the hub so it survives kiosk resets (#27) (#28)\n\n* WIP #27: save the map rotation on the hub\n\n* WIP #27: tests\n\n* WIP #27: tests use a drawn map\n\n* WIP #27: README\n\n* WIP #27: selenium tests start from empty browser storage\n\n* WIP #27: revert failed turns, mirror only confirmed, one save at a time\n\n* WIP #27: a settled save makes the state on hand stale",
+          "released_at": "2026-12-10T19:48:09Z",
+          "built_at": "2026-12-10T19:59:53Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/79463020",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.5.0b1",
           "kind": "image",
