@@ -6071,9 +6071,37 @@
     "petkit": {
       "name": "PetKit",
       "description": "PetKit feeders for BlackDiamondHub, as a hub connector",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-petkit/v0.3.0b1/petkit/static/petkit/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-petkit/v0.3.0b2/petkit/static/petkit/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-petkit",
       "versions": [
+        {
+          "version": "0.3.0b2",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-petkit@sha256:376a5711646e0b1454ceb0bb169402c05b4c48bf5d74df0a9d0d3ac61ee5e4b1",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:4fdbe79e8818d777df4230b7a8d8338ebfdc05c50a098ba4b61c3d7ef419393c",
+          "build": "gh-48567422591.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-petkit/releases/download/v0.3.0b2/bdh_app_petkit-0.3.0b2-py3-none-any.whl",
+          "sha256": "ee1b32a04193dee4871fcbf0f4c2f2132db03b55a0319abab76aff1b1fc4d3cd",
+          "permissions": [
+            "appliances.register",
+            "appliances.report"
+          ],
+          "network": "outbound",
+          "lifecycle": "always",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "PetKit 0.3.0b2: SDK 0.67 command results (#14)\n\n* PetKit 0.3.0b2: SDK 0.67 sampled_at, Confirmed, final Sent, paused\n\n- Reports carry sampled_at (the poll's read start); a feed record read before the send never settles it,\n  so Fed comes only from a post-send, correlated record.\n- Schedule edits answer Confirmed; a feed stays dispatched until the record shows it.\n- Final dispatched reads Sent, never Fed. Paused reason words per role; Feed dims while paused.\n- Tests: connector settle, words, browser flows and a phone-to-wall width sweep of the new lines.\n- Works on SDK 0.66 too (feature-detected). CI sdk_ref v0.67.0b1.\n\n* PetKit 0.3.0b2: schedule Confirmed only on a JSON success; UX B3/B4; r1 #2/#5\n\n- cloud: our own wrapper captures the schedule endpoint's reply; Confirmed only on a JSON {result: success}; a 200 with a non-JSON body or result null stays dispatched (one POST, no retry). pypetkitapi untouched.\n- page: final Sent = neutral 'Sent / Check the bowl to be sure.'; confirmed schedule commands = outlined green check with UX B4 heads and second lines (time on wall only); a confirmed pause applies the paused state (Resume day, Paused chip, dimmed meals) until a newer read.\n- CHANGELOG: 0.66 fallback limitation (no final:true), rollout criterion. Final-Sent part of the fit test guarded to SDK 0.67.\n- Tests: transport-boundary tests, view words, Playwright UI tests for B3/B4.\n\n* PetKit 0.3.0b2: no trailing period after Confirmed by PetKit (UX r2)\n\nThe wall adds ' · <time>' after it, so the line now ends 'Confirmed by PetKit · 7:34 PM' (phone: 'Confirmed by PetKit'). Tests pin the exact ends; mutants P32/P33 restore the period and are killed.\n\n* ci: sdk_ref v0.67.0b2 (released) for app CI and the fit job's wheel",
+          "released_at": "2026-12-10T14:22:05Z",
+          "built_at": "2026-12-10T14:26:33Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/79291654",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.3.0b1",
           "kind": "image",
