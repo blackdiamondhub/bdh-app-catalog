@@ -12,9 +12,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-announcements@sha256:465feec7c0c563e2b2b0b895d36d29ca76c15b3d5f533ddf964f18d68a52db7b",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:4fdbe79e8818d777df4230b7a8d8338ebfdc05c50a098ba4b61c3d7ef419393c",
-          "build": "gh-48293777858.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-announcements@sha256:f3d0104a556767967ae1e404ec271ef9180354e990535543e16313115583e64b",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:f49f856af42b8cf959a193a07787b2e831fac727a6a66c982c595a8dbbc0c019",
+          "build": "gh-48579539939.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-announcements/releases/download/v2.1.0b6/bdh_app_announcements-2.1.0b6-py3-none-any.whl",
           "sha256": "95f3cb20d4684bb3543d593cf25e5e1c03df1094ed37ab2d91bae0f9e708b285",
           "permissions": [
@@ -28,9 +28,9 @@
           "custom_base": false,
           "changelog": "Add the hub tile icon (2.1.0b6) (#12)\n\nSettings, the Store and What guests see draw announcements/hub/icon.svg through the catalog (blackdiamondhub/BlackDiamondHub#482). Green #5CC98A to #23794F, white megaphone at stroke 2.6; white is 2.06:1 on the top stop. A test checks the icon ships in the package and follows the tile rules.",
           "released_at": "2026-12-05T07:22:53Z",
-          "built_at": "2026-12-09T11:42:17Z",
+          "built_at": "2026-12-10T15:24:22Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/78621572",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/79325160",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -224,9 +224,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-arctic@sha256:3f76eca008b7142324d3a8192877ea157dfa0863b215aa1950e0748e676301c6",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:4fdbe79e8818d777df4230b7a8d8338ebfdc05c50a098ba4b61c3d7ef419393c",
-          "build": "gh-48293777858.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-arctic@sha256:0207b1807a9b2df7125c2a49f8f20a4d85bb21046739f604ca5bb1ae6e8c0db8",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:f49f856af42b8cf959a193a07787b2e831fac727a6a66c982c595a8dbbc0c019",
+          "build": "gh-48579539939.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-connector-arctic/releases/download/v0.1.0b3/bdh_connector_arctic-0.1.0b3-py3-none-any.whl",
           "sha256": "a4dd3bf8fb6e46fc6ac34843e43752760db322da7676dc5c839c21288c9987dd",
           "permissions": [
@@ -240,9 +240,9 @@
           "custom_base": false,
           "changelog": "Link survives any error; HA fallback on unusable readings; edge counting once (0.1.0b3) (#3)\n\n* worker: no error ends a heat pump's link thread\n\nLink.run caught only the controller client's own errors. Anything else from\na session - a BrokerError from ap.report/signal/event while the hub restarts\n(every Watchtower deploy), or an unexpected client error - ended the\nper-controller thread, and the Manager doesn't restart a link whose settings\nare unchanged, so the heat pump went unreported until the app restarted.\n\n- run() calls _guarded_session(): any exception closes the stream, marks the\n  link down and reconnects after the usual doubling backoff (5 s to 300 s),\n  logged by type only.\n- _read() hands each snapshot to _snapshot(), which keeps the stream when\n  on_state raises; the next snapshot retries what wasn't sent. Logged once\n  per run of failures.\n- The REST poller and the settings reload log by type only, and a failed\n  set_identity is retried on the next poll.\n\nClass tests: every call a session makes (connect, recv, close, decode,\nlink_up/down, on_fallback, report, event, signal, state save) raising in\nturn and all at once leaves the link reconnecting with backoff; same for the\nREST poller's steps; a failed report keeps the stream; negative control (the\nunguarded loop dies on the broker error); log by type only.\n\n* Arctic 0.1.0b3: a link survives any error\n\n* Keep readings honest through a hub outage (review round 1)\n\n- The link is up only while snapshots decode and the hub takes them; after\n  STALE_AFTER_S (30 s) without one it is marked down so Home Assistant takes\n  over, and the next good snapshot on the same socket takes it back.\n- Report first, then events and signals, each guarded on its own: event or\n  signal failures never hold back readings.\n- Edges are counted before any hub call and their events wait in an outbox,\n  so a retried snapshot counts a compressor start once (no false short-cycling).\n- The event log high-water mark and the history backfill advance only past\n  writes the hub took (NotDelivered; history_to cursor); the backfill is\n  marked done only when complete. The REST poller retries in 60 s.\n- Backoff resets only after a usable session.\n- Tests: HubOutageTests through the SDK's real send path (outage/recovery,\n  stale fallback and recovery, edge counted once, event log and history\n  resume, backoff grows/caps/resets).",
           "released_at": "2026-12-08T15:26:31Z",
-          "built_at": "2026-12-09T11:42:22Z",
+          "built_at": "2026-12-10T15:24:20Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/78621609",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/79325138",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -313,9 +313,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-cameras@sha256:cc9dd4f882d41e2e9c863cd0eb0587ce0217a43a3ed3a1f0c1321d6128ec2759",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:4fdbe79e8818d777df4230b7a8d8338ebfdc05c50a098ba4b61c3d7ef419393c",
-          "build": "gh-48293777858.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-cameras@sha256:4926bfb56a35d267cb1ad6247411fbbf2d4ac16808936970c0ebe3d05a7bf373",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:f49f856af42b8cf959a193a07787b2e831fac727a6a66c982c595a8dbbc0c019",
+          "build": "gh-48579539939.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-cameras/releases/download/v2.8.0b24/bdh_app_cameras-2.8.0b24-py3-none-any.whl",
           "sha256": "59281ed33b3c48c26c36377e8b9c71e73b67ae2ce6c6816e53273fdc0a2e5565",
           "permissions": [
@@ -334,9 +334,9 @@
           "custom_base": false,
           "changelog": "Popups retry survives any error (2.8.0b24) (#135)\n\n* popups: no error ends the subscribe retry\n\n_retry had try/finally with no except: anything but the settings read\nfailing (events.subscribe raising, say a BrokerError while the hub\nrestarts, or close_old_connections) ended the thread, and pop-ups stayed off\nuntil the next settings save or app restart.\n\n- _retry calls _guarded_attempt() -> _attempt(); anything raised is logged by\n  type only and the next attempt waits the usual doubling backoff.\n- close_old_connections failing never turns a done attempt into a retry.\n- _subscribe undoes a pass that fails part way and returns False, so a\n  retry never subscribes a topic twice, and start() falls back to the retry\n  instead of raising.\n- Settings-read failures are logged by type only.\n\nClass test: every call in an attempt (settings read, targets, subscribe,\nthe whole pass, closing connections) raising in turn and all at once keeps\nretrying with backoff until pop-ups are back, subscribed exactly once; a\npart-way failure leaves nothing half subscribed; negative control (the bare\nattempt kills the thread); log by type only.\n\n* Cameras 2.8.0b24: pop-ups keep retrying after any error\n\n* Guard start() and reload() too; keep local registration apart (review round 1)\n\n- start() (and so reload() on a settings save) runs its first attempt through\n  the same guard as the retry thread and falls back to the retry.\n- events.subscribe is local (the SDK retries the hub side itself): a trigger\n  it refuses is skipped and logged, not retried, so no trigger gets a second\n  handler. Only the settings read (the hub call) is retried.\n- Tests go through start() and reload(), fire one event per trigger and assert\n  exactly one handler call each, and none after stop().",
           "released_at": "2026-12-08T15:06:45Z",
-          "built_at": "2026-12-09T11:42:23Z",
+          "built_at": "2026-12-10T15:24:33Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/78621613",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/79325281",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -3063,9 +3063,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-fireplace@sha256:13d40c5f0bee4566ea267bfa6868f1aa2e8244116499ccf95172208fb440f33a",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:4fdbe79e8818d777df4230b7a8d8338ebfdc05c50a098ba4b61c3d7ef419393c",
-          "build": "gh-48293777858.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-fireplace@sha256:6b479d4bd984e65805d6df296625161cb5e7c898f541d968266f7d39b5065273",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:f49f856af42b8cf959a193a07787b2e831fac727a6a66c982c595a8dbbc0c019",
+          "build": "gh-48579539939.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-fireplace/releases/download/v1.2.0b6/bdh_app_fireplace-1.2.0b6-py3-none-any.whl",
           "sha256": "8a966f3d2b142f5e4e6d810651164187f75a6569450600fafaa15f0289af979a",
           "permissions": [],
@@ -3077,9 +3077,9 @@
           "custom_base": false,
           "changelog": "Worker survives any error, bounded failure backoff (1.2.0b6) (#9)\n\n* worker: a poll that raises never ends the worker thread\n\ncloud.configured() reads a setting and a secret from the hub outside\ntick()'s try, so a BrokerError while the hub restarted (every Watchtower\ndeploy) ended the worker; the fireplace snapshot and the homepage's \"left\non\" check went stale until the app restarted. The loop's own schedule maths\n(service.age, poll_interval) was unguarded too.\n\n_loop now calls _guarded_tick() (tick and prune each in their own try,\nlogged by type only) and _next_wait() (falls back to the fast cadence, never\na busy loop). _loop takes an optional stop event so tests can end it.\n\nClass test: every step of a pass (account setting and password reads,\nage, poll interval, viewer check, clock, poll, prune) raising in turn and\nall at once leaves the loop polling; negative control (the bare tick dies on\nthe broker error); log by type only.\n\n* Fireplace 1.2.0b6: the worker survives a failed poll\n\n* Retry a failed pass on a bounded cadence (review round 1)\n\n- After a failed pass the worker waits 15 s, doubling to 120 s, instead of\n  1 s or the 300 s slow cadence; the normal schedule resumes on success.\n- tick() no longer swallows non-cloud errors, so they count as failures.\n- Test the actual waits and that the snapshot refreshes once the hub is back.\n- CHANGELOG no longer claims all logging is sanitised.",
           "released_at": "2026-12-08T15:14:17Z",
-          "built_at": "2026-12-09T11:42:22Z",
+          "built_at": "2026-12-10T15:24:22Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/78621612",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/79325167",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -4362,9 +4362,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-gemstone@sha256:5f9db0e69f05e43f20b1a1cbbef3dd78d98ce88164ffd02d8da0bf92fd04e8a6",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:4fdbe79e8818d777df4230b7a8d8338ebfdc05c50a098ba4b61c3d7ef419393c",
-          "build": "gh-48569548333.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-gemstone@sha256:74dd2a78c5cbd7b8b925a57da076f30c4d463e8d5e5b26ff7147fdf995e0a643",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:f49f856af42b8cf959a193a07787b2e831fac727a6a66c982c595a8dbbc0c019",
+          "build": "gh-48579539939.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-gemstone/releases/download/v0.3.0b3/bdh_app_gemstone-0.3.0b3-py3-none-any.whl",
           "sha256": "aefe9cba301241b4a4c3e65fdcb86f04a8e64bbe3eafac8c7af2cecefcdd1400",
           "permissions": [
@@ -4379,9 +4379,9 @@
           "custom_base": false,
           "changelog": "Gemstone 0.3.0b3: SDK 0.67 command results (#34)\n\n* Gemstone 0.3.0b3: SDK 0.67 visitor-id tickets, sampled_at, Confirmed, paused\n\n- Commands carry the page ticket's visitor id (ap.ticket(request)); refused bad_ticket without it.\n- Every report carries sampled_at (the read time) so the hub only settles from post-permit samples.\n- Class C controls (play, preview, undo, tonight, autopilot, timers) answer Confirmed after a write;\n  power and brightness wait for the lights. Final dispatched reads Sent.\n- Paused reason words (guest and admin). Works on SDK 0.66 too (feature-detected).\n- CI sdk_ref v0.67.0b1.\n\n* Gemstone 0.3.0b3: Confirmed only on Gemstone's acknowledgment; UX B1/B2; r1 #1/#3/#4/#5/#6\n\n- send/write: Confirmed needs an endpoint-specific ack (play tx id, power/off tx); local-only effects (Keep On, ending Lights off tonight) and partial multi-writes stay dispatched/final Sent.\n- page: confirmed = outlined pill + 'Confirmed by Gemstone Lights' (time on wall only); hero updates to the confirmed pattern and is held until a newer reading; final Sent = neutral 'Sent / Check the lights to be sure.'\n- Autopilot and undo no longer overwrite a final Sent; Tonight uses the P1 paused words when every light is paused.\n- CHANGELOG: 0.66 fallback limitation (no final:true), rollout criterion, stray control chars removed.\n- Tests: connector ack cases, Playwright page tests (test_page.py) for play/autopilot/undo/tonight/hero, JS core tests.\n\n* Gemstone: observed-power tests on the SDK 0.67.0b2 fake (skipped before b2)\n\nA power change settles observed from the next plain reading sampled after the permit; a reading still showing the old power settles nothing; the page shows the solid observed pill. Skipped unless FakeAppliances has plain-reading settlement (0.67.0b2).\n\n* Gemstone 0.3.0b3: tx id checked raw at pygemstone's boundary; undo says the house is back only when every light came back (r2 #1/#2)\n\nr2 #1: pygemstone 0.3.0 turns txId null into the text 'None'. cloud.tx_id reads data.txId from the raw reply (non-blank string only); an AckClient subclass (our side, no vendor patch) answers it for play and on/off and the connector logs in with it; send.has_tx also refuses 'None'/'null'. Tests go through the real GemstoneClient over a stubbed aiohttp session: null, missing, empty, blank, number, 'None', data null and no body all end dispatched, one PUT each.\n\nr2 #2: endTry claims 'The house is back' only when the undo came back ok on every light. Partial or not sent: red 'Not sent' / 'Try again.'; not confirmed: amber 'Not confirmed' / 'The lights may not have changed. Check them, then try again.'; never silent. Two-light page tests (Hot Tub refuses / times out / both ok). Mutants G29-G39 killed; G15/G26 re-anchored.\n\n* ci: sdk_ref v0.67.0b2 (released): Gemstone's observed-power tests run in CI\n\n* Gemstone: undo waits for the pending preview; no restore claimed before a reply (reviewer HIGH)\n\nLeaving Create (or idling out) before Show on house answered toasted 'The house is back' with no undo sent: endTry saw undo=null and its outcome defaulted to 'back'. Now startTry keeps its start promise on the try, endTry awaits it and any in-flight live preview before restoring, the outcome starts unclaimed and 'back' comes only from the restore's ok reply. A start Gemstone refused changed nothing: no restore is sent and nothing is said. A kept try whose start fails still says so. Page tests hold the hub's reply (pending start, refused start, in-flight live push, kept try); JS source test pins the order.\n\n* Gemstone: 'Your design is saved.' on the failure toast's second line (UX r3)\n\nA failed or unconfirmed restore of a saved design now reads 'Not sent' / 'Your design is saved. Try again.' and 'Not confirmed' / 'Your design is saved. The lights may not have changed. Check them, then try again.'. Unsaved designs keep the current copy. Page tests for both with an edited (saved) design.\n\n* Gemstone: Tonight's schedule and Lights off tonight claim nothing before the hub answers (lead ruling)\n\nsetSchedule waits for the hub's final result: the schedule chip spins (aria-busy) and the popover controls are disabled meanwhile; then the usual words when observed/confirmed, Sent on a final dispatched, red Not sent (or the P1 paused words) with the controls put back, or amber Not confirmed. The hero goes off only for lights confirmed or seen off. Held-reply page tests, a source test, mutants G51-G60.\n\n* Gemstone: schedule chip shows the request only once sent; UX Sent copy; autopilot save failure words (reviewer r4 #1, UX A-D)\n\n- setSchedule never writes S.schedule before the reply. The chip and popover keep the old setting\n  plus a spinner (controls disabled) until the hub reports dispatched; then the spinner stops, the\n  popover comes back and the chip shows the requested setting framed by a neutral Sent toast.\n  A later refusal or failure replaces it and puts the chip back; the next schedule reading\n  replaces it too.\n- Sent copy (UX B): wall 'Sent · <what>' / 'Gemstone doesn't confirm schedules. Check the lights\n  at <time>.'; phone 'Sent' / 'Check the lights at <time>.'; 'tomorrow at' once the time has\n  passed (GemstoneCore.checkLightsAt); plain 'Check the lights.' when no on time is known.\n- The spinner sits on the chip corner and never resizes it (chip min-height 48 px). Success\n  toasts stay one line with no 'Confirmed by'.\n- autopilot.js save failures: red 'Not saved' / 'Try again.' (paused: the P1 words for the role),\n  amber 'Not confirmed' / 'The plan may not have saved. Check it, then try again.'; never the\n  hub's text.\n- Tests: 13 page tests and 1 unit and 1 JS test fail on b783c25; mutants G61-G77 all killed.\n\n* Gemstone: only the newest change's answer counts; UX r5 schedule fixes\n\nReviewer r5 HIGH: a superseded or older result never updates the display,\nstate or toasts. Schedule edits carry a generation and only the newest one's\nSent/answer is applied; play/power (wantTok) and brightness (brightTok) write\nlight state only for the newest tap; failed(superseded) is no longer \"ok\"\nanywhere (core rows, summarize, resultPill/Phase/For return nothing) and\nAutopilot/plan saves superseded elsewhere say nothing and reload.\n\nUX r5: the schedule spinner takes the caret's place (>=24 px on the wall);\nevery busy popover control dims alike and the phone heading spins; schedule\nNot confirmed uses the schedule's words; stay-off is tonight only, so the chip\nreads \"Off tonight\" / \"Comes on again tomorrow\"; with no on time known the\nSent line says \"at sunset\" and back on reads \"Lights come on at sunset\".\n\n* Gemstone: a change replaced on some lights is never a success (reviewer r6 HIGH); UX r6 stay-off passed words, toast times, tap to close, hold\n\nsummarize/resultPhase/resultFor stay silent only when every light was superseded; mixed confirmed+superseded counts the replaced light as not changed (partial / Not sent words). Stay off after tonight's on time: 'Check that the lights are off now.' One shared toast timer for gemstone.js, autopilot.js and plan.js: success 4 s, Sent or a toast with a button 8 s, Not confirmed / Not sent 10 s; a tap closes it, a pointer on it holds it.",
           "released_at": "2026-12-10T14:28:59Z",
-          "built_at": "2026-12-10T14:36:53Z",
+          "built_at": "2026-12-10T15:24:29Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/79297755",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/79325240",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -5103,9 +5103,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-generac@sha256:e426e4865346d47d0813d72cc9760ac57f84caab31ed22f379273bf5b85b04f7",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:4fdbe79e8818d777df4230b7a8d8338ebfdc05c50a098ba4b61c3d7ef419393c",
-          "build": "gh-48388466485.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-generac@sha256:7eb8fe44e618eb16eba08f88d11ba0e88db1d68b07b97002921fe53e6aa53612",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:f49f856af42b8cf959a193a07787b2e831fac727a6a66c982c595a8dbbc0c019",
+          "build": "gh-48579539939.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-connector-generac/releases/download/v0.1.0b4/bdh_connector_generac-0.1.0b4-py3-none-any.whl",
           "sha256": "06d18ed3f249827343698c700d727593292d4a3b802d5f04736b4130039cfe23",
           "permissions": [
@@ -5121,9 +5121,9 @@
           "custom_base": false,
           "changelog": "0.1.0b4: generator naming, battery help, model, upgrade-safe metadata refresh (#4)\n\n* 0.1.0b4: Generator name, listed model, battery help, sample restart keeps binding\n\n- Register the appliance as 'Generator', or 'Generator (<Mobile Link name>)'\n  when the account has several generators; never the Mobile Link name alone.\n- Report the model from the apparatus list when details omit modelNumber.\n- Battery help: UX section D wording; 12.2 V limit unchanged.\n- Persist auth_state right after sign-in sets the epoch, so a sample-mode\n  restart no longer looks like an account change and drops the binding.\n- Copy guard: allow 'With utility power on' while still banning any tie\n  between utility power and outages or alerts.\n\n* b4 review r1: keep monitoring through the b3 metadata refresh; tighter outage copy guard\n\n- Split 'verified for this account and data source' from 'metadata complete'.\n  A b3 apparatus record only makes the list due; if that list call fails the\n  verified generator is still polled, and the refresh retries every 15 min.\n  The account-change fence and rate-limit handling are unchanged.\n- Copy guard: the approved battery-help sentence is allowed word for word in\n  low_battery_v only; 'utility' and 'outage' are banned everywhere else, plus\n  power ... cut/back/restore. Reviewer counterexamples pinned as failing.",
           "released_at": "2026-12-09T19:35:15Z",
-          "built_at": "2026-12-09T19:41:16Z",
+          "built_at": "2026-12-10T15:24:26Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/78852029",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/79325203",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -5227,9 +5227,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-groceries@sha256:2f2d2dc532d694ae45d58bc8a99a45e4115c74fe5800e4ae8aa1dacc2b5c1d2b",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:4fdbe79e8818d777df4230b7a8d8338ebfdc05c50a098ba4b61c3d7ef419393c",
-          "build": "gh-48293777858.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-groceries@sha256:268dd4cb4e4a810ed77b6dbc8a8e05703c50457d7dd64ba9d6324e82a1c701d1",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:f49f856af42b8cf959a193a07787b2e831fac727a6a66c982c595a8dbbc0c019",
+          "build": "gh-48579539939.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-groceries/releases/download/v0.1.0b1/bdh_app_groceries-0.1.0b1-py3-none-any.whl",
           "sha256": "518b7a191e1848fb140b3d140ade8f1a462bbbf3c88b7943f6259c7b11ea09b9",
           "permissions": [],
@@ -5241,9 +5241,9 @@
           "custom_base": false,
           "changelog": "groceries v1: Shopping List (0.1.0b1) (#5)\n\n* groceries v1: OurGroceries lists page, settings, tile and admin-only voice tools (#1)\n\n* Tests: patch credentials rather than the cached broker store; check the real library's aiohttp\n\n* UI: base font, no focus ring on tap-opened menus, disabled Add at night, settings columns at phone width\n\nFound in the fixture screenshots.\n\n* Round 1 review fixes (#1): beta release base, safe move and Undo, acknowledged writes, list-bound actions, cookie log redaction, item counts, exact-match voice, runtime identity tests, UX states\n\n- release.yml ships on the 0.66.0b2 beta runtime\n- Undo restores source category/crossed-off; deletes only an entry the move created\n- writes check the OurGroceries answer; an unclear answer says so, never claims success\n- actions and suggestions bound to the list on screen; stale answers dropped\n- library cookie DEBUG logs suppressed; secrets never reach logs or responses\n- voice: exact match first, ambiguous names asked back before any change\n- guest/signed-out/admin, settings save, CSRF and no-store tests; guest catalog test\n- UX: all designed states, stale time, failed-action notes scrolled into view,\n  phone PRIMARY badge, outlined radios, 48/64 px hit areas, tile can't-reach text\n\n* Round 2 review fixes (#1): move deletes the source only after the target row is seen by id; id-only Undo; reserved names mean the primary\n\n- acked: empty or success:false answers are unknown, so the list is read back\n- move: a fresh read must show the target row (by id, active) before the source delete;\n  otherwise the source stays and the page says it may not have moved\n- Undo offered only when OurGroceries named the created target row's id; it re-adds the\n  source row with its value, category and crossed-off state, checks it by id, then deletes\n  exactly that target id and checks it's gone. Never matches by text.\n- voice: 'groceries', 'shopping list', 'the list'... resolve to the primary before list names\n\n* Move: the target row seen by id must also hold the moved value before the source is deleted (#1)",
           "released_at": "2026-12-07T23:41:42Z",
-          "built_at": "2026-12-09T11:42:19Z",
+          "built_at": "2026-12-10T15:24:32Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/78621587",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/79325263",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         }
@@ -5260,9 +5260,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-home_appliances@sha256:d1e85e28ed6cc5d0be1182750a06485d0e130e60c22f240e69886dd3baad45ea",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:4fdbe79e8818d777df4230b7a8d8338ebfdc05c50a098ba4b61c3d7ef419393c",
-          "build": "gh-48293777858.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-home_appliances@sha256:235ffce39b800d666d12781aa2c01fb988b8cd148e6a753f06299ffd7e7c5660",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:f49f856af42b8cf959a193a07787b2e831fac727a6a66c982c595a8dbbc0c019",
+          "build": "gh-48579539939.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-appliances/releases/download/v0.1.0b2/bdh_app_appliances-0.1.0b2-py3-none-any.whl",
           "sha256": "4d07d82dfada2335ca547a66f01dc2da26386b8f8aa6c3178c00ccf02c195287",
           "permissions": [
@@ -5281,9 +5281,9 @@
           "custom_base": false,
           "changelog": "release.yml: pin app-release.yml to bdh-sdk 4b076dd (betas lock on hub-api-2-beta) until v0 has #129 (#2)",
           "released_at": "2026-12-08T02:35:57Z",
-          "built_at": "2026-12-09T11:42:09Z",
+          "built_at": "2026-12-10T15:24:24Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/78621529",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/79325175",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -5697,9 +5697,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-inventory@sha256:a2f43bae4dc1de30e1cb0de6fc5656c63247e762f6effe4d538bf145fb823cd0",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:4fdbe79e8818d777df4230b7a8d8338ebfdc05c50a098ba4b61c3d7ef419393c",
-          "build": "gh-48293777858.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-inventory@sha256:222abd6b83a34fef2b71aef581488f04c2bc683a388c78b4dbef8e71ad9c3a89",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:f49f856af42b8cf959a193a07787b2e831fac727a6a66c982c595a8dbbc0c019",
+          "build": "gh-48579539939.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-inventory/releases/download/v1.2.1b2/bdh_app_inventory-1.2.1b2-py3-none-any.whl",
           "sha256": "4429bdabd2453886ce2efb6ab63455338066484559c2595059b260b1540e1969",
           "permissions": [],
@@ -5711,9 +5711,9 @@
           "custom_base": false,
           "changelog": "Build on bdh-sdk 0.57 (1.2.1b2) (#6)\n\nRequires bdh-sdk 0.57 (the admin/guest roles), so this app's image is built on\nthe 0.57 runtime and the hub can stop translating the old owner/dashboard\nmode names. No behaviour change.",
           "released_at": "2026-12-01T23:42:18Z",
-          "built_at": "2026-12-09T11:42:14Z",
+          "built_at": "2026-12-10T15:24:24Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/78621555",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/79325173",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -6107,9 +6107,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-petkit@sha256:376a5711646e0b1454ceb0bb169402c05b4c48bf5d74df0a9d0d3ac61ee5e4b1",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:4fdbe79e8818d777df4230b7a8d8338ebfdc05c50a098ba4b61c3d7ef419393c",
-          "build": "gh-48567422591.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-petkit@sha256:6eb363abcefd0176a18817249a63fb22c4ffff8ab71c027b9e8a32c65d48e89f",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:f49f856af42b8cf959a193a07787b2e831fac727a6a66c982c595a8dbbc0c019",
+          "build": "gh-48579539939.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-petkit/releases/download/v0.3.0b2/bdh_app_petkit-0.3.0b2-py3-none-any.whl",
           "sha256": "ee1b32a04193dee4871fcbf0f4c2f2132db03b55a0319abab76aff1b1fc4d3cd",
           "permissions": [
@@ -6124,9 +6124,9 @@
           "custom_base": false,
           "changelog": "PetKit 0.3.0b2: SDK 0.67 command results (#14)\n\n* PetKit 0.3.0b2: SDK 0.67 sampled_at, Confirmed, final Sent, paused\n\n- Reports carry sampled_at (the poll's read start); a feed record read before the send never settles it,\n  so Fed comes only from a post-send, correlated record.\n- Schedule edits answer Confirmed; a feed stays dispatched until the record shows it.\n- Final dispatched reads Sent, never Fed. Paused reason words per role; Feed dims while paused.\n- Tests: connector settle, words, browser flows and a phone-to-wall width sweep of the new lines.\n- Works on SDK 0.66 too (feature-detected). CI sdk_ref v0.67.0b1.\n\n* PetKit 0.3.0b2: schedule Confirmed only on a JSON success; UX B3/B4; r1 #2/#5\n\n- cloud: our own wrapper captures the schedule endpoint's reply; Confirmed only on a JSON {result: success}; a 200 with a non-JSON body or result null stays dispatched (one POST, no retry). pypetkitapi untouched.\n- page: final Sent = neutral 'Sent / Check the bowl to be sure.'; confirmed schedule commands = outlined green check with UX B4 heads and second lines (time on wall only); a confirmed pause applies the paused state (Resume day, Paused chip, dimmed meals) until a newer read.\n- CHANGELOG: 0.66 fallback limitation (no final:true), rollout criterion. Final-Sent part of the fit test guarded to SDK 0.67.\n- Tests: transport-boundary tests, view words, Playwright UI tests for B3/B4.\n\n* PetKit 0.3.0b2: no trailing period after Confirmed by PetKit (UX r2)\n\nThe wall adds ' · <time>' after it, so the line now ends 'Confirmed by PetKit · 7:34 PM' (phone: 'Confirmed by PetKit'). Tests pin the exact ends; mutants P32/P33 restore the period and are killed.\n\n* ci: sdk_ref v0.67.0b2 (released) for app CI and the fit job's wheel",
           "released_at": "2026-12-10T14:22:05Z",
-          "built_at": "2026-12-10T14:26:33Z",
+          "built_at": "2026-12-10T15:24:27Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/79291654",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/79325214",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -6432,9 +6432,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-radiant@sha256:43751605f4ec0555a45ea0cbd87fdf711e1950378d2c4b8b42924f4a12e2f8f6",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:4fdbe79e8818d777df4230b7a8d8338ebfdc05c50a098ba4b61c3d7ef419393c",
-          "build": "gh-48293777858.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-radiant@sha256:be9b610cacb6575f67c73e5ea7f99a94e2ef85ac9dcb902f961c15e600249c2a",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:f49f856af42b8cf959a193a07787b2e831fac727a6a66c982c595a8dbbc0c019",
+          "build": "gh-48579539939.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-radiant/releases/download/v2.1.0b4/bdh_app_radiant-2.1.0b4-py3-none-any.whl",
           "sha256": "713962543d2d2d3ecd401f5ae2fd591b1b1a0270ade02f32a725f1155dcb6503",
           "permissions": [
@@ -6462,9 +6462,9 @@
           "custom_base": false,
           "changelog": "Store description: plant status, not dashboard (2.1.0b4) (#12)",
           "released_at": "2026-12-05T02:09:16Z",
-          "built_at": "2026-12-09T11:42:20Z",
+          "built_at": "2026-12-10T15:24:26Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/78621600",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/79325183",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -6964,9 +6964,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-road_conditions@sha256:062866072f1b3c618f8784f93606b3708d860f10466b2b7339ed469276887795",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:4fdbe79e8818d777df4230b7a8d8338ebfdc05c50a098ba4b61c3d7ef419393c",
-          "build": "gh-48293777858.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-road_conditions@sha256:5846ed663a960d0d1b4c48006a367d4abfeb30fdbfa2084120cf5fd31deff766",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:f49f856af42b8cf959a193a07787b2e831fac727a6a66c982c595a8dbbc0c019",
+          "build": "gh-48579539939.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-road-conditions/releases/download/v0.2.0b7/bdh_app_road_conditions-0.2.0b7-py3-none-any.whl",
           "sha256": "5686bc5e4339790e0ee7bda94ff67f85a4b4bec5c4b165bdd0f4398aa5ab7471",
           "permissions": [],
@@ -6978,9 +6978,9 @@
           "custom_base": false,
           "changelog": "Road Conditions 0.2.0b7: an open camera group marks its list rows (#12)\n\nWhile a whole-route camera group's card or sheet is open, its sections' list\nrows get the selected-row look (border and glow, other rows dimmed), without\nexpanding them or changing the selection. A merged group marks all its rows.\nClosing the card or Whole route clears them. With the list beside the map,\nthe list scrolls so the first marked row is in view; a phone doesn't scroll.\n\nThe whole-route browser test now opens every group at 1920, 1440 and 390 and\nchecks the marked rows, that none expand, that the first is in view beside the\nmap, and that closing clears them. It fails on 8ef80c2.\n\nRefs #5",
           "released_at": "2026-12-08T19:44:37Z",
-          "built_at": "2026-12-09T11:42:12Z",
+          "built_at": "2026-12-10T15:24:30Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/78621544",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/79325257",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -7172,9 +7172,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-roborock@sha256:0b0dc6719c938083973f5b395df799296c8eb42ed17e7c997ef5476e6a672fca",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:4fdbe79e8818d777df4230b7a8d8338ebfdc05c50a098ba4b61c3d7ef419393c",
-          "build": "gh-48400252323.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-roborock@sha256:86b70052005d6a9246963872be67775b0cbc127541f23cc7ef2b88ab3e1d2b04",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:f49f856af42b8cf959a193a07787b2e831fac727a6a66c982c595a8dbbc0c019",
+          "build": "gh-48579539939.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-roborock/releases/download/v0.5.0b1/bdh_app_roborock-0.5.0b1-py3-none-any.whl",
           "sha256": "d83b186c29700e6a79622e12aabc17d5ad746e53cd307dffc543c6a86f19b88b",
           "permissions": [
@@ -7188,9 +7188,9 @@
           "custom_base": false,
           "changelog": "0.5.0b1: Readiness - Ready/Not ready tile, per-run check with user-set time (#25) (#26)\n\n* WIP #25: per-run readiness checks, tile and header\n\n* WIP #25: Scheduled cleans settings card and endpoint\n\n* WIP #25: update existing tests for the readiness tile and wake\n\n* WIP #25: readiness tests\n\n* WIP #25: 0.5.0b1, test fixes\n\n* WIP #25: selenium for the tile, header and Scheduled cleans card\n\n* WIP #25: README readiness/rollback; selenium waits retry stale elements\n\n* #25: keep the tile's time on one line (no lone AM/PM)\n\n* #25: 0.5.0b1 readiness - tile test reads the no-break space\n\n* WIP #25 review delta: quiet hours at send, no retroactive checks, header, last-check line, tile no-break\n\n* WIP #25 review delta: serialized settings saves + selenium\n\n* WIP #25 review delta: header sub-line assertion\n\n* WIP #25 review delta: 9 PM boundary and successor-wake tests",
           "released_at": "2026-12-09T20:30:10Z",
-          "built_at": "2026-12-09T20:41:56Z",
+          "built_at": "2026-12-10T15:24:22Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/78880261",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/79325171",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -8271,9 +8271,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-speakers@sha256:4ca10751e68147af15f555ddf2513e952f64ab26a204553fa5eaff1602d0f060",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:4fdbe79e8818d777df4230b7a8d8338ebfdc05c50a098ba4b61c3d7ef419393c",
-          "build": "gh-48293777858.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-speakers@sha256:4ba4ca47f645c9aabcc77aba5855e894ff5418c8c0bdea003e469db3868c8d93",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:f49f856af42b8cf959a193a07787b2e831fac727a6a66c982c595a8dbbc0c019",
+          "build": "gh-48579539939.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-speakers/releases/download/v3.4.0b1/bdh_app_speakers-3.4.0b1-py3-none-any.whl",
           "sha256": "dc435db54fc98134fe2f93830f5f7ce182ca00f91ce5932f87c0b638be237828",
           "permissions": [
@@ -8289,9 +8289,9 @@
           "custom_base": false,
           "changelog": "Tile volume stepper and live-group checks (3.4.0b1) (#25)\n\n* Speakers 3.4.0b1: volume stepper on the home tile (#22)\n\nA playing row gets a second line: [- 35% +] beside Pause/Skip, as an SDK\n0.65 Stepper (bdh-sdk#117 design v6).\n\n- volume.py: 5% steps (up snaps to the next multiple of 5, clamped to the\n  quiet cap; down is one step below the live value and never reads the\n  policy), a 4 s budget per tap on a bounded no-queue pool, and per-room\n  write fences released only after the worker finished and a later read.\n- Sonos strict path: our own GetZoneGroupState SOAP call with a timeout\n  (no SoCo topology cache), exact-group check before the write, readback.\n- HA: per-member accepted/refused/unknown classification and readback;\n  \"Volume changed in N of M rooms\".\n- quiet.strict_cap_for: a policy read that fails refuses up only.\n- Status(fresh=False) when a backend read failed or fell back.\n- service.snapshot(force=True) now forces the backends too.\n- soco pinned to 0.32.5; sdk_ref v0.65.0b5 in ci.yml and release.yml.\n\n* Speakers 3.4.0b1: review round 2 (#22)\n\n- Sonos: re-check the live group (same coordinator, same rooms) right before\n  SetGroupVolume; a regroup or coordinator handoff during the reads sends nothing.\n- Quiet cap: strict parser for the write-time read (malformed start/end/limit/\n  enabled/rooms or hub time zone -> Up refused, never defaulted); Down unaffected.\n- Tile budget starts at hook entry; no time left -> refused, nothing sent.\n- A group that still contains a hidden alias gets no stepper.\n- HA: any non-ok volume_set is 'unknown' and read back; wording\n  'Volume changed on N of M speakers'.\n- Readout above the cap shows the real level as 'Max NN%'.\n\n* Speakers 3.4.0b1: HA re-checks the group before each send; Max NN% at any limit (#22)",
           "released_at": "2026-12-07T16:58:55Z",
-          "built_at": "2026-12-09T11:42:20Z",
+          "built_at": "2026-12-10T15:24:25Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/78621592",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/79325196",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -8596,9 +8596,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-stays@sha256:4eff2be92b5c3ce1817a1f1d8028fc69f499ab2a86c51df8b0a2d8d247d4b279",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:4fdbe79e8818d777df4230b7a8d8338ebfdc05c50a098ba4b61c3d7ef419393c",
-          "build": "gh-48293777858.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-stays@sha256:bd9011d2f24d196d58937d3c96d8b5281500db8c97e7f12d1bd3306ef625e84b",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:f49f856af42b8cf959a193a07787b2e831fac727a6a66c982c595a8dbbc0c019",
+          "build": "gh-48579539939.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-stays/releases/download/v3.0.0b8/bdh_app_stays-3.0.0b8-py3-none-any.whl",
           "sha256": "da4496c8642b42a743eca5b9bd34bb0a3aaae3ad6d3600fcede78071b5d5bbc9",
           "permissions": [
@@ -8619,9 +8619,9 @@
           "custom_base": false,
           "changelog": "3.0.0b8: Admin stay wording; declare and test stable stay ids (#15)\n\n* 3.0.0b8: Admin stay wording; declare and test stable stay ids\n\nStays' own bookings give the hub a stable stay id (the booking UUID); the HA-sensor source gives none. Declare that per source (homepage.STABLE_IDS) and test it against the hub's wall-screens contract (STAYS_SOURCE_WITH_IDS, stay_now). Replace 'Owner visit' copy with 'Admin stay' and say what it does for wall screens. Drop the test that relied on the retired HUB_ADMIN_STAY_USER.\n\n* Review fixes: admin_stay in assistant tools, notes copy, README; UX: Admin stay help, card 'your visit'\n\nAssistant schema and list results say admin_stay (owner still accepted as input). Notes copy says they reach the assistant. README: stable ids only matter for admin-stay sign-in. Admin stay help text per UX. Lodge card shows 'Next: your visit' for an upcoming admin stay. Tests for each.\n\n* Round 3: drop owner input alias; notes copy says only admins see them",
           "released_at": "2026-12-05T18:54:08Z",
-          "built_at": "2026-12-09T11:42:18Z",
+          "built_at": "2026-12-10T15:24:29Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/78621581",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/79325227",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -8982,9 +8982,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-sunpeaks_events@sha256:665550989dd0db67e6d4d73df973a18d6ebf4508e440637e305e98c7a602ea00",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:4fdbe79e8818d777df4230b7a8d8338ebfdc05c50a098ba4b61c3d7ef419393c",
-          "build": "gh-48293777858.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-sunpeaks_events@sha256:42f9cef003cd8db6e2ba24845fda9699f458b98bc0d40aced97659c6a58d5670",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:f49f856af42b8cf959a193a07787b2e831fac727a6a66c982c595a8dbbc0c019",
+          "build": "gh-48579539939.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-sunpeaks-events/releases/download/v1.2.0b3/bdh_app_sunpeaks_events-1.2.0b3-py3-none-any.whl",
           "sha256": "cba4c844e6ef16acd706b789d3db8a9b96abfa1df44b35f928d3d5dc86c7e97a",
           "permissions": [],
@@ -8998,9 +8998,9 @@
           "custom_base": false,
           "changelog": "New hub tile icon (1.2.0b3) (#8)\n\nThe UX-approved v2 icon (blackdiamondhub/BlackDiamondHub#482): amber #E6AC3A to #B9741A, white calendar frame and rings with one centred peak, feet lowered to y 49; white is 2.03:1 on the top stop. A test checks the icon ships in the package and follows the tile rules.",
           "released_at": "2026-12-05T07:32:02Z",
-          "built_at": "2026-12-09T11:42:25Z",
+          "built_at": "2026-12-10T15:24:23Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/78621629",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/79325182",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -9337,9 +9337,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-timers@sha256:34100dcf671089eaee79908cc0fd6166f323e68f71f98261edfbcb32c44bf6dc",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:4fdbe79e8818d777df4230b7a8d8338ebfdc05c50a098ba4b61c3d7ef419393c",
-          "build": "gh-48293777858.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-timers@sha256:643e118ddbb0748bcdde2ca8bed3eb763f5afd9b0a35d7cce020a7c77362d383",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:f49f856af42b8cf959a193a07787b2e831fac727a6a66c982c595a8dbbc0c019",
+          "build": "gh-48579539939.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-timers/releases/download/v2.2.0b1/bdh_app_timers-2.2.0b1-py3-none-any.whl",
           "sha256": "61e642cc3403a6c9e8c87dfacab97adcb0d47957e855387a889e66905f1741a5",
           "permissions": [
@@ -9354,9 +9354,9 @@
           "custom_base": false,
           "changelog": "Sleep when no timer is running (2.2.0b1) (#19)\n\n* On-demand: hold the app awake while a timer runs or rings (2.2.0b1)\n\n\n* Tick the ring on time in the hold test\n\n---------",
           "released_at": "2026-12-04T01:29:20Z",
-          "built_at": "2026-12-09T11:42:30Z",
+          "built_at": "2026-12-10T15:24:23Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/78621666",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/79325169",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -9902,9 +9902,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-voice@sha256:73cdf2db1be074af9a824844e7f5117429c084287131cbcfa2cb45a31ab0114c",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:4fdbe79e8818d777df4230b7a8d8338ebfdc05c50a098ba4b61c3d7ef419393c",
-          "build": "gh-48293777858.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-voice@sha256:82709d63ed7d82f693ed3f4f8aad9b158518fcc0a7b3533806bd01feab60fe31",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:f49f856af42b8cf959a193a07787b2e831fac727a6a66c982c595a8dbbc0c019",
+          "build": "gh-48579539939.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-voice/releases/download/v0.3.0b18/bdh_app_voice-0.3.0b18-py3-none-any.whl",
           "sha256": "c89ae5aaacd1069ecdd0b22dc26faf59760cf3a27721c4cfb2ce2c5bdb55b500",
           "permissions": [
@@ -9921,9 +9921,9 @@
           "custom_base": false,
           "changelog": "About this place: optional site description for the assistant (0.3.0b18) (#44)\n\n* About this place: an optional site description the assistant uses as quoted background facts (#41)\n\n- Setting row (TEXT, 300, site_facts_note) before Extra instructions; help says it goes to the voice provider and guests may hear it.\n- Read path and prompt build both go through bdh_sdk normalize_text; invalid or missing is empty and never blocks a conversation; never logged.\n- One JSON string inside a fixed framing block at the end of the instructions; empty keeps the prompt byte-identical.\n- 0.3.0b18, bdh-sdk>=0.65.0b3; CI and release call the b3 reusable workflows with sdk_ref v0.65.0b3 (v0 has no beta runtime selector).\n\n* About this place: never log realtime frames, withhold provider echoes, bound the lookup, UX placeholder (#41 review)\n\n* Provider diagnostics: allowlist tokens and ids, drop messages, delete the scrubber (#41 review 2)",
           "released_at": "2026-12-07T03:51:51Z",
-          "built_at": "2026-12-09T11:42:36Z",
+          "built_at": "2026-12-10T15:24:35Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/78621698",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/79325314",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -10828,9 +10828,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-weather@sha256:869c25234e8702aa2d9597e8a1d281e51d0cf9f4329a2db2c6d0c63975f541de",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:4fdbe79e8818d777df4230b7a8d8338ebfdc05c50a098ba4b61c3d7ef419393c",
-          "build": "gh-48293777858.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-weather@sha256:496eeffc145428cd7f549c478ede3f73a50ab93c5b7337e8c2181b07972c2fcb",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:f49f856af42b8cf959a193a07787b2e831fac727a6a66c982c595a8dbbc0c019",
+          "build": "gh-48579539939.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-weather/releases/download/v2.1.0b4/bdh_app_weather-2.1.0b4-py3-none-any.whl",
           "sha256": "a963eb4efb994b3f8e392e7507db4d31a9975842d207cdeaf349c0cb7b1d7b9f",
           "permissions": [],
@@ -10844,9 +10844,9 @@
           "custom_base": false,
           "changelog": "Fetch forecast, air quality and alerts in parallel (2.1.0b4) (#18)\n\nAfter a wake nothing is cached, and the page waited on the forecast, then\nair quality, then each alert source in turn. They now run at the same time,\nso the page still shows only fresh data but loads in the time of the\nslowest call. The homepage status hook does the same.",
           "released_at": "2026-12-03T23:27:24Z",
-          "built_at": "2026-12-09T11:42:20Z",
+          "built_at": "2026-12-10T15:24:16Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/78621588",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/79325097",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
@@ -11043,9 +11043,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-wifi@sha256:771c0a934e77d2598a4ed14cb426404fb1f097b3ba94e52f2c281b5e937a6f80",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:4fdbe79e8818d777df4230b7a8d8338ebfdc05c50a098ba4b61c3d7ef419393c",
-          "build": "gh-48293777858.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-wifi@sha256:d1a00be82b83868a931b84dfea43ad152c9a1e7e3a3610f888f413d7be4fe1d0",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:f49f856af42b8cf959a193a07787b2e831fac727a6a66c982c595a8dbbc0c019",
+          "build": "gh-48579539939.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-wifi/releases/download/v2.3.0b3/bdh_app_wifi-2.3.0b3-py3-none-any.whl",
           "sha256": "5ac7cb0688bcb34e0be89a84f945a09392392e1d5e40a0fd35c60e130b0cd8b8",
           "permissions": [],
@@ -11057,9 +11057,9 @@
           "custom_base": false,
           "changelog": "WiFi 2.3.0b3: one tab per network; admins also see Everyone networks (#19)\n\n* WiFi page: one tab per network; admins see every network (2.3.0b3)\n\nAdmins now get the Everyone networks first, then the admins-only ones; a\nnetwork stored for both (same SSID and password) shows once. With more than\none network the page shows an ARIA tab per network and one QR at a time.\n\nRefs #18\n\n* WiFi page: steady tab widths; card fits a phone\n\nThe selected tab no longer changes weight (no width jump), and the card and\nQR cap at the viewport width (the card overflowed a 390 px phone).\n\nRefs #18",
           "released_at": "2026-12-07T17:29:19Z",
-          "built_at": "2026-12-09T11:42:18Z",
+          "built_at": "2026-12-10T15:24:21Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/78621583",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/79325148",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
