@@ -6183,9 +6183,37 @@
     "petkit": {
       "name": "PetKit",
       "description": "PetKit feeders for BlackDiamondHub, as a hub connector",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-petkit/v0.3.0b2/petkit/static/petkit/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-petkit/v0.4.0b1/petkit/static/petkit/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-petkit",
       "versions": [
+        {
+          "version": "0.4.0b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-petkit@sha256:f02cfbb6cab33299786e013b26150f0fd716b1a3832e12b66af65c9641fa5a0d",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:f49f856af42b8cf959a193a07787b2e831fac727a6a66c982c595a8dbbc0c019",
+          "build": "gh-48676293883.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-petkit/releases/download/v0.4.0b1/bdh_app_petkit-0.4.0b1-py3-none-any.whl",
+          "sha256": "17a1c9a8f9350ba51a962bf37fbaa5a3580f4e2fdef9bbd636d74c018e21c21f",
+          "permissions": [
+            "appliances.register",
+            "appliances.report"
+          ],
+          "network": "outbound",
+          "lifecycle": "always",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "PetKit 0.4.0b1: one-hold Feed (no sheet, no fixed cooldown) (#15)\n\n* test: failing-first petkit_feed hold, view and contract\n\n* test: failing-first petkit_feed in-flight lock (B r3)\n\n* PetKit 0.4.0b1: one-hold feed (petkit_feed), per-feeder in-flight lock with 0.3 migration, hold bound to feeder/amount\n\n* PetKit 0.4.0b1: in flight at load reads as Sent / Waiting for the feeder; guest card ends at the facts (UX)\n\n* PetKit tests: PageCase is a TestCase (hub-mode sessions are database-backed)",
+          "released_at": "2026-12-10T23:14:13Z",
+          "built_at": "2026-12-10T23:52:52Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/79563309",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.3.0b2",
           "kind": "image",
