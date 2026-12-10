@@ -2443,9 +2443,51 @@
     "device_control": {
       "name": "Controls",
       "description": "Lodge device controls (scenes, lights, blinds, heaters, fans) via Home Assistant",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-device-control/v2.7.0b1/device_control/static/device_control/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-device-control/v2.7.0b2/device_control/static/device_control/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-device-control",
       "versions": [
+        {
+          "version": "2.7.0b2",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-device_control@sha256:36b81c328f928344ca832164e8cd90e8cca37465ec536478d1bf2a0a83892e6f",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:f49f856af42b8cf959a193a07787b2e831fac727a6a66c982c595a8dbbc0c019",
+          "build": "gh-48642462675.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-device-control/releases/download/v2.7.0b2/bdh_app_device_control-2.7.0b2-py3-none-any.whl",
+          "sha256": "abcd18d29ee430dd586cac21e3d9903202c34256b43e25a406a4ef493b8461c1",
+          "permissions": [
+            "ha.call:cover.close_cover",
+            "ha.call:cover.open_cover",
+            "ha.call:cover.set_cover_position",
+            "ha.call:cover.stop_cover",
+            "ha.call:light.toggle",
+            "ha.call:light.turn_off",
+            "ha.call:light.turn_on",
+            "ha.call:scene.turn_on",
+            "ha.call:switch.toggle",
+            "ha.call:switch.turn_off",
+            "ha.call:switch.turn_on",
+            "ha.read:cover.*",
+            "ha.read:fan.*",
+            "ha.read:light.*",
+            "ha.read:scene.*",
+            "ha.read:switch.*"
+          ],
+          "network": "none",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Floor plan editor hotfix 2.7.0b2: new-plan view and free drag (#25)\n\n* Editor: open new plans on their grid; moves follow the pointer (2.7.0b2)\n\nItems 23 and 24 on #24.\n\nViewport (23): a new or empty floor had no drawing box, so nothing was\ncentred, and the 45vh/45vw margins clamped the scroll on small boards.\nFit now frames the content, or a 40x30 ft patch at the origin on an empty\nfloor (at most 2x), inside the part of the pane the tablet's floating\npalette and inspector don't cover, and refits when that changes. Floor\nswitches follow the same rule.\n\nDrag (24): upstream applyLock latched a move that started on a slant onto\nthe 45-degree diagonal and never let go. Moves of rooms, items and groups\nnow follow the pointer on both axes with grid snap per axis; the latch is\nkept for corner drags and its diagonal now releases. The wall-screen marker\nkeeps its grab offset instead of jumping to the pointer.\n\nFound by the new tests:\n- A room move left doors and windows behind (FPS stores a straight wall's\n  opening position in absolute plan feet; upstream has the same bug), and\n  the adapter then dropped them. Drag, group drag, arrow keys and align\n  now carry openings with the room, undoably.\n- A room moved above or left of the origin was clipped at the board edge.\n  frameOf grows the frame to take it in; the canvas shifts its scroll so\n  the drawing stays under the pointer.\n\nTests (Selenium): an empty plan's grid and a plan's content are inside the\nuncovered viewport at 1920, 1440 and 1180, including floor switches; for a\nroom, a pin, a sofa and the wall screen, sideways and up-down drags change\nonly that axis and slant-then-straight drags end where the pointer went;\nroom moves keep openings, stay unclipped and track on screen.\n\n* Editor: rooms carry contents; corner resize keeps openings; drag, save and Fit fixes (#24)\n\nReview round on 8accdc5, still 2.7.0b2.\n\n- A room move (drag, group drag, arrow keys, align, the room panel's\n  x/y) carries the pins and furniture whose centre is inside it, with\n  undo; things outside stay put.\n- A corner drag (or a width/height typed in the room panel) keeps each\n  door and window where it is in the house along its wall, slides one\n  that no longer fits onto the wall, and stops before a wall gets\n  shorter than an opening on it. The adapter now refuses an opening it\n  can't place on a wall, with a message, instead of dropping it.\n- Pointer positions are read against the painted frame only; a drag\n  across the origin no longer jumps while a paint is pending.\n- Autosave holds while a drag (canvas or shell handle) is in progress\n  and runs when it commits or is cancelled.\n- Fit always uses the uncovered strip, however narrow (no fallback to\n  the covered pane), with a fit-only zoom floor.\n- Tests: contents carry (mouse, keys, group, undo), corner resize with\n  a bound shade (save, reload, undo, stop length, adapter refusal),\n  moves before a paint across the origin, autosave queued before a\n  drag (up and cancel), off-centre wall-screen grab, Fit at 820 px with\n  both panels open.\n\n* Editor: openings move as a block, drags commit on lost pointers, align once, fit any zoom\n\nReview round on b02f15f (2.7.0b2 hotfix, #24):\n- A corner resize keeps the corner on its own side of the anchor and\n  places a wall's openings together, in order with their gaps; the\n  resize stops where they no longer fit.\n- One settle path commits a drag (one undo step) before the save hold is\n  released: lost pointer capture, a stale pointer, a mouse with no\n  buttons, and shell handles (wall-screen marker, photo) now listen on\n  window so a handle rebuilt mid-drag still finishes.\n- Align records which room owns each pin and piece of furniture before\n  anything moves, and moves each at most once.\n- Fit reaches whatever zoom the uncovered strip needs.\n- Remove the dead x/y/w/h wiring from the upstream room panel, which BDH\n  never renders.\n\n* Editor: turned walls keep opening gaps; drags settle before a floor switch\n\nReview round on f8ddde5 (2.7.0b2 hotfix, #24):\n- A polygon wall that turns keeps its openings' gaps: one reference point\n  is projected onto the wall and the others keep their distance from it\n  along the wall (projected one by one, the gaps shrank with the angle).\n- A drag is committed on its own floor, where it was last drawn, before a\n  floor switch, a project from elsewhere or an undo takes effect; later\n  events from that drag do nothing. Applies to the shell's handle drags\n  (wall-screen marker, trace photo) and the canvas drags. Preview,\n  Publish and the trace photo finish any drag in progress first.",
+          "released_at": "2026-12-10T20:35:38Z",
+          "built_at": "2026-12-10T20:41:01Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/79482643",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.7.0b1",
           "kind": "image",
