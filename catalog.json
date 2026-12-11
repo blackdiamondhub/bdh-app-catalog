@@ -4480,9 +4480,37 @@
     "gemstone": {
       "name": "Gemstone",
       "description": "Play, design and set up Gemstone Lights",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-gemstone/v0.3.0b3/gemstone/static/gemstone/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-gemstone/v0.3.0b4/gemstone/static/gemstone/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-gemstone",
       "versions": [
+        {
+          "version": "0.3.0b4",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-gemstone@sha256:d049217f7846faa8e7c0824d45da383e97776149c9acabbf8cf6f3b7c4626093",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:f49f856af42b8cf959a193a07787b2e831fac727a6a66c982c595a8dbbc0c019",
+          "build": "gh-48870779857.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-gemstone/releases/download/v0.3.0b4/bdh_app_gemstone-0.3.0b4-py3-none-any.whl",
+          "sha256": "68261f02a96497bb68e77d0ee2156f3c1a306a487cb943cd695ef20b53593f7a",
+          "permissions": [
+            "appliances.register",
+            "appliances.report"
+          ],
+          "network": "outbound",
+          "lifecycle": "always",
+          "memory_mb": 160,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Gemstone 0.3.0b4: live-test fixes (power follow-up reads, Not confirmed preview, held Now playing, play count, photo fallback) (#35)\n\n* Gemstone 0.3.0b4: fixes from the live MI test (12-11)\n\n- Power and brightness now settle \"observed\". Gemstone's cloud shows a write\n  seconds late, and the worker's next poll came after the hub's observe window\n  closed. A sent change is now re-read uncached every 2 s until the reading\n  shows it or observe_by passes.\n- A \"Show on house\" start whose outcome is unknown says amber \"Not confirmed\"\n  with no \"Try again\". The toast sits above \"Show on house\" in Create. An\n  unknown outcome now logs the vendor's HTTP status (never its text).\n- \"Now playing\" keeps a confirmed pattern while the cloud catches up: a newer\n  reading replaces it only if it agrees, or after 30 s.\n- A hub play counts once. Readings within 60 s of our own play aren't\n  counted as outside plays (was +3).\n- A light photo that fails to load falls back to the house drawing.\n\n* test: pin the page clock in the lights-stay-off-tonight test\n\nIt passed or failed by the wall clock (before/after 4:45 PM). Open the\npage at a fixed 2:00 PM Pacific so it reads the same at any time of day.\n\n* Gemstone 0.3.0b4: UX and review fixes\n\nUX:\n- \"On house\" and Now playing keep the last confirmed pattern after a try\n  whose start is Not confirmed (hold the state before the try).\n- Fallback drawing dots use the playing pattern's colours; with none known\n  (no pattern, or the connector's [\"#000000\"]) plain dim white.\n- The 1920 toast sits inside the preview column, above Show on house.\n- Amber toast gets a warning icon.\n\nReview:\n- Follow entries carry the sending account; a pass reads the saved account\n  from the hub (strict) and drops entries from another account unread.\n- Follows are keyed by (controller, control), one read per controller per\n  pass, replaced in the hub's write order (issued_at, command_id).\n- Follow reads never relogin or retry; any error drops that controller's\n  follows. Deadline checked before each read; expired entries dropped\n  without credentials; a match the hub didn't take is kept.\n- A follow is queued only when the vendor write started (Operation.wrote).\n- heldAgrees: a reading without a pattern is not agreement.\n- A photo that failed stays the drawing across same-key renders.",
+          "released_at": "2026-12-11T20:31:41Z",
+          "built_at": "2026-12-11T20:39:16Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/80018004",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.3.0b3",
           "kind": "image",
