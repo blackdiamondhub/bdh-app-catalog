@@ -2443,9 +2443,51 @@
     "device_control": {
       "name": "Controls",
       "description": "Lodge device controls (scenes, lights, blinds, heaters, fans) via Home Assistant",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-device-control/v2.7.0b2/device_control/static/device_control/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-device-control/v2.7.0b3/device_control/static/device_control/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-device-control",
       "versions": [
+        {
+          "version": "2.7.0b3",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-device_control@sha256:f3ea13e062ed42a2f59396e5e47c71b0e20e9d0ebf7e69d5d3b0a408ea9a7ec8",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:f49f856af42b8cf959a193a07787b2e831fac727a6a66c982c595a8dbbc0c019",
+          "build": "gh-48740879347.7",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-device-control/releases/download/v2.7.0b3/bdh_app_device_control-2.7.0b3-py3-none-any.whl",
+          "sha256": "ec9815a11a30abd5c02cd4937fea25bcbfb0afcd7b1721cfbe017ab9cc88acdb",
+          "permissions": [
+            "ha.call:cover.close_cover",
+            "ha.call:cover.open_cover",
+            "ha.call:cover.set_cover_position",
+            "ha.call:cover.stop_cover",
+            "ha.call:light.toggle",
+            "ha.call:light.turn_off",
+            "ha.call:light.turn_on",
+            "ha.call:scene.turn_on",
+            "ha.call:switch.toggle",
+            "ha.call:switch.turn_off",
+            "ha.call:switch.turn_on",
+            "ha.read:cover.*",
+            "ha.read:fan.*",
+            "ha.read:light.*",
+            "ha.read:scene.*",
+            "ha.read:switch.*"
+          ],
+          "network": "none",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Floor plan editor hotfix 2.7.0b3: scroll, resize, any-shape finish, save reliability (#26)\n\n* device_control 2.7.0b3: editor board, corner resize, photo aspect, mid-drag undo\n\nIssue #24 items 31-35.\n\n- 33: the canvas board is the content (or the empty floor's patch) plus a\n  pane-sized margin on every side, with the grid across all of it. It\n  replaces the origin-anchored frameOf extent (30 ft right/below only)\n  inside a 100vw/100vh CSS margin with no grid. The board holds still\n  during a drag (scroll compensation rounds to whole pixels), unanchored\n  zoom keeps the middle of the pane, and Fit rebuilds the board when a\n  cheap resize leaves too little margin to centre the drawing.\n- 34: corner (vertex) drags no longer go through the axis latch; Shift\n  locks. The anchor-side stop and the opening block rules are kept.\n- 35: the trace photo keeps its aspect ratio on a corner resize.\n- 31: Store.beforeChange settles a drag in progress before undo, redo,\n  a mutation or a project replace snapshots the project.\n- 32: openings keep their order from the wall's start corner (distance\n  along the wall) instead of a direction sign that flipped through\n  vertical.\n\nFive new Selenium tests; they fail on f8162bb's JS/CSS.\n\n* fix(editor): one save at a time, turned photo bounds, still photo press, bigger room corners\n\n- Store.change() runs beforeChange hooks, the op, then afterChange hooks\n  once the outermost op is done; the canvas lets the held save go only\n  then, so an undo mid-drag no longer sends the move and its reversal.\n- main.js tracks the request in flight apart from the dirty indicator and\n  sends the next save only after the previous one answers.\n- contentFt counts the trace photo by its turned corners (board and Fit).\n- A photo corner keeps its grab offset; a press that doesn't move changes\n  nothing (no save, no undo step).\n- Room corners: 15 px squares styled like the photo handles, 48 px hit\n  area, and the corner keeps the grab offset so it stays under the pointer.\n\nTests (fail on 29c8ee2): undo mid-drag with a slow server, turned\n100x10 ft photo, still photo-corner press, room corner handles 1440/1180t.\n\n* fix(editor): finish an \"Any shape\" outline every way (item 40)\n\nStefan: \"for 'any shape' I don't know how to end the shape, it just keeps\nwanting me to add another point\". A press on the first corner only added\nanother corner, and a double click added the last corner twice.\n\n- A press within 24 px (a 48 px target) of the first corner closes the\n  outline; the corner lights up and the cursor snaps onto it.\n- A double press on the last corner, Enter, or Finish closes it; each is\n  one undo step. Fewer than three corners don't close.\n- Backspace takes back the last corner; Esc and Cancel drop the outline\n  with no room and no undo step.\n- The coach says \"Tap the first point to close - Enter to finish - Esc to\n  cancel\"; on touch it has Finish (live from the third corner) and Cancel.\n\nTests: two EditorBrowserTests (mouse/keys at 1440, touch at 1180). On\n4103bdc's JS/CSS 8 of 9 subtests fail.\n\n* Any shape: safe finish and save retries (b3 review round 4)\n\nReviewer findings on 36d1f40:\n- Saves have a 15 s deadline. A network error, 5xx or timeout keeps the\n  work, shows \"Draft not saved - retrying\" and retries with backoff; after\n  a timeout the draft is read back first (landed: carry on, else resend).\n  A 409 is never retried. Close and leaving the page stay guarded until\n  the latest edit is acknowledged.\n- An outline the server would refuse (duplicate corners after rounding,\n  edges crossing, no area) is not closed: it stays editable and the coach\n  says why.\n- A double press counts only on the last corner itself (6 px), so a new\n  corner placed close by is added.\n- Backspace is always consumed while drawing; starting Any shape clears\n  the selection.\n- The outline's Finish/Cancel are kept apart from the coach's\n  [label, action] pair, which restores Done/Cancel when placing devices.\n\nUX 41-43: the first-corner ring and its 48 px target show on touch from\nthe third corner; hint wording follows touch or mouse; Finish and Cancel\nshow at every size, Finish disabled with \"Add at least 3 corners\".\n\n* Editor saves: late commits are ours, conflicts stop autosave, outline check uses the adapter\n\nReviewer findings on 69a4c83 (2.7.0b3):\n\n1. A 409 is checked against every payload whose outcome is unknown. Each\n   save carries a client save id; on a 409 (or after a deadline) the draft\n   is read back and compared with those payloads. If it holds one, the\n   save was ours: adopt the server revision and send the latest edit on\n   top. Only a real mismatch is a conflict.\n2. A conflict is its own state, separate from dirty: edits after it stay\n   local with no requests until the user reloads.\n3. The \"Any shape\" outline check runs the adapter's own conversion\n   (corner merge, rounding to inches) and the server's outline rule\n   before creating the room or the undo step.\n\nTests: a real conflict plus an edit after it; a late commit after the\nread-back and a lost answer; the 1 in triangle; loopProblem in node.\n\n* Editor saves: nothing is a no-op while a save is in doubt; bounded retry record\n\nReviewer findings on 6add930 (2.7.0b3):\n\n1. Undo back to the saved document reported clean while an older save\n   could still land. While any save of ours has an unknown outcome, a\n   save is never a no-op: it is sent with `fence`, which moves the server\n   revision even for an unchanged document, so the in-doubt save (on the\n   old base) can no longer land. Clean and the leave guard wait for that.\n2. Retries no longer pile up copies: a repeat of the same payload is the\n   same entry, and at most 3 distinct payloads are kept (the oldest\n   unresolved and the newest). One dropped that did land reads as a\n   conflict, never as saved.\n\nChecked (item 46 condition): a save the server refuses with its\nvalidation error shows \"Not saved. <reason>\", keeps the work dirty, and\nUndo saves again. Covered by a test; no code change needed.\n\n* Editor saves: a refused retry keeps an earlier attempt in doubt\n\nReviewer finding on 2ec97f9 (2.7.0b3): PUT A timed out, its identical\nretry got a 429, and the refusal deleted the shared record while A could\nstill land. Undo then skipped the fence and said Saved; A committed on\ntop of it.\n\nUncertainty now belongs to the entry, across attempts. An attempt that\ntimed out, lost its answer or got a 5xx marks the entry in doubt; a\ndefinite refusal resolves only its own attempt. An entry in doubt stays\nuntil a later save supersedes its base or a read-back settles it, and\nwhile any is, no-ops are fenced.\n\nTest: timeout, refused identical retry (429), Undo, late commit. The\nserver ends on the undone document; A gets a 409.",
+          "released_at": "2026-12-11T07:52:31Z",
+          "built_at": "2026-12-11T08:35:52Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/79721811",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.7.0b2",
           "kind": "image",
