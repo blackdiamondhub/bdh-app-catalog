@@ -4480,9 +4480,37 @@
     "gemstone": {
       "name": "Gemstone",
       "description": "Play, design and set up Gemstone Lights",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-gemstone/v0.3.0b4/gemstone/static/gemstone/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-gemstone/v0.3.0b5/gemstone/static/gemstone/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-gemstone",
       "versions": [
+        {
+          "version": "0.3.0b5",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-gemstone@sha256:bbdd2d8cc3d185557c7e0669a57e14e1578e30b16b27e554c39dee1e630bd5b4",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:f49f856af42b8cf959a193a07787b2e831fac727a6a66c982c595a8dbbc0c019",
+          "build": "gh-48881520505.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-gemstone/releases/download/v0.3.0b5/bdh_app_gemstone-0.3.0b5-py3-none-any.whl",
+          "sha256": "6925f7faaf2bccc075146324b9076663372556bf4b1ae2ec40f145377c01856d",
+          "permissions": [
+            "appliances.register",
+            "appliances.report"
+          ],
+          "network": "outbound",
+          "lifecycle": "always",
+          "memory_mb": 160,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Gemstone 0.3.0b5: Show on house plays again (no null referencePatternId) (#36)\n\nA design from the Create editor (and a solid colour) went to play/pattern with\nreferencePatternId: null. Gemstone answers that with HTTP 400 \"Invalid Pattern\nproperty: Reference Pattern Id cannot be null.\", so every preview ended\n\"Not confirmed\" and was never dispatched (live MI 12-11, 12:44 PT).\n\npattern_from_spec and solid_pattern now set the pattern's own id as its\nreference, the body the real cloud accepted on BDL-Gemstone. The fake cloud's\nplay_pattern now answers bodies the way the real one did (null reference ->\n400; own id or no key -> played), and VendorPatternBodyTests pins the fake to\nthe recorded bodies and holds every animation (with and without parameters)\nand solid colour the app builds to it.",
+          "released_at": "2026-12-11T21:34:09Z",
+          "built_at": "2026-12-11T21:42:06Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/80044840",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.3.0b4",
           "kind": "image",
