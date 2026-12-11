@@ -6183,9 +6183,37 @@
     "petkit": {
       "name": "PetKit",
       "description": "PetKit feeders for BlackDiamondHub, as a hub connector",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-petkit/v0.4.0b1/petkit/static/petkit/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-petkit/v0.4.0b2/petkit/static/petkit/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-petkit",
       "versions": [
+        {
+          "version": "0.4.0b2",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-petkit@sha256:51526be20ec4886f1a94e77822d788ef594d8ec618a75a4990e6691be2bf6b14",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:f49f856af42b8cf959a193a07787b2e831fac727a6a66c982c595a8dbbc0c019",
+          "build": "gh-48692965296.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-petkit/releases/download/v0.4.0b2/bdh_app_petkit-0.4.0b2-py3-none-any.whl",
+          "sha256": "2266fb5a6393409cc86c55204d94e7cc2031fc65302621ebf39ce428a350cdef",
+          "permissions": [
+            "appliances.register",
+            "appliances.report"
+          ],
+          "network": "outbound",
+          "lifecycle": "always",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "PetKit 0.4.0b2: feeds confirm without a record id, 7-day history, Allow control refusal (#16)\n\n* PetKit 0.4.0b2: fed without a record id, 7-day history, planned meals, Allow control refusal\n\n- No-id feeders (MI Fresh Element Solo): match the next refresh's log (remote, same amount, at/after the send, unclaimed); poll every 8 s; end Fed or neutral Sent / Check the bowl to be sure.\n- Same-minute second feed reports last_fed_at no earlier than its send.\n- History keeps a rolling 7 days in the app store (dedupe, prune), relative dates; planned meals show Later today.\n- control_not_approved: admin amber Not available + Allow control pointer; guest grey line.\n- Hub feed-state 404 logged once.\n\n* PetKit 0.4.0b2: UX fixes (sticky Allow-control refusal, Due/Not recorded, schedule opens on today); no-id match from the send's minute, first match wins",
+          "released_at": "2026-12-11T01:38:01Z",
+          "built_at": "2026-12-11T01:48:48Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/79602617",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.4.0b1",
           "kind": "image",
