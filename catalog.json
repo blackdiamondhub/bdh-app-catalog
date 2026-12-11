@@ -6225,9 +6225,37 @@
     "petkit": {
       "name": "PetKit",
       "description": "PetKit feeders for BlackDiamondHub, as a hub connector",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-petkit/v0.4.0b2/petkit/static/petkit/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-petkit/v0.4.0b3/petkit/static/petkit/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-petkit",
       "versions": [
+        {
+          "version": "0.4.0b3",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-petkit@sha256:3f1c1568c65ae04e300a58ae8c64f17f53f2706f45627c0e2fe9756fbd6c2bee",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:f49f856af42b8cf959a193a07787b2e831fac727a6a66c982c595a8dbbc0c019",
+          "build": "gh-48842578147.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-petkit/releases/download/v0.4.0b3/bdh_app_petkit-0.4.0b3-py3-none-any.whl",
+          "sha256": "4a6b2eb824417e6b4357c7d2fc3c2a50cf9eb36eda85cdaf7f77e5f48bb79c91",
+          "permissions": [
+            "appliances.register",
+            "appliances.report"
+          ],
+          "network": "outbound",
+          "lifecycle": "always",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "PetKit 0.4.0b3: key kept history rows by day and record id (PetKit ids repeat daily); re-key 0.4.0b2 rows; never match a feed to another day's record (#18)",
+          "released_at": "2026-12-11T17:56:23Z",
+          "built_at": "2026-12-11T18:02:28Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/79952710",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.4.0b2",
           "kind": "image",
