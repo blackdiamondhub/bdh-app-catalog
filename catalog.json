@@ -4480,9 +4480,37 @@
     "gemstone": {
       "name": "Gemstone",
       "description": "Play, design and set up Gemstone Lights",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-gemstone/v0.3.0b5/gemstone/static/gemstone/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-gemstone/v0.3.0b6/gemstone/static/gemstone/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-gemstone",
       "versions": [
+        {
+          "version": "0.3.0b6",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-gemstone@sha256:f7ae1eb4b406ebbd052dba93a6db69f3f945a25a7093c2ac6d55b4c7ea63fbbf",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:f49f856af42b8cf959a193a07787b2e831fac727a6a66c982c595a8dbbc0c019",
+          "build": "gh-48905999153.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-gemstone/releases/download/v0.3.0b6/bdh_app_gemstone-0.3.0b6-py3-none-any.whl",
+          "sha256": "8a9327783eceb9fa521589b998e07aa945770d7012df72a44342a84eacca8a97",
+          "permissions": [
+            "appliances.register",
+            "appliances.report"
+          ],
+          "network": "outbound",
+          "lifecycle": "always",
+          "memory_mb": 160,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Gemstone 0.3.0b6: Back after Show on house uses the hub command id (#37)\n\n* 0.3.0b6: undo \"Show on house\" by the hub's command id; a refused Back keeps the try and says so\n\nLive MI 12-11 (b5): Back after Show on house was refused invalid_value. The page undid by its own\ncorrelation id, but the real hub rewrites a non-UUID correlation id (consumer._correlation), so the\nconnector's undo store (keyed by correlation) never matched. FakeAppliances passes it through, so\nevery fake-hub test passed.\n\n- connector: undo tokens keyed by (controller, hub command_id).\n- page: Core.undoOf maps each light to the command_id the hub answered for its start; Back sends\n  {\"of\": <that id>} per light.\n- page: a refused or not-sent undo restores \"On house\" / Now playing to the try (still on the lights)\n  and drops any held state for those lights.\n- page: a refusal shows the hub's words, neutral, no Try again (Core.refusalOf).\n- tests: real-hub seam test (hub broker RPC + pipeline + SDK execute handler, Postgres, selenium tag);\n  page tests for Back ok/refused at 1920 and 390; connector, JS core and source-pin updates.\n\n* Back: restore only undos that didn't go; refusal copy; schedule card vs lit lights\n\n- Partial Back: Core.notUndone() picks lights whose undo was refused or not sent;\n  only those go back to the try. Sent/confirmed undos keep their result; superseded\n  rows defer to the newer command. Mixed-result page test + JS test.\n- Refused Back toast: \"Lights not put back / Your design is still on the lights.\"\n  (grey info, all roles); the hub's refusal words go to the console log, and the\n  connector logs a refused undo.\n- Autopilot card: never \"Off for the night\" / \"Comes on at\" while a light is on.\n- test_hub_seam: fails (not skips) on the real-hub Postgres job when\n  appliances.tests.h2_seam is missing; still skips standalone.\n- b6 page tests pinned to 19:30 PT.\n\n* Mixed Back refusal names the refused lights; schedule card copy (UX)\n\n- A Back whose failed lights were all refused (Core.refusedOnly) toasts grey\n  \"<lights> not put back / Your design is still on <lights>.\" with no Try again;\n  red \"Not sent / Try again.\" only when a light really wasn't sent. All refused\n  keeps \"Lights not put back / ... on the lights.\"\n- Schedule card while lit: \"On now · Schedule is done for tonight\" /\n  \"On now · Schedule starts at 4:15 PM\".\n- Tests: mixed page test asserts the toast (390 shot); JS refusedOnly; the two\n  partial not-sent page tests now use a real not-sent (failed) row; schedule test\n  covers both lit states at 1920/390 plus the unlit \"Comes on at 4:15 PM\".",
+          "released_at": "2026-12-12T00:22:20Z",
+          "built_at": "2026-12-12T00:30:00Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/80104086",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.3.0b5",
           "kind": "image",
