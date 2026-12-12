@@ -6365,9 +6365,37 @@
     "petkit": {
       "name": "PetKit",
       "description": "PetKit feeders for BlackDiamondHub, as a hub connector",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-petkit/v0.4.0b3/petkit/static/petkit/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-petkit/v0.4.0/petkit/static/petkit/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-petkit",
       "versions": [
+        {
+          "version": "0.4.0",
+          "kind": "image",
+          "channel": "stable",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-petkit@sha256:e66a2bf11326f95eadbd934a1b20e85a3cbbbab8121d7e40d23f08b15c5002f6",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:e9a97f71ca49db00621a43417cb9b7cc2d486d919117871b9e7b14a1a2c2d3f1",
+          "build": "gh-49035540991.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-petkit/releases/download/v0.4.0/bdh_app_petkit-0.4.0-py3-none-any.whl",
+          "sha256": "d5f467520755f9ecefe5dd3de343c9d0e4483ec5a0d79fc3cc213405f7168761",
+          "permissions": [
+            "appliances.register",
+            "appliances.report"
+          ],
+          "network": "outbound",
+          "lifecycle": "always",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "0.4.0: final (bdh-sdk 0.67.1) (#19)\n\n* PetKit 0.4.0: stable on bdh-sdk 0.67.0\n\n- Version 0.4.0; bdh-sdk>=0.67.0.\n- CI: regression job installs the v0.67.0 wheel; hub job sdk_ref\n  v0.67.0 until hub main pins 0.67.0. release.yml back on\n  app-release @v0. README install line on 0.67.0.\n- No code changes since 0.4.0b3 (the r2 trailing-period nits are in\n  0.4.0b2/b3 with tests).\n\n* chore: PetKit 0.4.0 on bdh-sdk 0.67.1\n\nbdh-sdk 0.67.0 was published early from an unreviewed commit; 0.67.1 is the\nreviewed final. Floor, sdk_ref and wheel URLs move to 0.67.1.",
+          "released_at": "2026-12-12T22:34:35Z",
+          "built_at": "2026-12-12T22:40:42Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/80397367",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.4.0b3",
           "kind": "image",
