@@ -4480,9 +4480,37 @@
     "gemstone": {
       "name": "Gemstone",
       "description": "Play, design and set up Gemstone Lights",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-gemstone/v0.3.0b7/gemstone/static/gemstone/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-gemstone/v0.3.0/gemstone/static/gemstone/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-gemstone",
       "versions": [
+        {
+          "version": "0.3.0",
+          "kind": "image",
+          "channel": "stable",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-gemstone@sha256:1efefbd7235db5c3e4b3addfdef2a5d2f4e4df65caff28f88f2e74403e02f66b",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:e9a97f71ca49db00621a43417cb9b7cc2d486d919117871b9e7b14a1a2c2d3f1",
+          "build": "gh-49034596540.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-gemstone/releases/download/v0.3.0/bdh_app_gemstone-0.3.0-py3-none-any.whl",
+          "sha256": "38c19d5bfe8c142229e5168ef683d5aeac7d8ee896d93757f84e762fba277857",
+          "permissions": [
+            "appliances.register",
+            "appliances.report"
+          ],
+          "network": "outbound",
+          "lifecycle": "always",
+          "memory_mb": 160,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "0.3.0: final (bdh-sdk 0.67.1) (#39)\n\n* Gemstone 0.3.0: stable on bdh-sdk 0.67.0\n\n- Schedules on a saved design no longer send referencePatternId: null\n  (gemstone-schedule-null-ref). pygemstone writes the key into every timer\n  body; a design saved without one went out as null, which the cloud\n  answers with 400. The timer pattern now references itself, as a new\n  design does.\n- The fake cloud builds each timer create/update body with pygemstone's\n  own GemstoneClient._timer_body and answers it with the cloud's pattern\n  rules (cloud_pattern_body), so a malformed timer body fails in CI.\n- The final-Sent hero test now plays a different pattern at 1920 and 390\n  from the same starting lights, with shots.\n- Version 0.3.0; bdh-sdk>=0.67.0; release.yml back on app-release @v0;\n  ci.yml sdk_ref v0.67.0 until hub main pins 0.67.0.\n\n* chore: Gemstone 0.3.0 on bdh-sdk 0.67.1\n\nbdh-sdk 0.67.0 was published early from an unreviewed commit; 0.67.1 is the\nreviewed final. Floor, sdk_ref and wheel URLs move to 0.67.1.",
+          "released_at": "2026-12-12T22:23:41Z",
+          "built_at": "2026-12-12T22:31:21Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/80395250",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.3.0b7",
           "kind": "image",
