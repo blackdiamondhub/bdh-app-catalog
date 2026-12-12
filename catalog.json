@@ -4480,9 +4480,37 @@
     "gemstone": {
       "name": "Gemstone",
       "description": "Play, design and set up Gemstone Lights",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-gemstone/v0.3.0b6/gemstone/static/gemstone/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-gemstone/v0.3.0b7/gemstone/static/gemstone/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-gemstone",
       "versions": [
+        {
+          "version": "0.3.0b7",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-gemstone@sha256:e0ac935cac1ce939a26cd5566006373529984958c9fe497c6b3cfaa99d889ef4",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:f49f856af42b8cf959a193a07787b2e831fac727a6a66c982c595a8dbbc0c019",
+          "build": "gh-48922095293.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-gemstone/releases/download/v0.3.0b7/bdh_app_gemstone-0.3.0b7-py3-none-any.whl",
+          "sha256": "709810345ed4e7931425b0c18919dae43f21fec175eb5168667760835a93e870",
+          "permissions": [
+            "appliances.register",
+            "appliances.report"
+          ],
+          "network": "outbound",
+          "lifecycle": "always",
+          "memory_mb": 160,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "0.3.0b7: hold the restored state after Back (#38)\n\n* Gemstone 0.3.0b7: hold a confirmed Back while the cloud still shows the try\n\nAfter a confirmed Back, \"On house\" and Now playing showed the try (named\n\"Untitled (1)\" when the design had auto-saved) for up to ~40 s (live MI\n12-11, b6). endTry restored the before state but never held it, unlike a\nconfirmed play (sendWant). The page reads again 2 s after Back; Gemstone's\ncloud still reported the try, and that reading, newer than the undo,\nreplaced the restored state. The auto-save only supplied the name.\n\nendTry now holds each light whose Back Gemstone confirmed, exactly like a\nconfirmed play (GemstoneCore.applyHeld: until a reading agrees or 30 s\npass). Observed rows clear any hold. This covers the undo and power-off\nbranches.\n\nTest (hub mode): Solid edit -> auto-save -> Show on house -> Back\nconfirmed, with every later reading still showing the try. The chip and Now\nplaying show the earlier pattern straight away and after the re-reads, at\n1920 and 390. Mutant (no hold on a confirmed Back) fails it with\n'Untitled' != 'Warm white'.\n\n* Gemstone 0.3.0b7: Back holds what the connector put back, on the current lights\n\nReviewer on 30b679f:\n- refreshState() replaces S.controllers, so Back wrote its restore to stale\n  objects held in t.before. Back now writes to the current controller by id\n  (liveCtrl), in the start-failure, not-undone and Back-ok paths.\n- The hold came from the page's own last reading (up to 30 s old). The SDK\n  Confirmed carries only a note, so the result can't name what the connector\n  restored without an SDK change. Instead the page reads /api/state just before\n  sending the try (the same 15 s cached reading the connector snapshots for\n  undo) and holds a confirmed Back only for lights read then; otherwise the\n  next reading decides.\n\nTests (hub mode): chip checked after the undo confirms with /api/state parked;\nan outside change between the page's last reading and the try makes Back hold\nthe changed pattern, not the page's older one.\n\n* Gemstone 0.3.0b7: Back leaves a light the page didn't read as the try went\n\nReviewer on 56af79b: a light not read just before the preview start (the\npre-read failed, or a hold kept it out) still had the page's older t.before\nwritten onto the current controller, both before Back's answer and on a\nconfirmed Back, while the connector put back what its own snapshot held.\nSuch a light now stays as it is (the try) until the next reading; any older\nhold for it is dropped. A start that never went still restores every light.\n\nTest (hub mode, /api/state parked after Back): the pre-read fails and an\noutside change (Candy cane) lands after the page's last reading (Warm white);\nafter a confirmed Back the house still shows the try, never Warm white, and\nthe next real reading shows Candy cane. Mutants: the optimistic write and the\non-success write without the fresh check each fail it.",
+          "released_at": "2026-12-12T02:50:16Z",
+          "built_at": "2026-12-12T02:57:09Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/80142169",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.3.0b6",
           "kind": "image",
