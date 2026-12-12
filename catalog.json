@@ -8937,9 +8937,43 @@
     "stays": {
       "name": "Stays",
       "description": "The lodge's stays (admin stays can sign the wall screens in), availability calendar and the homepage lodge card",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-stays/v3.0.0b8/stays/static/stays/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-stays/v3.0.0b9/stays/static/stays/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-stays",
       "versions": [
+        {
+          "version": "3.0.0b9",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-stays@sha256:f8e52fa50badc941909e6bf670cedeaa5607206de16c2b8cf4d963fdd523773b",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:f49f856af42b8cf959a193a07787b2e831fac727a6a66c982c595a8dbbc0c019",
+          "build": "gh-49020166469.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-stays/releases/download/v3.0.0b9/bdh_app_stays-3.0.0b9-py3-none-any.whl",
+          "sha256": "2e4a05d59943774939e223e1b2c4a1d2363fcf5edd4ebd75dd419c58cc2e845c",
+          "permissions": [
+            "alerts",
+            "assistant.control",
+            "ha.read:input_select.bdl_occupancy",
+            "ha.read:sensor.bdl_modes_status",
+            "ha.read:sensor.bdl_stay_*",
+            "ha.read:sensor.hot_tub_current_temperature",
+            "ha.read:sensor.main_floor_temperature",
+            "notify.phone"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "3.0.0b9: checkout defaults to the day after arrival (#16)\n\n* 3.0.0b9: checkout follows the arrival date\n\nPicking an arrival sets an empty or on/before-arrival checkout to the next day, and the checkout picker's minimum is arrival + 1 day (add and edit forms). Server already rejects checkout <= arrival; the page test now covers it. Selenium test (enabled in CI) fails without the change.\n\n* Checkout picker starts on the arrival day; same-day stays stay possible\n\nLead ruling: min = arrival day, default still arrival + 1 when checkout is empty or before arrival; a same-day or later checkout is left alone.\n\n* Browser test: dates relative to today so the fixture stays upcoming",
+          "released_at": "2026-12-12T20:04:23Z",
+          "built_at": "2026-12-12T20:07:50Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/80358442",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "3.0.0b8",
           "kind": "image",
