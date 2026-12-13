@@ -305,9 +305,41 @@
     "cameras": {
       "name": "Cameras",
       "description": "Live camera feeds via go2rtc and UniFi Protect",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b24/cameras/static/cameras/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b25/cameras/static/cameras/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-cameras",
       "versions": [
+        {
+          "version": "2.8.0b25",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-cameras@sha256:2d2e84826e4fa538e8c3ca62c57ba2b568d44cb9fba55ed2542690ac69265b2f",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:a99e46e809797a548c298f2a6f951e914e6f8df81e529d4ecffc3370c7086c0f",
+          "build": "gh-49063508871.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-cameras/releases/download/v2.8.0b25/bdh_app_cameras-2.8.0b25-py3-none-any.whl",
+          "sha256": "298c9caac38566f858c1a00beb586999412908dfd26fb4d0f86063fb71809a64",
+          "permissions": [
+            "alerts",
+            "events.subscribe:+/state/#",
+            "ha.read:*"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 192,
+          "companions": [
+            "go2rtc",
+            "aec"
+          ],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "PTZ presets: Protect names and pictures, Views toggle (2.8.0b25) (#136)\n\n* PTZ presets: Protect's names and saved pictures (2.8.0b25)\n\nThe preset buttons read the camera's presets from Protect through the\nevents worker's session: names on the tile chips, saved pictures on\nfullscreen cards under \"Point the camera at\", numbers where a preset has\nno picture. The amber highlight follows accepted moves and returns to the\nhome preset (or clears) 30 s after the last tap. A failed move says so.\nWithout a local Protect account the chips read \"Preset 1..4\".\n\nPictures are cached under /data per camera, slot and Protect hash,\nrevalidated with their ETag every refresh, and served from ptz/thumb/\nwith the same checks as moving the camera.\n\n* PTZ presets: phone fullscreen keeps the picture above the cards; .ptz-body hook\n\nPortrait phones letterbox the video into the middle of the screen, where the\npreset cards sit; lift it into the space above them and keep the camera\narrows on it. Wrap the preset heading and list in .ptz-body so a \"hide\npresets\" control can collapse the row in one place.\n\n* PTZ presets: hide/show 'Views' toggle over the video (2.8.0b25)\n\nHero tile, fullscreen and phone-landscape fullscreen start hidden behind a Views pill; a chevron hides the row/cards again. State per camera in localStorage (cameras.ptzPresets.<id>), shared by tile and fullscreen; reset to hidden on the wall when the hub signals the screensaver (bdh.on('screensaver')). Toggle taps never reach the video. Portrait phones: no toggle. Phone landscape: one row of name cards, arrows lifted clear. Tests: state kept/shared/reset, not reset off the wall, landscape fit.\n\n* PTZ presets: background reads, serialized moves, open-page revalidation, layout fixes\n\nUX 1-8 and review 1-8 on 20ea6a7: preset reads off the camera-list path (bounded,\ncancelled, pruned), picture/name revalidation on an open page, one move at a time\nwith revert to the last accepted preset, line-clamp 2, glyph only on standalone\nbuttons, no hover chips on touch, ptz-stack scoped to the grid, landscape chips\ncontent-width, exact-default-name rename, camera id validated before any call.\n\n* PTZ presets: no-cache pictures, poll while reading, rebuild the row, amber ring\n\nReview on 766052d: preset pictures are always revalidated (no-cache + ETag) so a\npermission change applies to the same versioned URL; the preset list says when a\nbackground read is pending and the page asks again while the row is in view; the\nrow is rebuilt to the returned slots (new, deleted, reused, empty -> no row).\nUX on 766052d: pending moves show an amber ring and keep the name at full contrast;\nhover chips only after a mouse pointermove (never touch/pen).",
+          "released_at": "2026-12-13T03:46:12Z",
+          "built_at": "2026-12-13T03:51:27Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/80463219",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.8.0b24",
           "kind": "image",
