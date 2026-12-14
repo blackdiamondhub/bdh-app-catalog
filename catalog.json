@@ -2475,9 +2475,51 @@
     "device_control": {
       "name": "Controls",
       "description": "Lodge device controls (scenes, lights, blinds, heaters, fans) via Home Assistant",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-device-control/v2.7.0b4/device_control/static/device_control/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-device-control/v2.7.0b5/device_control/static/device_control/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-device-control",
       "versions": [
+        {
+          "version": "2.7.0b5",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-device_control@sha256:17d488caf42707c68550f701798ca70241bb73cc025fdd88353101183a2dd55e",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:a99e46e809797a548c298f2a6f951e914e6f8df81e529d4ecffc3370c7086c0f",
+          "build": "gh-49218787536.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-device-control/releases/download/v2.7.0b5/bdh_app_device_control-2.7.0b5-py3-none-any.whl",
+          "sha256": "e8e18a9f40e477a0ee298739bc727e6ab2125a9de01108ecb60b892dc419914a",
+          "permissions": [
+            "ha.call:cover.close_cover",
+            "ha.call:cover.open_cover",
+            "ha.call:cover.set_cover_position",
+            "ha.call:cover.stop_cover",
+            "ha.call:light.toggle",
+            "ha.call:light.turn_off",
+            "ha.call:light.turn_on",
+            "ha.call:scene.turn_on",
+            "ha.call:switch.toggle",
+            "ha.call:switch.turn_off",
+            "ha.call:switch.turn_on",
+            "ha.read:cover.*",
+            "ha.read:fan.*",
+            "ha.read:light.*",
+            "ha.read:scene.*",
+            "ha.read:switch.*"
+          ],
+          "network": "none",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Floor plan preview in the editor page, names inside rooms, banner in flow (2.7.0b5) (#50)\n\n* Floor plan preview in the editor page, room names inside rooms, banner in flow (2.7.0b5)\n\n- #48: Preview mounts the guest plan view (plan-view.js) in the editor page\n  instead of framing /device_control/?plan_preview=1, which the hub proxy's\n  frame-ancestors refused (the editor on the app port is an ancestor).\n- #47: a room name with no spot wholly inside its room is left out.\n- #49: the preview banner is a row of its own above the preview.\n\nFixes #47 #48 #49\n\n* Preview keys don't edit the draft; names checked as whole rectangles; no late replies after Back (review)\n\n* Preview: the editor under it is inert, focus moves to the preview and back (review)",
+          "released_at": "2026-12-14T05:11:47Z",
+          "built_at": "2026-12-14T05:23:09Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/80792907",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.7.0b4",
           "kind": "image",
