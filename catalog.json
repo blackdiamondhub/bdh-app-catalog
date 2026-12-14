@@ -2475,9 +2475,51 @@
     "device_control": {
       "name": "Controls",
       "description": "Lodge device controls (scenes, lights, blinds, heaters, fans) via Home Assistant",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-device-control/v2.7.0b3/device_control/static/device_control/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-device-control/v2.7.0b4/device_control/static/device_control/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-device-control",
       "versions": [
+        {
+          "version": "2.7.0b4",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-device_control@sha256:61b09f0a63d83ee66603018f7f27d8e2f3b3993fe4a7fd25ba20fdb410ea8904",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:a99e46e809797a548c298f2a6f951e914e6f8df81e529d4ecffc3370c7086c0f",
+          "build": "gh-49201272135.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-device-control/releases/download/v2.7.0b4/bdh_app_device_control-2.7.0b4-py3-none-any.whl",
+          "sha256": "960c7a3f6e5e31b4e2495232ffbe38ac15fcfc818a5529483efbf2a0d8ecf7d5",
+          "permissions": [
+            "ha.call:cover.close_cover",
+            "ha.call:cover.open_cover",
+            "ha.call:cover.set_cover_position",
+            "ha.call:cover.stop_cover",
+            "ha.call:light.toggle",
+            "ha.call:light.turn_off",
+            "ha.call:light.turn_on",
+            "ha.call:scene.turn_on",
+            "ha.call:switch.toggle",
+            "ha.call:switch.turn_off",
+            "ha.call:switch.turn_on",
+            "ha.read:cover.*",
+            "ha.read:fan.*",
+            "ha.read:light.*",
+            "ha.read:scene.*",
+            "ha.read:switch.*"
+          ],
+          "network": "none",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Floor plan editor fixes (2.7.0b4) (#40)\n\n* Floor plan editor: unique ids across sessions (#33), doors on L-shaped rooms (#30), wall letters from the inside (#27)\n\n* Floor plan editor: outdoor shades and pins count as outside (#36), picked entities are known at once (#37); tests\n\n* test: tighter wall-label filter\n\n* Fireplace drawn at its own size (#35); trace photo over room fills (#28)\n\n* Room size while drawing and in the inspector (#29); guidance bubble at the bottom, buttons only take taps (#31); two-row top bar and wrapping Preview banner at phone width (#38); tests\n\n* Coach above the toasts; test fixes\n\n* Two-row top bar up to 760 px; width sweep\n\n* Door and window widths: typed, presets, real-size steps and defaults (#32)\n\n* Split a shared side into pieces with their own wall kind (#34); L-room six-door reopen test\n\n* 2.7.0b4; FORK notes\n\n* Guidance bubble rises above a long toast (#31 follow-up); test at 390-1920\n\n* Adapter: new floors get their own id, split-side kinds anchored to the room, opening span per stretch, Floor off follows Outside\n\nReview on #40: R1 (#33) a re-added floor derived the deleted floor's UUID; R2 (#34) moved rooms put Open/Half wall on the wrong stretches; R3 (#32) the span an opening must fit is the stretch of wall, not the side; R5 (#36) an outdoor light saved with in_floor_off true. Adapter tests 18, 22-24.\n\n* Editor: top bar wraps when it doesn't fit, width hint, outlines over a trace photo, toast beside the inspector, widths held to the stretch, one setting per shade\n\nUX on #40: 1 two-row top bar by measuring the bar (ResizeObserver), not a 760 px breakpoint; 2 an unreadable width keeps the last value and says so under the field; 3 dark outline under door/window marks and the live size label over a trace photo; 4 the toast centres in the plan beside the inspector/palette. Review: R1 new floors use a random id; R3 typed widths, presets and +/- held to the opening's stretch; R4 Counts as on a shared shade updates every window.\n\n* Tests for the UX and review fixes on #40; waits instead of sleeps\n\nTop bar at 761-1280 with 1 and 3 floors; width hint; door no wider than its stretch; toast beside the inspector at 900/1280/1400/1920 and no overlap of bubble, toast and toolbar; shared shade; split sides after a move and a reopen; a re-added floor never takes a deleted floor's id; outlines over a trace photo; Floor off excludes an outdoor light. Fixed sleeps replaced with waits on the asserted state (R8).\n\n* FORK.md: outlines over a trace photo in plan-scene.js and canvas.js\n\n* Test: drag the sized room out on the trace photo, clear of the guidance bubble\n\n* Splits move with their rooms; one resolver for the width clamp and the save (#34, #32)\n\nA mid-side cut at another room's corner is no longer stored: the save cuts\nat every room's corners wherever they are, so the cut follows the\nneighbour. Other cuts keep their side's ends and ride with the side\n(splitPoints). openingSpan and fromFps both use splitPoints, and fromFps\nchecks each opening against openingSpan.\n\n* A type change resolves the door's stretch before widening it (#32)\n\n* Tests: reopened group move with a door, width after moving a saved split, type change at a join, accessible names on the two-row bar\n\n* FORK.md: mid-side corners and the shared opening span\n\n* Save: an opening off its wall is reported as off its wall before the stretch check\n\n* Save checks openings in inches with the server's 1 in allowance; 'another room' only at another room's corner (#32)\n\nThe rounded-feet openingSpan check refused a b3 window 1 in past a 121 in\nwall after reopening, blaming another room. The canonical inch check\nagainst the walls just built decides; the wall hit uses whole inches too.\n\n* Tests: a b3-saved plan reopens, saves and renames; a door across a shared corner is still refused\n\n* Test: b4-made plans with an opening at the end of its wall reopen, rename and save (6 widths around the 1 in edge, editor clamp)",
+          "released_at": "2026-12-14T02:42:11Z",
+          "built_at": "2026-12-14T02:53:09Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/80751157",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.7.0b3",
           "kind": "image",
