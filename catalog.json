@@ -10739,9 +10739,9 @@
           "kind": "image",
           "channel": "stable",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-voice@sha256:dc6d5c904c825c7bc6b08640cef47404434d4c8d4a61171ed6e883f4a2a90502",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:a99e46e809797a548c298f2a6f951e914e6f8df81e529d4ecffc3370c7086c0f",
-          "build": "gh-49067681180.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-voice@sha256:f562b71b57b455be8847127dd30a30cd91d3ae76624a7faf2a31891db826294a",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:daf08f2404d110e4064458877a8aaa655afbe30aac8317e94ad0e39fb4c76253",
+          "build": "gh-49931259270.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-voice/releases/download/v0.3.0b11/bdh_app_voice-0.3.0b11-py3-none-any.whl",
           "sha256": "1c062c2483ad24b0aeb8c65f6a7dd0a6ace636ebc3694bb5f5858fec3e35cbdf",
           "permissions": [
@@ -10758,9 +10758,9 @@
           "custom_base": false,
           "changelog": "Carry on from the last conversation on the same screen (#24)\n\nA conversation that starts within memory_minutes (default 10) of the last one\non the same screen, in the same stay and guest/admin mode, gets what was said\nin it as context, so follow-up questions work. RAM only; forgotten on restart.",
           "released_at": "2026-12-02T22:12:39Z",
-          "built_at": "2026-12-13T04:41:56Z",
+          "built_at": "2026-12-16T23:26:38Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/80473270",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/82543228",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
