@@ -10499,9 +10499,9 @@
           "kind": "image",
           "channel": "beta",
           "hub_api": 2,
-          "image": "ghcr.io/blackdiamondhub/bdh-app-voice@sha256:b8255180256b745c26c3f0d4af44f1ca6d1298262796c66035f92e88467e753b",
-          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:a99e46e809797a548c298f2a6f951e914e6f8df81e529d4ecffc3370c7086c0f",
-          "build": "gh-49758706020.1",
+          "image": "ghcr.io/blackdiamondhub/bdh-app-voice@sha256:047f720a3de20fd1f5edf4fd61180ae3324339a140a27014d792a35a2d6c1919",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1598f3e33b55157db60ba8cb403b2afdaac2015a39318f1bfc4705b41b7f9b1e",
+          "build": "gh-49931259270.1",
           "wheel_url": "https://github.com/blackdiamondhub/bdh-app-voice/releases/download/v0.3.0b19/bdh_app_voice-0.3.0b19-py3-none-any.whl",
           "sha256": "945a332e960c1860a0fd20d8c9ad935212b2e6f20892304ba2f4ae30779dbe75",
           "permissions": [
@@ -10518,9 +10518,9 @@
           "custom_base": false,
           "changelog": "voice 0.3.0b19: hey_juniper v4 wake word, Recommended strictness (#46)\n\n* Ship hey_juniper-v4 wake model at 70% default threshold (0.3.0b19)\n\nBundles hey_juniper_v4.onnx (sha256 4f920150...f336) from bdh-wakeword#1,\nkeeps v2 bundled for rollback, pins both shas in MODEL_SHA256 (tested),\nraises DEFAULT_THRESHOLD to 70. Saved hub thresholds are not migrated.\n\nRefs #45\n\n* CI: back to app-ci/app-release @v0 (SDK 0.67.1 final), drop the stale v0.65.0b3 sdk_ref\n\nRefs #45\n\n* Clips page: read the hub's JSON CSRF failure like Django's page\n\nSince hub c5910f3 (#546) hub.csrf answers a fetch's failed CSRF check with\nJSON {error: csrf, signed_in}. The page took any JSON 403 as the app's own\nanswer and skipped its signed-out probe, so inside the hub a session that\nhad ended said 'Reload and try again' instead of 'Signed out'. The app\nruntime still gets Django's HTML page. Both now take the same path.\n\ntest_post_only_and_csrf asserted 'not JSON', which only held for Django's\npage; it now checks the contract under both failure views, and a new\nSelenium test checks both messages under both (it fails on the old page).\n\nRefs #45\n\n* Wake threshold default per wake word: hey_juniper 70, the others 50\n\nThe threshold setting defaults to 0 = the word's own default\n(detector.WORD_THRESHOLDS), because the hub's form shows and won't save the\nsetting's default, so a hidden per-word default behind a fixed one would show\nthe wrong number and an admin couldn't save it. A saved 1-99 still wins and\nis never migrated.\n\nRefs #45\n\n* README: safe rollback order to 0.3.0b18 (save 60 on b19 first; b18 reads a saved 0 as 1%)\n\nRefs #45\n\n* Wake word strictness: a choice list with Recommended (0) and 30-90%; UX copy for both strictness rows\n\nStored values and config.load are unchanged (0 = the wake word's own default).\nHub-mode test: Recommended or Reset over a saved 60 makes the app use 70% for Hey Juniper.\n\nRefs #45\n\n* README: an off-step saved strictness (e.g. 67) becomes Recommended on the next save; rollback turns auto-update off first\n\nRefs #45",
           "released_at": "2026-12-16T08:50:44Z",
-          "built_at": "2026-12-16T09:00:24Z",
+          "built_at": "2026-12-16T23:26:49Z",
           "attestation": {
-            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/82122538",
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/82543320",
             "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
           }
         },
