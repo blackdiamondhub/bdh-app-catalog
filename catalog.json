@@ -2475,9 +2475,51 @@
     "device_control": {
       "name": "Controls",
       "description": "Lodge device controls (scenes, lights, blinds, heaters, fans) via Home Assistant",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-device-control/v2.7.0b5/device_control/static/device_control/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-device-control/v2.7.0b6/device_control/static/device_control/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-device-control",
       "versions": [
+        {
+          "version": "2.7.0b6",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-device_control@sha256:29aa4c81e5baaefbda3b95f165136d9afd8942cd7ba31eb2e660aee411d89b5b",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:a99e46e809797a548c298f2a6f951e914e6f8df81e529d4ecffc3370c7086c0f",
+          "build": "gh-49702507729.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-device-control/releases/download/v2.7.0b6/bdh_app_device_control-2.7.0b6-py3-none-any.whl",
+          "sha256": "c988445ae917d9568e2aa94a40e10e2b836f9c8aa335e40358103c84bcebc339",
+          "permissions": [
+            "ha.call:cover.close_cover",
+            "ha.call:cover.open_cover",
+            "ha.call:cover.set_cover_position",
+            "ha.call:cover.stop_cover",
+            "ha.call:light.toggle",
+            "ha.call:light.turn_off",
+            "ha.call:light.turn_on",
+            "ha.call:scene.turn_on",
+            "ha.call:switch.toggle",
+            "ha.call:switch.turn_off",
+            "ha.call:switch.turn_on",
+            "ha.read:cover.*",
+            "ha.read:fan.*",
+            "ha.read:light.*",
+            "ha.read:scene.*",
+            "ha.read:switch.*"
+          ],
+          "network": "none",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Floor plan editor nits from 2.7.0b5 (#55) (#56)\n\n* Floor plan editor nits from 2.7.0b5 (#55)\n\n- Device pins no longer show size handles or a rotate knob; only furniture\n  resizes and turns.\n- A switch.* relay's icon picker offers the light icons and the switch, fan\n  and heater icons (never the shade). The icon sets the kind, limited to the\n  kinds KIND_DOMAINS allows for that domain. It is one undo step, and the\n  guest plan treats a relay light as a light (round, floor Turn off).\n- Device rows have a title tooltip with the full name and entity.\n- The palette can be widened with a grip (drag, arrow keys, Home/End,\n  double-click to reset), within 330-600 px and leaving the plan room. The\n  width is kept per browser. Tablets keep the drawer and have no grip. When\n  the palette is wide the legend gives way, so the zoom buttons stay on\n  screen.\n- On plan has Floor and Room filters. Not placed has a Home Assistant area\n  filter. Areas come from the HA registry (ha.registry, existing grant),\n  cached 5 min, and a lookup failure never breaks the list.\n- New light icon chandelier_ring \"Ring chandelier\", placed next to the\n  chandelier, with keywords \"ring chandelier\", \"led ring\" and \"ring\".\n- Fix a stray \"null\" in the icon picker preview.\n- 2.7.0b6.\n\n* Editor #55: review and UX fixes\n\n- Relay picker validates the saved icon and the choice (no shade on a switch)\n- Undo/redo refreshes or cancels an armed pin, so a relay stays one device\n- No bare 'ring' keyword; 'ring pendant' added; Ring doorbell is not a light\n- Registry area names never feed the icon guess\n- On plan row opens the first pin in the chosen floor/room\n- Grip keyboard starts from the displayed width; 48x96 touch tab, 'Side panel width'\n- Area filter kept while searching; empty notes mention the search\n- Room select grouped by floor; picking a room sets its floor\n- Row names wrap to 2 lines, entity/area line wraps and is never cut\n- Picker fits 1280x800 and 1180x820 (5 columns, lower tiles, sticky footer)\n- Plain-text kind-change note\n\n* Editor #55 review 2: width tab and toolbar leave taps to the plan, picker fits phones, No area keeps its dropdown\n\n- The palette width tab hides while a drawing or placing tool is armed.\n- A deselected item's floating toolbar is removed at once, not a frame\n  later; the L-room door CI failure was a tap on the previous door's\n  Delete button.\n- The icon picker reflows to 3 columns under 700 px and its footer wraps;\n  a scrolled-to tile stops above the sticky footer.\n- With No area chosen, a search keeps the area dropdown.",
+          "released_at": "2026-12-16T02:23:26Z",
+          "built_at": "2026-12-16T02:34:49Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/81996446",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.7.0b5",
           "kind": "image",
