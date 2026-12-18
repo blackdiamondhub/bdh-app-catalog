@@ -9151,9 +9151,43 @@
     "stays": {
       "name": "Stays",
       "description": "The lodge's stays (admin stays can sign the wall screens in), availability calendar and the homepage lodge card",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-stays/v3.0.0b9/stays/static/stays/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-stays/v3.0.0b10/stays/static/stays/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-stays",
       "versions": [
+        {
+          "version": "3.0.0b10",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-stays@sha256:cef38b713c5df8d11d408abb3e748ab0b3f52074505501e27edbe19c97d124df",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1598f3e33b55157db60ba8cb403b2afdaac2015a39318f1bfc4705b41b7f9b1e",
+          "build": "gh-50205476569.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-stays/releases/download/v3.0.0b10/bdh_app_stays-3.0.0b10-py3-none-any.whl",
+          "sha256": "4ea30089d9fa950d7bb3a8cec32c4b37e12405c17d5f97b65ba8216ac07a5423",
+          "permissions": [
+            "alerts",
+            "assistant.control",
+            "ha.read:input_select.bdl_occupancy",
+            "ha.read:sensor.bdl_modes_status",
+            "ha.read:sensor.bdl_stay_*",
+            "ha.read:sensor.hot_tub_current_temperature",
+            "ha.read:sensor.main_floor_temperature",
+            "notify.phone"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "3.0.0b10: lodge card follows stay_source (#17) (#18)\n\n* 3.0.0b10: lodge card follows stay_source (#17)\n\nWith stay_source = app the card read the retired bdl_stays sensors and showed 'Lodge empty / No upcoming stays' during a booked stay. It now takes the current and next stay from the app's bookings (store.current / new store.upcoming, cancelled stays excluded), in the hub's time zone; the HA path is unchanged. Tests run every card scenario for every source and check the card and the stay hook agree; the app source never reads the stay sensors.\n\nFixes #17\n\n* Review fixes: card survives an HA outage with the app source; test isolation and clock\n\n- stay_source=app: if Home Assistant can't be read the card still shows the stay (local times) and leaves out readings, alerts and preheat/vacation; ha_sensor still fails as before. Outage tests.\n- The next stay is only looked up when the card shows it.\n- HubWallScreenStayTests clears the hub settings cache, so its saved stay_source no longer leaks into later tests; old card tests no longer pin the source.\n- New card tests run on a fixed clock.\n- test_pin_never_in_the_hook_or_the_share checks field by field: the raw substring search matched the PIN in DTSTAMP.\n\n* Card: catch only HA outages; PIN invariance test (#17)\n\n- _ha_states catches HAError and BrokerError unavailable/timeout around the\n  fetch only; PermissionDenied, other broker errors and malformed states\n  still fail the card. The warning logs the error type, not its text.\n- Tests use the SDK's real error types and check that refusals and\n  malformed answers propagate.\n- PIN test: hook and share rendered with two PINs (frozen time, id and\n  salt) must be identical, and neither PIN may appear.",
+          "released_at": "2026-12-18T01:55:56Z",
+          "built_at": "2026-12-18T01:59:33Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/83217557",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "3.0.0b9",
           "kind": "image",
