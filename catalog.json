@@ -2475,9 +2475,51 @@
     "device_control": {
       "name": "Controls",
       "description": "Lodge device controls (scenes, lights, blinds, heaters, fans) via Home Assistant",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-device-control/v2.7.0b6/device_control/static/device_control/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-device-control/v2.7.0b7/device_control/static/device_control/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-device-control",
       "versions": [
+        {
+          "version": "2.7.0b7",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-device_control@sha256:0fa99c621926addb02fc254184cadd5c8d1a0eb334abfad106cf643780f5d5db",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1598f3e33b55157db60ba8cb403b2afdaac2015a39318f1bfc4705b41b7f9b1e",
+          "build": "gh-50385703122.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-device-control/releases/download/v2.7.0b7/bdh_app_device_control-2.7.0b7-py3-none-any.whl",
+          "sha256": "805753b708f478b9d1a5a3d94defa993c882d70caa191af3a904e3f079001401",
+          "permissions": [
+            "ha.call:cover.close_cover",
+            "ha.call:cover.open_cover",
+            "ha.call:cover.set_cover_position",
+            "ha.call:cover.stop_cover",
+            "ha.call:light.toggle",
+            "ha.call:light.turn_off",
+            "ha.call:light.turn_on",
+            "ha.call:scene.turn_on",
+            "ha.call:switch.toggle",
+            "ha.call:switch.turn_off",
+            "ha.call:switch.turn_on",
+            "ha.read:cover.*",
+            "ha.read:fan.*",
+            "ha.read:light.*",
+            "ha.read:scene.*",
+            "ha.read:switch.*"
+          ],
+          "network": "none",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Shade icons on windows in the editor, shade position slider, Mirror view (2.7.0b7) (#62)\n\n* Editor draws a shade on its window as Controls does (#59), 2.7.0b7\n\n* Controls: a position slider for shades that report one (#60); Mirror view option (#61)\n\n* Test: refocus the redrawn slider between key steps\n\n* Tests: clear the mirror setting without a second guest load\n\n* Mirror is for Controls only: none in the editor's Preview (#61); legend mentions the shade slider (#60)\n\n* Test: the preview's flip group carries no transform\n\n* Plan view: keep a held slider through polls, clear the back button, label shade slider\n\nReview fixes on #60/#61 (PR #62):\n- R1: a poll no longer rebuilds the open panel while a slider track holds\n  the pointer, so a drag spanning a poll sends exactly one command on\n  release. Light and shade share wireSlider, so both are fixed.\n- R2: in a zoomed room the 'Whole floor' button is an obstacle for pin\n  layout, so mirrored or not, no pin sits under it. arrange() moves to\n  module scope and is exported for the editor.\n- U2: 'Fully open' / 'Closed' labels at the slider ends.\n- U3: the legend's slider sentence shows only when a shade on the plan\n  supports position.\n- U4: Mirror shows an explicit Off/On pill; Off is full-contrast.\n- R4: tests for a refused set_position (rollback + toast) and that the\n  mirrored drawing itself is flipped; dense-pin test runs mirror on/off.\n\n* Plan view: a slider panel stays on a short plan\n\nWith the shade slider's end labels (U2) the panel is taller; on a wide,\nshallow plan at 1920x1080 it ran 5 px off the plan's bottom edge. When\nthe panel can't fit, the track gives up height (never under 120 px;\nwidth stays 96) instead. Not while it is being dragged. A repaint that\nrebuilds the panel (a poll, a refused command's rollback) places and\nfits it again. The positionable and refused-position shade tests check\nthe panel stays on the plan.",
+          "released_at": "2026-12-18T20:28:15Z",
+          "built_at": "2026-12-18T20:52:18Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/83675859",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.7.0b6",
           "kind": "image",
