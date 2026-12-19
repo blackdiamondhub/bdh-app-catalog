@@ -2475,9 +2475,51 @@
     "device_control": {
       "name": "Controls",
       "description": "Lodge device controls (scenes, lights, blinds, heaters, fans) via Home Assistant",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-device-control/v2.7.0b7/device_control/static/device_control/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-device-control/v2.7.0b8/device_control/static/device_control/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-device-control",
       "versions": [
+        {
+          "version": "2.7.0b8",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-device_control@sha256:5351447900c5857a912218b981aa4bb1607bf692979ec585fa510863686fbb40",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1598f3e33b55157db60ba8cb403b2afdaac2015a39318f1bfc4705b41b7f9b1e",
+          "build": "gh-50416160651.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-device-control/releases/download/v2.7.0b8/bdh_app_device_control-2.7.0b8-py3-none-any.whl",
+          "sha256": "441f35473224c47bcd1d2aa2fbac870a5a067de28882b79730c26bdbf7f09f42",
+          "permissions": [
+            "ha.call:cover.close_cover",
+            "ha.call:cover.open_cover",
+            "ha.call:cover.set_cover_position",
+            "ha.call:cover.stop_cover",
+            "ha.call:light.toggle",
+            "ha.call:light.turn_off",
+            "ha.call:light.turn_on",
+            "ha.call:scene.turn_on",
+            "ha.call:switch.toggle",
+            "ha.call:switch.turn_off",
+            "ha.call:switch.turn_on",
+            "ha.read:cover.*",
+            "ha.read:fan.*",
+            "ha.read:light.*",
+            "ha.read:scene.*",
+            "ha.read:switch.*"
+          ],
+          "network": "none",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "device_control 2.7.0b8: drag shade icon (#67), keyboard-safe link dialog (#68), stair tread light (#69) (#70)\n\n* device_control 2.7.0b8: drag a window's shade button (#67), keyboard-safe link dialog (#68), stair tread light (#69)\n\n* Stair tread: Stefan's final glyph (light wedge under each nosing); #68 test taps the field like the wall does\n\n* test(#68): load the SDK keyboard where the test hub doesn't serve it\n\n* deps: bdh-sdk >=0.66.0b3 for the keyboard's --hub-kb-h (#68)\n\n* Guest legend: 'Tap a shade icon for Up, Stop and Down.' (UX, #67)\n\n* #67 review: touch drag on a selected window's shade button; leader ends on the laid-out button\n\n* Icon picker: six across so the relay picker fits short screens with the stair tread; #68 test's picker JS no longer shadows #55's",
+          "released_at": "2026-12-19T00:00:14Z",
+          "built_at": "2026-12-19T00:13:34Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/83745483",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.7.0b7",
           "kind": "image",
