@@ -10613,6 +10613,36 @@
       "repo": "blackdiamondhub/bdh-app-voice",
       "versions": [
         {
+          "version": "0.3.0b20",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-voice@sha256:fda3f77dfa01bd3d88ff63f6c5f80d7e0379d7d908941b8f43da09bbef10ce52",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1598f3e33b55157db60ba8cb403b2afdaac2015a39318f1bfc4705b41b7f9b1e",
+          "build": "gh-50561062378.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-voice/releases/download/v0.3.0b20/bdh_app_voice-0.3.0b20-py3-none-any.whl",
+          "sha256": "0152bfb8bd831c8bb1d6c4aef683ac4df89c64eadaa8ad56f4560a123f3c3e75",
+          "permissions": [
+            "assistant.control",
+            "events.subscribe:sentinel/sync",
+            "stays.read",
+            "tools"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 256,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "voice 0.3.0b20: read the switch fresh before refusing a listen socket as off (#48) (#49)",
+          "released_at": "2026-12-20T00:37:13Z",
+          "built_at": "2026-12-20T00:47:01Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/84045223",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "0.3.0b19",
           "kind": "image",
           "channel": "beta",
