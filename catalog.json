@@ -7826,9 +7826,36 @@
     "roborock": {
       "name": "Roborock",
       "description": "BlackDiamondHub app: Roborock robot vacuum (local control)",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-roborock/v0.5.1b1/bdh_roborock/static/roborock/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-roborock/v0.5.2b1/bdh_roborock/static/roborock/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-roborock",
       "versions": [
+        {
+          "version": "0.5.2b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-roborock@sha256:39f209acb59b6357dc7565da34e0f5157be68b5bc0a758d31294382ab27b5335",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1598f3e33b55157db60ba8cb403b2afdaac2015a39318f1bfc4705b41b7f9b1e",
+          "build": "gh-50671832672.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-roborock/releases/download/v0.5.2b1/bdh_app_roborock-0.5.2b1-py3-none-any.whl",
+          "sha256": "7586714e43155033249977f7b23797e21032e6cbc75618b6ff5487a091d1d9cc",
+          "permissions": [
+            "notify.phone"
+          ],
+          "network": "lan",
+          "lifecycle": "on_demand",
+          "memory_mb": 192,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "0.5.2b1: hide rooms the map doesn't draw instead of 'map doesn't match' (#29) (#30)\n\n* 0.5.2b1: hide rooms the map doesn't draw instead of calling the map unmatched (#29)\n\nA room the robot lists but the map doesn't draw (every pixel marked removed in block 17, or no pixels at all) no longer makes the map unmatched. It is left out of the room chips, the map JSON, voice rooms and the Settings room count. This is picker-only: command() still accepts any segment in the binding. Rooms are hidden only when the drawing was proven under the current binding (same flag and rev, or a restored snap from the same add_time) and every drawn segment agrees with the robot's room list. CI and release go back to the SDK workflows at @v0, since hub main pins 0.67.1.\n\n* #29 review: refuse hidden rooms at dispatch; a spoken hidden room never falls through to a similar one\n\n* #29: voice line per UX: 'isn't on the robot's map, so I didn't start a clean.'\n\n* #29: dispatch-refusal voice line matches: 'so I didn't start a clean.'",
+          "released_at": "2026-12-20T19:39:54Z",
+          "built_at": "2026-12-20T19:51:15Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/84275745",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.5.1b1",
           "kind": "image",
