@@ -2475,9 +2475,51 @@
     "device_control": {
       "name": "Controls",
       "description": "Lodge device controls (scenes, lights, blinds, heaters, fans) via Home Assistant",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-device-control/v2.7.0b9/device_control/static/device_control/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-device-control/v2.7.0b10/device_control/static/device_control/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-device-control",
       "versions": [
+        {
+          "version": "2.7.0b10",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-device_control@sha256:c51897bc8fa440642ee9eef47d4827521111470fff994e0e33a1080b0fb09220",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1598f3e33b55157db60ba8cb403b2afdaac2015a39318f1bfc4705b41b7f9b1e",
+          "build": "gh-50911569988.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-device-control/releases/download/v2.7.0b10/bdh_app_device_control-2.7.0b10-py3-none-any.whl",
+          "sha256": "40a3d511dfbdd48950efd9d4eb5b2d90c32da49194712194afc5831644a6eb77",
+          "permissions": [
+            "ha.call:cover.close_cover",
+            "ha.call:cover.open_cover",
+            "ha.call:cover.set_cover_position",
+            "ha.call:cover.stop_cover",
+            "ha.call:light.toggle",
+            "ha.call:light.turn_off",
+            "ha.call:light.turn_on",
+            "ha.call:scene.turn_on",
+            "ha.call:switch.toggle",
+            "ha.call:switch.turn_off",
+            "ha.call:switch.turn_on",
+            "ha.read:cover.*",
+            "ha.read:fan.*",
+            "ha.read:light.*",
+            "ha.read:scene.*",
+            "ha.read:switch.*"
+          ],
+          "network": "none",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Mirror plan: flip horizontally, vertically or both (#72), 2.7.0b10 (#75)\n\n* Mirror plan: flip horizontally, vertically or both (#72), 2.7.0b10\n\n* Mirror plan test: allow for layout nudges that don't flip\n\n* Mirror plan: rotate the vertical icon inside its svg\n\n* Mirror plan: compact wall card, toggles side by side, legend fits at 1080 (#72 UX)\n\n* Mirror plan: one-line toggle names on the wall; test no wrap and no page scroll\n\n* Mirror plan: stack the toggles below the wall breakpoint; test labels clear their pills at 1180/1280",
+          "released_at": "2026-12-21T22:00:12Z",
+          "built_at": "2026-12-21T22:13:51Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/84839435",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.7.0b9",
           "kind": "image",
