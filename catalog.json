@@ -9346,9 +9346,43 @@
     "stays": {
       "name": "Stays",
       "description": "The lodge's stays (admin stays can sign the wall screens in), availability calendar and the homepage lodge card",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-stays/v3.0.0b10/stays/static/stays/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-stays/v3.0.0b11/stays/static/stays/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-stays",
       "versions": [
+        {
+          "version": "3.0.0b11",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-stays@sha256:eea8250cb9a493413a4bc2d152ce4a33fc68959cc426cf11413d4d38e45c320a",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:1598f3e33b55157db60ba8cb403b2afdaac2015a39318f1bfc4705b41b7f9b1e",
+          "build": "gh-51152220114.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-stays/releases/download/v3.0.0b11/bdh_app_stays-3.0.0b11-py3-none-any.whl",
+          "sha256": "3cb8872eefa3cc048ca4a09d66736c327cc549a6b70f70a504f51f61ac6e3433",
+          "permissions": [
+            "alerts",
+            "assistant.control",
+            "ha.read:input_select.bdl_occupancy",
+            "ha.read:sensor.bdl_modes_status",
+            "ha.read:sensor.bdl_stay_*",
+            "ha.read:sensor.hot_tub_current_temperature",
+            "ha.read:sensor.main_floor_temperature",
+            "notify.phone"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "3.0.0b11: back-to-back by lodge calendar day; no preheat while already Home (#22)\n\n* 3.0.0b11: back-to-back by lodge calendar day; no preheat while already Home (#20)\n\n* Review fixes (#20): our vacation replaces our preheat without 'overridden'; withdrawal vacation settles before the next preheat",
+          "released_at": "2026-12-22T19:40:46Z",
+          "built_at": "2026-12-22T19:44:08Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/85387925",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "3.0.0b10",
           "kind": "image",
