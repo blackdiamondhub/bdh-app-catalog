@@ -1,1 +1,6 @@
-{}
+{
+  "smarthq": {
+    "reason": "GE SmartHQ connector (BlackDiamondHub#592): only the digest that passed the M4 gates reaches beta",
+    "admit": {}
+  }
+}
