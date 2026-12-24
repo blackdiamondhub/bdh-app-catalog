@@ -268,6 +268,31 @@ sorted, and the app must be in the catalog:
 {"v": 1, "apps": {"weather": {"domains": ["open-meteo.com"], "note": "forecast API"}}}
 ```
 
+### Holds
+
+[`holds.json`](holds.json) keeps an app's releases out of the catalog until a
+tested build is admitted. The hold is on the **app**; admission is per
+**version and exact image digest**:
+
+```json
+{"smarthq": {"reason": "Gated beta: only the tested digest reaches beta", "admit": {"0.1.0b1": "sha256:…"}}}
+```
+
+- **Every** build run (scheduled or dispatched) reads `holds.json` from `main` and plans nothing
+  for a held app, new versions and rebuilds alike, unless `admit` names that version.
+- The only way to build a held version is `gh workflow run build.yml -f apps=<id> -f hold=true`
+  (exactly one held app). That run pushes its branch as a manual handoff
+  (`Builder-Handoff: manual`): no PR is opened, nothing auto-merges, and the janitor keeps the branch.
+- `validate` reads `holds.json` from the **PR's base SHA** (on pushes, the commit before), never the
+  PR's own copy. A held app's new or changed entry passes only if that base's `admit` maps its
+  version to its image digest, so a PR can't lift or admit its own hold. A PR that changes
+  `holds.json` and `catalog.json` together fails: hold changes are always their own PR.
+- To admit: after the gates pass on digest `D`, merge a PR that only adds `"<version>": "D"`; then
+  update the handoff PR with main and merge it. A version with no `admit` row stays held for good
+  (ship the fix as a new version and build it with `hold=true`).
+- To lift: a PR that only removes the app, once the admitted version is in the catalog and is the
+  app's latest release.
+
 ## Validation
 
 ```sh

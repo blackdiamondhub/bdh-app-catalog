@@ -34,6 +34,14 @@ rule for PRs from ``builder/*`` branches: the branch is run-owned
 its head commit's ``Builder-Item`` trailers list (see check_builder). A
 consistency check against runs overwriting each other, not authentication.
 
+``--holds FILE`` (with ``--base``) enforces ``holds.json`` as read from the
+PR's base SHA (on pushes, the commit before), never the head's: a new or
+changed version of a held app needs that base's ``admit`` row for its
+version and exact image digest (check_holds). So a PR that lifts its own
+hold, or admits itself, still fails. ``--base-holds FILE`` is holds.json
+from the same commit as ``--base``; a change that edits holds.json and
+catalog.json together fails (hold changes are their own PR).
+
 The repo's ``egress-baseline.json`` and ``audit-exceptions.json`` are
 checked with the repo's catalog.json (or ``--policy-root DIR``): see
 scripts/policy.py.
@@ -531,10 +539,44 @@ def check_network(catalog, base, reg=None):
     return errors
 
 
+def check_holds(catalog, base, holds):
+    """Held apps (``holds``: the PR base's holds.json, never the head's): a
+    new or changed version is accepted only if ``admit`` maps that version
+    to its exact image digest. A version already in ``base`` with the same
+    image may still change its mutable fields (a yank, a changelog)."""
+    errors = []
+    old = {(app_id, v["version"]): v for app_id, app in base.get("apps", {}).items() for v in app.get("versions", [])}
+    for app_id, _, v in changed_versions(catalog, base):
+        if app_id not in holds:
+            continue
+        where = f"{app_id} {v['version']}"
+        prior = old.get((app_id, v["version"]))
+        if prior is not None and prior.get("image") == v.get("image"):
+            continue
+        want = holds[app_id]["admit"].get(v["version"])
+        got = bc.digest(v["image"]) if bc.is_image(v) else None
+        if want is None:
+            errors.append(f"{where}: {app_id} is held (holds.json on the base) and {v['version']} has no admit row")
+        elif got != want:
+            errors.append(f"{where}: {app_id} is held; admit allows {want}, this entry's image is {got}")
+    return errors
+
+
+def check_holds_unchanged(catalog, base, head_holds, base_holds):
+    """A change to holds.json is its own PR: never with a catalog.json change."""
+    if head_holds != base_holds and catalog != base:
+        return ["holds.json and catalog.json change in the same PR; change holds.json in its own PR"]
+    return []
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("catalog", nargs="?", default=str(bc.CATALOG))
     p.add_argument("--base", help="the catalog.json this change is based on")
+    p.add_argument("--holds", help="holds.json to enforce, from the PR's base SHA (pushes: the commit before); "
+                                   "never the head's. A missing file holds nothing.")
+    p.add_argument("--base-holds", help="holds.json from the same commit as --base, to detect a PR that "
+                                        "changes holds.json (default: --holds)")
     p.add_argument("--network", action="store_true", help="download and verify changed wheels and images")
     p.add_argument("--pr", action="store_true", help="apply the pull request rules against --base")
     p.add_argument("--head-ref", default="", help="the PR's head branch (builder/* PRs: run-owned, see check_builder)")
@@ -571,6 +613,18 @@ def main(argv=None):
         warnings += warns
     if not errors and base is not None:
         errors += check_immutable(catalog, base)
+    if not errors and base is not None and args.holds:
+        holds, errs = policy.load_holds(args.holds)
+        errors += [f"base {e}" for e in errs]
+        if not errs:
+            errors += check_holds(catalog, base, holds)
+            base_holds, errs = policy.load_holds(args.base_holds) if args.base_holds else (holds, [])
+            errors += [f"base {e}" for e in errs]
+            head_root = Path(args.policy_root) if args.policy_root else Path(args.catalog).resolve().parent
+            head_holds, herrs = policy.load_holds(head_root / policy.HOLDS.name)
+            errors += [e for e in herrs if e not in errors]
+            if not errs and not herrs:
+                errors += check_holds_unchanged(catalog, base, head_holds, base_holds)
     if not errors and args.pr:
         errors += check_pr(catalog, base)
     if not errors and args.pr and args.head_ref:

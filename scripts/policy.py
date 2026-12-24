@@ -13,6 +13,14 @@ Public Suffix List, which lives in the hub; this file only lists the result.
 the package and its exact locked version(s), who approved it and when; it
 lasts at most 90 days. Structure errors fail validation; an exception that
 has expired only warns here (the audit itself stops honouring it).
+
+``holds.json`` (optional; missing holds nothing): apps whose releases are
+held out of the catalog until a tested version is admitted by its exact
+image digest, ``{"<app>": {"reason": "...", "admit": {"<version>":
+"sha256:..."}}}``. The head's file is only checked for shape here; the
+builder reads main's (builder.py plan) and validate.py enforces the PR
+base's (check_holds), so a PR never loosens its own hold. A held app need
+not be in the catalog yet (the hold goes in before its first release).
 """
 import datetime as dt
 import json
@@ -26,6 +34,8 @@ BASELINE = ROOT / "egress-baseline.json"
 EXCEPTIONS = ROOT / "audit-exceptions.json"
 BASELINE_SCHEMA = ROOT / "schema" / "egress-baseline.schema.json"
 EXCEPTIONS_SCHEMA = ROOT / "schema" / "audit-exceptions.schema.json"
+HOLDS = ROOT / "holds.json"
+HOLDS_SCHEMA = ROOT / "schema" / "holds.schema.json"
 MAX_EXCEPTION_DAYS = 90
 
 
@@ -116,9 +126,30 @@ def check_exceptions(data, catalog, today=None):
     return errors, warnings
 
 
+def load_holds(path):
+    """(holds, errors) for a ``holds.json``. A missing file holds nothing
+    (``{}``); a file that is there must be a canonical, schema-valid object.
+    Callers that enforce holds fail closed on any error."""
+    if not Path(path).exists():
+        return {}, []
+    data, errors = load(path)
+    if data is None:
+        return None, errors
+    errors += _schema_errors(data, HOLDS_SCHEMA, HOLDS.name)
+    if not errors:
+        if list(data) != sorted(data):
+            errors.append(f"{HOLDS.name}: apps must be sorted by id")
+        for app_id, hold in data.items():
+            if list(hold["admit"]) != sorted(hold["admit"], key=bc.version_key):
+                errors.append(f"{HOLDS.name}: {app_id}: admit versions must be oldest first")
+    return data, errors
+
+
 def check_all(catalog, root=ROOT, today=None):
-    """(errors, warnings) for both files under ``root``."""
+    """(errors, warnings) for the policy files under ``root``."""
     errors, warnings = [], []
+    _, errs = load_holds(Path(root) / HOLDS.name)
+    errors += errs
     baseline, errs = load(Path(root) / BASELINE.name)
     errors += errs
     if not errs:
