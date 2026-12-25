@@ -3507,9 +3507,34 @@
     "fireplace": {
       "name": "Fireplace",
       "description": "Napoleon fireplaces through the Napoleon cloud (pynapoleon)",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-fireplace/v1.2.0b7/fireplace/static/fireplace/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-fireplace/v1.2.0b8/fireplace/static/fireplace/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-fireplace",
       "versions": [
+        {
+          "version": "1.2.0b8",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-fireplace@sha256:18ddd7f8cdcb266d0ad32465c5249ea2332264e01d646479d9a96d170844f5ea",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:e595819e84121b713fe99f69e5273e0c95231404c4640356de43fea99a34a60d",
+          "build": "gh-51834399300.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-fireplace/releases/download/v1.2.0b8/bdh_app_fireplace-1.2.0b8-py3-none-any.whl",
+          "sha256": "6588680150b4dd1a6f716a65e0ae95039195b6db224657a6089a1a6cf29699ab",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "always",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "fix: Low heat writes eco_mode, not Fan only (1.2.0b8) (#13)\n\n* fix: heater Low writes eco_mode=1, not heater=1 (Fan only) (#10)\n\nRecorded on the Living Room fireplace: Fan only is heater=1, High heater=2,\nLow (Eco) eco_mode=1, Boost boost_mode=1; the device cancels the others.\nThe heat mode is one pending field read from all of them, so the ordering\nand stale-snapshot rules hold across properties. 1.2.0b8.\n\n* fix: pending heat tracked on the full mode; Fan only/Boost aren't Off; pin pynapoleon 0.0.6 (#10)",
+          "released_at": "2026-12-25T19:07:55Z",
+          "built_at": "2026-12-25T19:12:29Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/86861764",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "1.2.0b7",
           "kind": "image",
