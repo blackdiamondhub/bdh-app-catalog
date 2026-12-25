@@ -3507,9 +3507,34 @@
     "fireplace": {
       "name": "Fireplace",
       "description": "Napoleon fireplaces through the Napoleon cloud (pynapoleon)",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-fireplace/v1.2.0b8/fireplace/static/fireplace/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-fireplace/v1.3.0b1/fireplace/static/fireplace/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-fireplace",
       "versions": [
+        {
+          "version": "1.3.0b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-fireplace@sha256:32468992d94d50382fc2e1c5e0cc2f73d2eb832c467a313445bbd094663ecbd0",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:e595819e84121b713fe99f69e5273e0c95231404c4640356de43fea99a34a60d",
+          "build": "gh-51837814669.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-fireplace/releases/download/v1.3.0b1/bdh_app_fireplace-1.3.0b1-py3-none-any.whl",
+          "sha256": "afb5dad7e36c0909b470db354ef7ee6d9a78910a4351ce205c1ee7307dc9df85",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "always",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "feat: heat modes v5 (1.3.0b1) (#14)\n\n* feat: heat modes Off / Manual (Fan only, Low, High, Boost) / Thermostat 18-27, 1.3.0b1 (#10)\n\n- Mode from the reported properties (thermostat > boost > eco > heater=2 > heater=1).\n- Each level writes one property; the fireplace cancels the others. Off is the\n  active property back to 0; thermostat off is set_temperature=0.\n- Thermostat 18-27 C (pynapoleon 0.0.7, raw + 17), shown in the hub's units.\n- One pending field (heat) keeps the #10 ordering/stale-snapshot rules across properties.\n- v5 UI: chips (2x2 under 480 px), +/- with a 0.7 s debounce, flame-off help;\n  Boost switch and Eco note removed.\n\n* fix: flame Off drops queued ± targets and their optimistic state (#10 review B1)\n\n* copy: flame-off help no longer claims flame Off clears heat (#10 review)\n\n* fix: Off clears what the fireplace reports; switching reads aren't outside changes; assistant refuses heater+temperature (#10 review B2-B4)\n\n* fix: writes to a fireplace land in issue order, so Off beats a late Low; document the transient Off after a switch (#10 review)\n\n* chore: pin pynapoleon==0.0.7; keep 1.2.0b8's failed-write restore with a heat-mode test; main's 1.2.0b8 changelog (#10)\n\n* fix: a write keeps its queue place through sign-in retries (#10 review)\n\n* fix: rollback skips intents never sent (#10 review)",
+          "released_at": "2026-12-25T19:36:27Z",
+          "built_at": "2026-12-25T19:41:47Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/86868079",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "1.2.0b8",
           "kind": "image",
