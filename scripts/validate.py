@@ -539,11 +539,19 @@ def check_network(catalog, base, reg=None):
     return errors
 
 
+def widens(prior, v):
+    """True when ``v`` makes the same entry installable where ``prior`` wasn't:
+    another channel (promote.py flips only the channel) or yanked -> not yanked."""
+    return bc.channel(v) != bc.channel(prior) or (bool(prior.get("yanked")) and not v.get("yanked"))
+
+
 def check_holds(catalog, base, holds):
     """Held apps (``holds``: the PR base's holds.json, never the head's): a
     new or changed version is accepted only if ``admit`` maps that version
     to its exact image digest. A version already in ``base`` with the same
-    image may still change its mutable fields (a yank, a changelog)."""
+    image may still be yanked or change metadata (a changelog) without one,
+    but anything that makes it installable where it wasn't (a promotion to
+    another channel, an unyank) needs the same admission as a new entry."""
     errors = []
     old = {(app_id, v["version"]): v for app_id, app in base.get("apps", {}).items() for v in app.get("versions", [])}
     for app_id, _, v in changed_versions(catalog, base):
@@ -551,7 +559,7 @@ def check_holds(catalog, base, holds):
             continue
         where = f"{app_id} {v['version']}"
         prior = old.get((app_id, v["version"]))
-        if prior is not None and prior.get("image") == v.get("image"):
+        if prior is not None and prior.get("image") == v.get("image") and not widens(prior, v):
             continue
         want = holds[app_id]["admit"].get(v["version"])
         got = bc.digest(v["image"]) if bc.is_image(v) else None

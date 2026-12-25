@@ -195,6 +195,33 @@ class ValidateHoldsTest(unittest.TestCase):
         self.assertTrue(validate.check_holds(rebuilt, base, held(**{"0.1.0b1": D1})))
         self.assertEqual(validate.check_holds(rebuilt, base, held(**{"0.1.0b1": D2})), [])
 
+    def test_promotion_needs_admission(self):
+        # promote.py flips only the channel of the same image: that makes it installable on stable hubs.
+        base = with_smarthq(self.base, smarthq())
+        stable = smarthq()
+        stable["channel"] = "stable"
+        promoted = with_smarthq(self.base, stable)
+        self.assertIn("no admit row", "".join(validate.check_holds(promoted, base, held())))
+        self.assertIn("admit allows", "".join(validate.check_holds(promoted, base, held(**{"0.1.0b1": DX}))))
+        self.assertIn("no admit row",
+                      "".join(validate.check_holds(promoted, base, held(**{"0.1.0b2": D1}))))
+        self.assertEqual(validate.check_holds(promoted, base, held(**{"0.1.0b1": D1})), [])
+
+    def test_unyank_needs_admission_yank_and_metadata_do_not(self):
+        yanked = with_smarthq(self.base, smarthq(yanked=True))
+        live = with_smarthq(self.base, smarthq())
+        self.assertIn("no admit row", "".join(validate.check_holds(live, yanked, held())))
+        self.assertIn("admit allows", "".join(validate.check_holds(live, yanked, held(**{"0.1.0b1": DX}))))
+        self.assertEqual(validate.check_holds(live, yanked, held(**{"0.1.0b1": D1})), [])
+        # Safety yanks and metadata-only edits stay free.
+        self.assertEqual(validate.check_holds(yanked, live, held()), [])
+        noted = smarthq()
+        noted["changelog"] = "Fixes a crash."
+        self.assertEqual(validate.check_holds(with_smarthq(self.base, noted), live, held()), [])
+        still_yanked = smarthq(yanked=True)
+        still_yanked["changelog"] = "Yanked: crash on start."
+        self.assertEqual(validate.check_holds(with_smarthq(self.base, still_yanked), yanked, held()), [])
+
     def test_both_files_in_one_change_fail(self):
         self.assertTrue(validate.check_holds_unchanged(self.head, self.base, {}, held()))
         self.assertEqual(validate.check_holds_unchanged(self.base, self.base, {}, held()), [])
