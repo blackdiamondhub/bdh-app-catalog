@@ -3507,9 +3507,34 @@
     "fireplace": {
       "name": "Fireplace",
       "description": "Napoleon fireplaces through the Napoleon cloud (pynapoleon)",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-fireplace/v1.2.0b6/fireplace/static/fireplace/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-fireplace/v1.2.0b7/fireplace/static/fireplace/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-fireplace",
       "versions": [
+        {
+          "version": "1.2.0b7",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-fireplace@sha256:807152c774b31b7cde11e07f15fa164d38de86c36c2b6c1a73f2f7cddf1db4ec",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:e595819e84121b713fe99f69e5273e0c95231404c4640356de43fea99a34a60d",
+          "build": "gh-51759258629.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-fireplace/releases/download/v1.2.0b7/bdh_app_fireplace-1.2.0b7-py3-none-any.whl",
+          "sha256": "1df61397ce5d828e146b897de2678080408524d26682132804000b265d59f923",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "always",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "fix: show heater state changed outside BDH (1.2.0b7) (#11)\n\n* fix: show changes made outside the app; pending writes never hide newer cloud values (1.2.0b7)\n\n- Require pynapoleon>=0.0.6, which reads set_temperature by its Ayla wire\n  name (0.0.5 always decoded the setpoint as None, so setpoint changes made\n  in the Napoleon app never showed).\n- A pending write (server _effective and the card's CardState) only hides a\n  poll that still shows a value from before it; any other value is a newer\n  outside change and wins at once instead of being masked for 12 s.\n- OutsideChangeTests run the real pynapoleon Fireplace over the real Ayla\n  Device fed raw properties.json: every wire property changed outside BDH\n  shows after the next poll, and no pending write masks a newer value.\n  Matching JS tests for every optimistic key.\n\nFixes #10\n\n* fix: order writes and snapshots on the server (review item 1)\n\nA read only replaces a snapshot whose read started earlier, and each field's\npending write is registered when it is issued, so an older reply, a late\ncompletion or an overlapping poll can no longer hide a newer confirmed value.\nA failed write clears only its own record.\n\n* fix: order requests and snapshots in the browser (review item 2)\n\nEach send, reply and poll takes a sequence number. A snapshot whose request\nstarted before the one shown is dropped; an unacknowledged write always shows;\na failure rolls back only the values that request carried.\n\n* fix: + at a setpoint past the writable ceiling does nothing (review item 3)\n\n24 °C set on the fireplace itself kept showing, but + sent 23. Now + does\nnothing at or past maxT (and - nothing at minT); the readout stays 24.\n\n* test: replay 2026-12-24 as it happened (review item 4)\n\nThe Napoleon app turned the thermostat on (set_temperature=1, heater still 0);\nBDH Low then cleared the setpoint, and Off. The fake device now clears manual\nheat and the thermostat against each other, like the fireplace, and the replay\nasserts setpoint and manual heater separately.\n\n* fix: time pending values on performance.now; document the stale-set limit (review item 6)\n\nA wall-clock change on a display could end or stretch a pending value.\nCHANGELOG and comments now state the known limit: a change elsewhere back to\na value from before the write shows only when the pending window ends.\n\n* fix: a pending write never hides a value no write here explains (review round 2, blocker 1)\n\nServer and page hid every other value while a write was in flight, and the\npage also after it (the reply's start seq was older than its ack). Now a\npending value hides only the value it replaced and earlier writes' values; any\nother value is a change made elsewhere and shows at once, in flight or in the\nreply. Its own value ends it only once acknowledged, so a late echo of an\nearlier write still can't show.\n\n* fix: an older poll reply never replaces the page (review round 2, blocker 2)\n\napply() replaced page data, the banner and empty states before the sequence\ncheck, so a late GET could show 'isn't set up' over newer status. Stale\nreplies are now dropped before anything on the page changes.\n\n* docs: CHANGELOG for review round 2 (1.2.0b7)\n\n* fix: a pending value ends only in a snapshot that surely has the write (review round 3)\n\nWhen a GET sent after Off went out answered before Off's reply, the reply was\ndropped as older but its ack still let model() end the pending Off against\nthat GET, so a later read echoing Low showed Low. The write's own value now\nends it only in the accepted reply or a snapshot requested after the reply.\n\n* docs: the known limit lasts the request plus 12 s, and covers earlier writes' values",
+          "released_at": "2026-12-25T08:56:36Z",
+          "built_at": "2026-12-25T09:01:08Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/86688000",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "1.2.0b6",
           "kind": "image",
