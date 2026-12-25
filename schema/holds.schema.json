@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "App holds",
+  "description": "Apps whose releases the builder must not admit to the catalog. Every release of a held app is held, whatever its version, unless admit maps that version to the exact image digest that was tested. Only a build.yml dispatch with hold=true and apps naming exactly that app builds it, as a manual handoff. validate.py reads this file from the PR's base, never its head.",
+  "type": "object",
+  "propertyNames": {"pattern": "^[a-z][a-z0-9_]{0,63}$"},
+  "additionalProperties": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["reason", "admit"],
+    "properties": {
+      "reason": {"type": "string", "minLength": 10, "maxLength": 500},
+      "admit": {
+        "type": "object",
+        "propertyNames": {"pattern": "^\\d+(\\.\\d+)*((a|b|rc)\\d+)?$"},
+        "additionalProperties": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"}
+      }
+    }
+  }
+}

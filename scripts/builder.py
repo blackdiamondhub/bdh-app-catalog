@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """The catalog side of the platform image builder (.github/workflows/build.yml).
 
-    builder.py plan [--apps a,b] [--rebuild-all]
+    builder.py plan [--apps a,b] [--rebuild-all] [--holds holds.json [--hold]]
         Decide what to build. Prints {"bases": {"stable": ..., "beta": ...},
-        "include": [...]} for a job matrix: per app repo, the newest release
+        "hold": bool, "include": [...]} for a job matrix: per app repo, the newest release
         that publishes bdh-app.json and isn't in the catalog yet ("new";
         GitHub pre-releases count, so betas are built too), plus the newest
         image version of each channel (stable, and beta if newer) whose base
@@ -11,6 +11,10 @@
         bdh-app-runtime:hub-api-<N>, which only ever carries a final
         bdh-sdk; beta versions use hub-api-<N>-beta. Each item names its
         "base". --rebuild-all rebuilds each channel's newest image version.
+        A held app (holds.json) is left out of every plan, new versions and
+        rebuilds alike, unless its admit row names the version; --hold with
+        exactly one held app in --apps plans it anyway, and build.yml
+        publishes that run as a manual handoff (see plan()).
 
     builder.py entry --artifacts DIR --repo R --tag T --image REF@DIGEST \\
             --base REF@DIGEST --build ID --attestation-url URL -o entry.json
@@ -43,6 +47,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bdhcatalog as bc  # noqa: E402
+import policy  # noqa: E402
 import registry  # noqa: E402
 
 HUB_API = 2
@@ -122,7 +127,7 @@ def _short(repo):
     return repo.split("/", 1)[1]
 
 
-def plan(catalog, bases, releases, apps=None, rebuild_all=False):
+def plan(catalog, bases, releases, apps=None, rebuild_all=False, holds=None, hold=False):
     """``releases`` maps repo -> the tags that publish bdh-app.json (the
     newest stable release and the newest pre-release; a single tag is
     accepted too). At most one new version per app is planned per run,
@@ -132,9 +137,16 @@ def plan(catalog, bases, releases, apps=None, rebuild_all=False):
     ref is used for both). A version is built on, and compared against, the
     base of its channel, so a stable version never lands on the beta base
     (which may carry a pre-release bdh-sdk). Each planned item carries its
-    ``base``."""
+    ``base``.
+
+    ``holds`` is main's holds.json. Every version of a held app, new or
+    rebuilt, is dropped unless its ``admit`` names that version, in every
+    run. The one exception is ``hold``: ``apps`` must name exactly one held
+    app, and that app is planned as if it weren't held (build.yml then
+    publishes the run as a manual handoff, never an auto-merge PR)."""
     if isinstance(bases, str):
         bases = {bc.STABLE: bases, bc.BETA: bases}
+    holds = holds or {}
     include = []
     # Keyed by repo name without the org: entries made before the org rename
     # name the old org, the release list names the new one.
@@ -158,12 +170,29 @@ def plan(catalog, bases, releases, apps=None, rebuild_all=False):
     def selected(repo, app_id=None):
         return not wanted or bool(wanted & names(repo, app_id or ""))
 
+    released = {repo: by_repo.get(_short(repo), (bc.repo_app_name(repo),))[0] for repo in releases}
+    if hold:
+        if len(wanted) != 1:
+            raise ValueError("hold needs exactly one app in apps")
+        hold_apps = {app_id for repo, app_id in released.items() if app_id in holds and selected(repo, app_id)}
+        hold_apps |= {app_id for app_id, app in catalog["apps"].items()
+                      if app_id in holds and selected(app["repo"], app_id)}
+        if not hold_apps:
+            raise ValueError(f"hold: {', '.join(sorted(wanted))} is not held in holds.json")
+    else:
+        hold_apps = frozenset()
+
+    def allowed(app_id, version):
+        """Not held, admitted by version, or the hold dispatch's own app."""
+        return app_id not in holds or app_id in hold_apps or version in holds[app_id]["admit"]
+
     for repo, tags in sorted(releases.items()):
         app_id, app = by_repo.get(_short(repo), (None, None))
         app_id = app_id or bc.repo_app_name(repo)
         if not selected(repo, app_id):
             continue
         tags = [tags] if isinstance(tags, str) else tags
+        tags = [t for t in tags if allowed(app_id, t.removeprefix("v"))]
         # Releases the retired app already published stay its own.
         old = retired_repo.get(_short(repo), {"versions": []})
         new = [t for t in tags if _is_new(app, t.removeprefix("v"))
@@ -188,6 +217,8 @@ def plan(catalog, bases, releases, apps=None, rebuild_all=False):
                 if newest not in targets:
                     targets.append(newest)
         for newest in targets:
+            if not allowed(app_id, newest["version"]):
+                continue
             # The entry's channel, not its version: a promoted pre-release is stable.
             base = bases[bc.channel(newest)]
             # By digest: a base under the old org is the same image.
@@ -444,6 +475,10 @@ def main(argv=None):
     pl.add_argument("--rebuild-all", action="store_true")
     pl.add_argument("--catalog", default=str(bc.CATALOG), help="the catalog to plan against (build.yml: fresh main)")
     pl.add_argument("--main-sha", default="", help="the main commit --catalog came from (recorded in the plan)")
+    pl.add_argument("--holds", default=str(bc.ROOT / "holds.json"),
+                    help="main's holds.json (build.yml: from the same main commit; missing holds nothing)")
+    pl.add_argument("--hold", action="store_true",
+                    help="build the one held app named in --apps, for a manual handoff (never auto-merged)")
     en = sub.add_parser("entry")
     en.add_argument("--artifacts", required=True)
     en.add_argument("--repo", required=True)
@@ -465,6 +500,10 @@ def main(argv=None):
 
     if args.cmd == "plan":
         catalog = bc.load_catalog(args.catalog)
+        holds, errors = policy.load_holds(args.holds)
+        if errors:
+            # Fail closed: a hold that can't be read must not turn into no hold.
+            raise SystemExit(f"holds: {'; '.join(errors)}")
         bases = current_bases()
         releases = {}
         for repo in app_repos():
@@ -472,8 +511,8 @@ def main(argv=None):
             if tags:
                 releases[repo] = tags
         apps = [a.strip() for a in args.apps.split(",") if a.strip()]
-        include = plan(catalog, bases, releases, apps, args.rebuild_all)
-        print(json.dumps({"bases": bases, "main_sha": args.main_sha, "include": include}))
+        include = plan(catalog, bases, releases, apps, args.rebuild_all, holds, args.hold)
+        print(json.dumps({"bases": bases, "main_sha": args.main_sha, "hold": args.hold, "include": include}))
     elif args.cmd == "entry":
         Path(args.output).write_text(json.dumps(make_entry(args), indent=2) + "\n", encoding="utf-8")
         print(f"wrote {args.output}")

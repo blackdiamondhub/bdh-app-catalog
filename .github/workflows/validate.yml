@@ -82,6 +82,28 @@ jobs:
             echo '{"v": 1, "exceptions": []}' > "$RUNNER_TEMP/base-exceptions.json"
           fi
 
+      - name: Base holds
+        # holds.json is enforced from the PR's base SHA (the event's, not the
+        # merge ref, which carries the PR's own holds.json), on pushes from
+        # the commit before: a PR can't lift or admit its own hold. The copy
+        # at the --base commit only detects a PR that changes holds.json and
+        # catalog.json together. Scheduled/manual runs enforce no holds (they
+        # admit nothing).
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          case "$EVENT" in
+            pull_request) hold_ref="$BASE_SHA"; prev_ref="HEAD^1" ;;
+            push) hold_ref="$BEFORE"; prev_ref="$BEFORE" ;;
+            *) exit 0 ;;
+          esac
+          python scripts/holds_at.py "$hold_ref" -o "$RUNNER_TEMP/holds.json"
+          python scripts/holds_at.py "$prev_ref" -o "$RUNNER_TEMP/base-holds.json"
+          echo "HOLDS_ARGS=--holds $RUNNER_TEMP/holds.json --base-holds $RUNNER_TEMP/base-holds.json" >> "$GITHUB_ENV"
+
       - name: Validate catalog.json
         env:
           GH_TOKEN: ${{ github.token }}
@@ -91,6 +113,9 @@ jobs:
           # gh attestation verify oci://... reads the image attestations from ghcr.io.
           echo "$GH_TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
           args=(--base "$RUNNER_TEMP/base.json" --network)
+          # Word-split on purpose: two flags and two runner paths (no spaces).
+          # shellcheck disable=SC2206
+          [ -n "${HOLDS_ARGS:-}" ] && args+=($HOLDS_ARGS)
           if [ "$EVENT" = pull_request ]; then
             # The PR head is the merge commit's second parent; builder/* PRs
             # must change exactly the items its Builder-Item trailers list.

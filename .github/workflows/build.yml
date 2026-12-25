@@ -18,7 +18,7 @@ name: Build app images
 # never adopts or force-pushes another run's branch; validate.yml rejects a
 # builder PR that changes entries outside its Builder-Item trailers.
 
-run-name: Build ${{ inputs.apps || 'all' }} ${{ inputs.request_id }}
+run-name: Build ${{ inputs.apps || 'all' }}${{ inputs.hold && ' (hold)' || '' }} ${{ inputs.request_id }}
 
 on:
   workflow_dispatch:
@@ -39,6 +39,10 @@ on:
         description: "Caller's id, shown in the run name so a dispatcher can find its run"
         required: false
         default: ""
+      hold:
+        description: "Build the one HELD app in apps (holds.json) for testing: published as a manual handoff, never auto-merged"
+        type: boolean
+        default: false
   schedule:
     - cron: "17 */6 * * *"
 
@@ -76,6 +80,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
+      - run: python -m pip install -q "jsonschema>=4.18"
       - name: Reconcile builder branches
         # Close the PRs and delete the builder/* branches of finished runs
         # (manual handoffs, active runs and unowned branches stay).
@@ -88,6 +93,7 @@ jobs:
           APPS: ${{ inputs.apps }}
           NAME: ${{ inputs.name }}
           REBUILD_ALL: ${{ inputs.rebuild_all }}
+          HOLD: ${{ inputs.hold }}
         run: |
           if [ -n "$NAME" ] && [ "$(tr ',' '\n' <<<"$APPS" | grep -c .)" != 1 ]; then
             echo "::error::name needs exactly one app in apps"; exit 1
@@ -96,8 +102,11 @@ jobs:
           git fetch -q origin +refs/heads/main:refs/remotes/origin/main
           main_sha=$(git rev-parse refs/remotes/origin/main)
           git show "$main_sha:catalog.json" > "$RUNNER_TEMP/main.json"
-          args=(--apps "$APPS" --catalog "$RUNNER_TEMP/main.json" --main-sha "$main_sha")
+          # Holds from the same main commit (every run, scheduled or not).
+          python scripts/holds_at.py "$main_sha" -o "$RUNNER_TEMP/holds.json"
+          args=(--apps "$APPS" --catalog "$RUNNER_TEMP/main.json" --main-sha "$main_sha" --holds "$RUNNER_TEMP/holds.json")
           [ "$REBUILD_ALL" = true ] && args+=(--rebuild-all)
+          [ "$HOLD" = true ] && args+=(--hold)
           mkdir -p plan
           python scripts/builder.py plan "${args[@]}" > plan/plan.json
           cat plan/plan.json
@@ -286,6 +295,9 @@ jobs:
         run: |
           args=(--plan plan/plan.json --entries entries --run-id "$GITHUB_RUN_ID" --attempt "$GITHUB_RUN_ATTEMPT")
           [ "$HAVE_PR_TOKEN" = true ] || args+=(--handoff)
+          # A hold run (the plan says so, not the input alone) is always a
+          # manual handoff: no PR is opened and nothing auto-merges.
+          if jq -e '.hold == true' plan/plan.json >/dev/null; then args+=(--handoff); fi
           python scripts/publish.py publish "${args[@]}"
       - name: Clean up this attempt's branches
         if: always()
