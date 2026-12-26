@@ -1,6 +1,8 @@
 {
   "smarthq": {
     "reason": "GE SmartHQ connector (BlackDiamondHub#592): only the digest that passed the M4 gates reaches beta",
-    "admit": {}
+    "admit": {
+      "0.1.0b2": "sha256:e3f57e8091fba3fc98eb410d32af7fb3c7111ac60e0ecb051085e9c3710c794f"
+    }
   }
 }
