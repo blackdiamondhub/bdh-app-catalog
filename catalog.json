@@ -8806,6 +8806,37 @@
       "repo": "blackdiamondhub/bdh-connector-smarthq",
       "versions": [
         {
+          "version": "0.1.0b3",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-smarthq@sha256:e944aac013941c6aacc2825ca849bd0bcfd51d78492c91434bba667e08418025",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:e595819e84121b713fe99f69e5273e0c95231404c4640356de43fea99a34a60d",
+          "build": "gh-51976071326.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-connector-smarthq/releases/download/v0.1.0b3/bdh_connector_smarthq-0.1.0b3-py3-none-any.whl",
+          "sha256": "892e6bcd01cf177b71b68a9d428344234148249eb744e01d1992d180a5139929",
+          "permissions": [
+            "alerts",
+            "appliances.register",
+            "appliances.report",
+            "notify.phone",
+            "speakers"
+          ],
+          "network": "outbound",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "fix: accept GE's real OAuth callback (code + expires_in, no state) only on the direct reply (0.1.0b3, #7) (#9)\n\n- guard.classify: exact callback address, strict single parse, duplicate/malformed/unknown/error refused with fixed reasons; state-less accepted only when bound to this attempt's own Verify/Accept POST (permit consumed) or first g_authenticate POST, direct and unfollowed\n- wrong/empty/duplicate state never falls back; followed hops stay state-bound\n- fixed-reason logs (key names only) for every reject branch in verify/accept/finish\n- fake GE defaults to the recorded shape; state echo is an explicit mode; fixture-conformance test from the M0b recording\n- zero token exchanges and zero vault writes asserted for every rejected callback\n- gates: recorded default, stage E echoes state (terms hop), F8 Verify must get the recorded state-less 302 (mfa-goodcode + selftest mutations)\n- no PKCE (none in b2/gehomesdk 2026.12.0, per ruling)",
+          "released_at": "2026-12-26T16:33:49Z",
+          "built_at": "2026-12-26T16:36:08Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/87149590",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "0.1.0b2",
           "kind": "image",
           "channel": "beta",
