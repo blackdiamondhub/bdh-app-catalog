@@ -8800,6 +8800,44 @@
         }
       ]
     },
+    "smarthq": {
+      "name": "GE SmartHQ",
+      "description": "Black Diamond Hub connector: GE SmartHQ laundry machines (read-only) with laundry-done alerts",
+      "repo": "blackdiamondhub/bdh-connector-smarthq",
+      "versions": [
+        {
+          "version": "0.1.0b2",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-smarthq@sha256:e3f57e8091fba3fc98eb410d32af7fb3c7111ac60e0ecb051085e9c3710c794f",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:e595819e84121b713fe99f69e5273e0c95231404c4640356de43fea99a34a60d",
+          "build": "gh-51917438083.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-connector-smarthq/releases/download/v0.1.0b2/bdh_connector_smarthq-0.1.0b2-py3-none-any.whl",
+          "sha256": "99b82696a6542714739c0137945ccc5816fb6036cafd5d409d53ad2b9c65946d",
+          "permissions": [
+            "alerts",
+            "appliances.register",
+            "appliances.report",
+            "notify.phone",
+            "speakers"
+          ],
+          "network": "outbound",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "fix: finish recovery and write fence (0.1.0b2) (#3)\n\n* fix: never stay on finishing when a Settings save lands mid-exchange; 0.1.0b2 with a 96 MB cap (#592)\n\nA save of the same password while the Accept/Verify token exchange ran left the card on finishing\nuntil a restart: the fenced token write came back cred_changed, and nothing moved the state.\n\n- cred_changed: re-read the saved values; the same values get exactly one fenced write against the\n  new save (marker and cred_rev rebound in one commit), else needs_mfa / finish_failed\n- the finishing bound: finishing belongs to a live finish task; the 60 s poll settles an orphan\n  (pending marker -> vault reconcile, else needs_mfa / finish_failed)\n- FinishTests: the same-value save signs in, the second write failing, the orphan bound (with and\n  without a landed write); test_credentials_change_before_the_save now saves new values and asserts\n  the actual state\n- memory_mb 128 -> 96 (lead ruling on #592); version 0.1.0b2\n\n* signin: credentials read and applied under the lock; orphan finishing always settles\n\nReview round 10 on the 0.1.0b2 fix.\n1. poll() reads the credentials under the account lock and applies a new save\n   before it settles or reconciles anything. An orphaned finish's marker is\n   reconciled only against the credentials just applied (record name pins the\n   values, record cred_mac and cred_rev must be current), so an old account's\n   token never reaches on_token after a different save, and a stale poll read\n   can't roll a finish back.\n2. With no live finish task, finishing is left on the next poll even when the\n   credential read fails; the marker is held until a successful read.\n3. Once GE has handed over the token, a same-value save (applied by a poll\n   during the write backoff) takes the single fenced retry against the new\n   save instead of abandoning the exchange.\n\n* fix(signin): r11 - no vault RPC under the account lock blocks a tap; settle finishing on a failed start; atomic ok+marker; one recovery rule; retire MFA on recovery\n\n- poll/start read credentials outside the account lock; a read that raced a change is dropped\n- a tap waiting behind a lock holder that is in a vault RPC gives up after 2 s (error, nothing sent), freeing the hub's install row\n- start() with the broker down settles a taskless finishing and keeps the marker; no challenge or auto sign-in while recovery is owed\n- ok, its record rev, the marker removal and the backoff reset are one commit; failure + push intent + marker removal one commit\n- the marker is matched by record name, so a same-value save no longer loses a landed token\n- a write whose reply was lost keeps the marker for the vault to decide\n- entering ok retires challenges and any MFA attempt\n- tests: FakeVault models the hub's install-row lock; 10 new cases\n\n* signin: keep the pending marker while any write under it may have landed (review r12)\n\nA refusal or an unreadable re-read settles only the later write. The finish\nclears its marker only when it is its own (fp) and no write made under it\nfailed in transit, in the outcome's own commit. The background writer asks\nthe vault before giving up a marked save and keeps the marker if the vault\ncan't say. Recovery's verdict is shared (_marker_verdict).\n\nTests: the exact r12 sequence, a later refusal, a refusal with nothing in\ntransit, give-up with the token landed, give-up with the vault unreadable.\n\n* signin: time-fence absent vault reads behind in-flight token writes; one signed_out per kept marker (review r13)\n\n- WRITE_FENCE_S=120 (the hub has no hard limit on a broker secrets.set's lifetime): account.write_fence is\n  persisted before every token write; a read that started inside it can't show a write as absent.\n- Applied to marker recovery and the writer's give-up (_marker_verdict), the save_lost restart\n  (_reconcile_lost) and the resume-or-sign-in read (_resume_or_gate).\n- The writer's give-up with a kept marker records its signed_out occurrence in the marker; recovery that\n  later finds the write absent only clears it (no second push, before or after a restart).\n\n* signin: an older vault token inside the write fence isn't activated; invalid_grant re-reads the vault before any password sign-in (review r14)\n\nThe fence keeps the highest revision sent (write_fence_rev). Resume, marker recovery and save_lost reconcile don't activate a token older than an unconfirmed write read inside its fence; a read after the fence settles it. A password sign-in (automatic or tapped) waits while a newer write may land; an automatic one re-reads the vault first. Adds the accepted-risk test (late commit after the fence: one extra sign-in, nothing stuck).\n\n* signin: after the write fence a poll settles the unconfirmed write before any password sign-in; the card shows the wait (review r15)\n\nSend code (and automatic sign-ins) stay busy until a poll's vault read after the fence has settled the last unconfirmed token write. A newer token for these credentials is reused (ok, no password POST); confirmed absence lets Send go ahead. The read runs in the poll, never under a tap's install-row lock. account_state reports the wait as hold_until so the Send button shows when it can be used (lead ruling on r14).",
+          "released_at": "2026-12-26T02:13:04Z",
+          "built_at": "2026-12-26T07:48:09Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/87027656",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        }
+      ]
+    },
     "snow_report": {
       "name": "Mountain Conditions",
       "description": "Sun Peaks mountain conditions (snow, weather, forecast)",
