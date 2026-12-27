@@ -7735,9 +7735,34 @@
     "road_conditions": {
       "name": "Road Conditions",
       "description": "BlackDiamondHub app: road conditions, cameras, passes and border waits for admin-managed trips",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-road-conditions/v0.2.0b7/road_conditions/static/road_conditions/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-road-conditions/v0.3.0b1/road_conditions/static/road_conditions/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-road-conditions",
       "versions": [
+        {
+          "version": "0.3.0b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-road_conditions@sha256:057caf43e6a6b850a33478a115c656bbf7778b8c73933601b8a0449415dab9c8",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:e595819e84121b713fe99f69e5273e0c95231404c4640356de43fea99a34a60d",
+          "build": "gh-52031862730.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-road-conditions/releases/download/v0.3.0b1/bdh_app_road_conditions-0.3.0b1-py3-none-any.whl",
+          "sha256": "d3432e5ef9f20200cda45aa3bc0ad5d991c64f6a36092e725f6d1e1a753a0e1b",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "on_demand",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Alberta 511 support (0.3.0b1) (#18)\n\n* Road Conditions 0.3.0b1: Alberta through 511 Alberta (#13)\n\n- ab511 provider: events, winter road reports, cameras and weather stations,\n  streamed parse, key from the vault (ab511_key), refusals -> KEY_REJECTED.\n- REGIONS[\"AB\"], AB polygon sharing the BC edge, Alberta towns, \"BC/AB border\".\n- Winter road report lines, Travel Not Recommended first (hides the estimate),\n  511 Closed as closure evidence, report times amber past 48 h.\n- Camera proxy allowlist 511.alberta.ca, CAM_ID ab511:, per-provider labels.\n- Settings -> Data sources: one keyed-provider row pattern for 511 Alberta and\n  WSDOT, status lines from one helper, trip list and preview notes.\n- Guest page and voice: no-key and refused-key wording per bdh-ux; a refused\n  key reads Unknown on every Alberta row.\n- WSDOT 400/401/403 while polling now report a refused code.\n- Recorded 511 Alberta fixtures (key stripped), Sun Peaks -> Airdrie route.\n\n* Road Conditions 0.3.0b1: review fixes for Alberta (#13)\n\n- Winter-road evidence: a section clears only with a current winter-road read;\n  No Report and a missing or outdated snapshot are unknown for their stretch.\n- A current Closed or Travel Not Recommended is relayed without a live events\n  read; Travel Not Recommended hides the row's driving time like Closed.\n- One provider-wide refusal decision (any keyed feed) for Settings, page and\n  voice; saving a key forgets reads made with the old one.\n- Stored trips are re-segmented when the section rules change (sections_key,\n  migration 0005), tested from sections saved by 0.2.0b7.\n- One estimate treatment for sections without road reports (missing key,\n  refused key, lapsed report): \"No estimate · Some sections have no road reports\".\n- Winter-road reports go amber after 24 h; station units honour explicit\n  metadata, default Celsius.\n- memory_mb 128.\n- CSS: .rc-admin uses var(--dim) (test for undefined CSS variables); fixed\n  key-button width; a line's icon stays beside its text on phones (shoot check).\n\n* Alberta: lead rulings and UX review of a762518\n\n- A refused key hides the provider's cameras, counts and map markers, like no key.\n- Lapsed or missing winter-road evidence: the row says \"No recent road report\"; Unknown rows show their note.\n- WSDOT: only 401/403 refuse a code; a bare 400 is a provider error.\n- Note the single-worker assumption behind the key generation counter.\n- Station temperature units: only exact, known unit field names are honoured.\n- The 511 Alberta credit shows only while Alberta data is on the page.\n- Station label: \"{Town} weather station\" within 15 km, \"Weather station near {Town}\" further out;\n  serve.py uses the real name_at() result.\n- Report and station times never wrap (rc-nw).\n- No-key banner tail: \"Alberta road reports aren't set up on this hub.\"\n\n* Alberta: review round 2 (startup winter warnings, winter feed lapse step, refusal before keyed pass evidence)\n\n- Evaluate a current winter Closed/TNR before the startup 'checking' fallback.\n- Schedule the winter-road feed's live-limit expiry step independently of matched reports.\n- Apply a provider refusal before keyed pass/summit evidence.\n- Tests: StartupWarningTests, WinterFeedLapseStepTests, refusal matrix over cached closures/restrictions.",
+          "released_at": "2026-12-27T00:09:50Z",
+          "built_at": "2026-12-27T00:32:49Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/87272256",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.2.0b7",
           "kind": "image",
