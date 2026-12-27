@@ -3,10 +3,37 @@
   "apps": {
     "announcements": {
       "name": "Announcements",
-      "description": "One-tap spoken announcements on Sonos and Alexa speakers",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-announcements/v2.1.0b6/announcements/static/announcements/hub/icon.svg",
+      "description": "One-tap spoken announcements on Sonos, Alexa and wall-screen speakers",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-announcements/v2.1.0b7/announcements/static/announcements/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-announcements",
       "versions": [
+        {
+          "version": "2.1.0b7",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-announcements@sha256:a95c8204f4edd92d6ae29cf8f3fc9128559f57cfdb7a2079229086c3f2f469d6",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:e595819e84121b713fe99f69e5273e0c95231404c4640356de43fea99a34a60d",
+          "build": "gh-52052161469.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-announcements/releases/download/v2.1.0b7/bdh_app_announcements-2.1.0b7-py3-none-any.whl",
+          "sha256": "f8037e9f0b7030a8acd43a8f015316048ccc8bc880dc2200919dea032219de0e",
+          "permissions": [
+            "speakers"
+          ],
+          "network": "none",
+          "lifecycle": "on_demand",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Count only played; report wall-screen skips (2.1.0b7) (#597) (#14)\n\nannounce(detail=True): played counts as announced, quiet and unsupported\nare said by label (\"Great room (Wall screen) is quiet overnight\",\n\"... skipped\"), and failed/offline (or an unknown status) stay\n\"didn't respond\". Every speaker failing still raises AnnounceError.",
+          "released_at": "2026-12-27T03:41:05Z",
+          "built_at": "2026-12-27T03:44:17Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/87318027",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.1.0b6",
           "kind": "image",
