@@ -7762,9 +7762,34 @@
     "road_conditions": {
       "name": "Road Conditions",
       "description": "BlackDiamondHub app: road conditions, cameras, passes and border waits for admin-managed trips",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-road-conditions/v0.3.0b1/road_conditions/static/road_conditions/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-road-conditions/v0.3.0b2/road_conditions/static/road_conditions/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-road-conditions",
       "versions": [
+        {
+          "version": "0.3.0b2",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-road_conditions@sha256:ef6fa025dda660f4811d0fbdf273630439f801146c1c3489f593828e62dd3e9b",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:e595819e84121b713fe99f69e5273e0c95231404c4640356de43fea99a34a60d",
+          "build": "gh-52257391231.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-road-conditions/releases/download/v0.3.0b2/bdh_app_road_conditions-0.3.0b2-py3-none-any.whl",
+          "sha256": "a17697b71257d82d4a6b3d8c9971e3febf7b19a0ecbb130b1a808543ce03564a",
+          "permissions": [],
+          "network": "outbound",
+          "lifecycle": "on_demand",
+          "memory_mb": 128,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Alberta winterroads polyline hotfix (0.3.0b2) (#19)\n\n* fix(ab511): read the live string-shaped EncodedPolyline; fail unreadable reads (0.3.0b2)\n\nThe live 511 Alberta API sends EncodedPolyline as one string; 0.3.0b1 iterated it\nas a list, decoded nothing and stored an empty, current winter roads snapshot, so\nthe Alberta rows read Open with no road report line (Sun Peaks, 2026-12-26).\n\n- _polys() reads a string or a list (deduplicated, blanks and \"None\" dropped), used\n  by winter roads and events.\n- Class guard in every 511 Alberta parser: a body with records of which none has a\n  readable location fails the read (ProviderError), so the worker keeps the previous\n  good snapshot and Settings shows \"Not answering\"; it then lapses as usual.\n- Fixture ab511_winterroads_str.json (live string shape, 2026-12-27 00:55 UTC, key\n  stripped) next to the older list-shaped recording.\n- Tests: the live shape parses, both shapes give the same lines, mixed blanks are\n  skipped, each parser fails an all-unreadable body, and a worker-level test keeps the\n  previous snapshot, shows Not answering and lapses the rows with no estimate.\n\nRefs #13\n\n* fix(ab511): ignore 0.3.0b1's empty winter-road snapshot; harden parsers (review of e793eb6)\n\n- Feed snapshots carry the parser version that made them (FeedSnapshot.parser, migration 0006;\n  Feed.parser). A row from another version is no read: load_feeds treats it as missing, so the\n  Alberta stretches show the usual gap and the estimate is withheld on page and voice. The worker\n  reads such a feed at once (unless it is backing off), and a read by the current parser always\n  replaces the old row. Winter roads is parser 2; 0.3.0b1's empty reads are parser 1.\n- Cameras and stations count every row before skipping ones without an ID, so a payload that lost\n  IDs and coordinates fails the read instead of storing an empty success.\n- Events are exempt from the readable-location guard again: an all-unplaced feed is a good read\n  and its events are listed as unplaced.\n- An event with several polylines keeps them all (MultiLineString); match places each line and\n  takes the span of those on the route.\n\nTests: ParserUpgradeTests (old empty snapshot ignored, page+voice withheld, worker due now,\nfailed read stays withheld, good read clears it, read stamped), migration rows default to parser 1,\nlost-ID cameras/stations fail, all-unplaced events parse and list as unplaced, closure on a later\npolyline lands on the route.\n\n* fix(worker): touch no database before the runtime's migrate (image smoke \"database is locked\")\n\nThe SDK runtime calls django.setup() and then migrate in the same process.\nAppConfig.ready started the poller, whose schema poll (MigrationExecutor)\nopened a SQLite connection at once, concurrently with migrate's first\nconnection. On a new volume both run the runtime's init_command\n(PRAGMA journal_mode=WAL), and two connections switching to WAL at once\ncan fail either with SQLITE_BUSY immediately, busy timeout or not. When\nmigrate lost, the app never started (app-ci hub / image, run 52052598394).\nLatent since the poller existed; reproduced 1 in 10 image smokes on\nbuilder with f135e33.\n\nIn the runtime process the poller now waits for this process's\npost_migrate (connected in ready) without touching the database; other\nservers (runserver, daphne) keep the schema check, and so does the\nruntime if migrate never comes (10 min, logged).\n\nTests (test_startup): the real start-up in fresh processes on new files\nwith the runtime's SQLite options, 10 runs: migrate never fails, no\nworker connection before post_migrate, the poller then reads every free\nfeed, and no read holds a transaction or write lock over its fetch;\nthe gate without a database; the SDK main order contract.\n\n* fix(worker): never leave the migrate gate on a timeout (review of 39e3acf)\n\nA timeout doesn't prove the runtime's migrate has finished, so falling\nback to the schema check after 10 minutes could open a connection (and\nrun the WAL init) during a slow migrate: the same race. In the runtime\nthe poller now waits for post_migrate only, logging a warning every\nMIGRATE_WAIT seconds. runserver and daphne keep the schema check.\n\nTest: post_migrate comes long after a small warning threshold; the\npoller warns repeatedly, opens no connection before the signal, then\ngoes on and uses the database. The old fallback opened 3 connections\nbefore the signal in the same test.\n\n* test(startup): read the runtime's start-up order from its source (CI hub job)\n\nCI's hub job tests against the hub at the pinned hub_ref (1b9d18f), which\npins bdh-sdk 0.64.0. That SDK has no bdh_sdk.logredact, so the contract\ntest's own import of it failed (ImportError). The test also ran main()\nwith a fake uvicorn, so it depended on whatever the installed runtime\nimports.\n\nThe contract is now checked statically: find bdh_sdk without importing\nits runtime, parse runtime/__init__.py and read the order of setup(),\ncall_command(\"migrate\") and uvicorn.run() in main(). A second test feeds\nreordered and partial main() bodies to the same check to show it catches\na reorder. Passes against SDK 0.64.0 and 0.68.0.",
+          "released_at": "2026-12-28T08:13:35Z",
+          "built_at": "2026-12-28T08:33:27Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/87766589",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.3.0b1",
           "kind": "image",
