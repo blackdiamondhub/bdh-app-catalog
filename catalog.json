@@ -8883,6 +8883,37 @@
       "repo": "blackdiamondhub/bdh-connector-smarthq",
       "versions": [
         {
+          "version": "0.1.0b4",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-smarthq@sha256:1a4fa61a75a1b33224cca9589b214716345a41753089f4559f5f5d16739e7354",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:e595819e84121b713fe99f69e5273e0c95231404c4640356de43fea99a34a60d",
+          "build": "gh-52239639129.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-connector-smarthq/releases/download/v0.1.0b4/bdh_connector_smarthq-0.1.0b4-py3-none-any.whl",
+          "sha256": "1b3359ae76f397c4ce5052ca6f1ee2eb59aa4aa4bdb1eb7c6cc64d43954cee8a",
+          "permissions": [
+            "alerts",
+            "appliances.register",
+            "appliances.report",
+            "notify.phone",
+            "speakers"
+          ],
+          "network": "outbound",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "0.1.0b4: never lose a finish across a token refresh or reconnect (#13)\n\n* fix: a reconnect never loses a finish; hold runs across websocket gaps (0.1.0b4, #11)\n\nEvery proactive token refresh rotates the websocket (every 57 min at Sun Peaks), and engine.gap()\ncleared every run, armed ones too. The run re-started unarmed from the reconnect snapshot and needed\n60 s to arm again, so a finish in that window, or one during the gap, sent nothing (BDL Left,\n2026-12-26 21:05:55 PT, 16.4 s after the 21:05:38 refresh).\n\n- engine: a websocket gap (refresh, recycle, drop, client restart on the same token) holds each run\n  with its clock stopped. The machine's first snapshot on the next connection settles it: running or\n  paused carries on (armed stays armed), finished sends the armed run's one finish (it ended in the\n  gap), anything else clears. No snapshot within HOLD_S (120 s): cleared as gap_cleared_armed, as\n  before. A client stop (new credentials or token) still clears at once.\n- client: says why it closed (refresh / recycle / drop) on the gap entry and logs every close.\n- tests: test_reconnect_finish drives the worker's queue entries with a finish before the close,\n  during the gap, buffered before the first snapshot, and 0.5-59 s after, for each cause, plus no\n  finish, a stop in the gap, a never-armed run, a long gap and a client stop. 19 fail on b3.\n\n* Settle a held run from ordered gap evidence (#11 review)\n\nThe first snapshot after a gap and the deltas buffered before it are taken\nin GE's time order before the held run is settled. Any observed stop, other\nstate or new cycle clears it with no alert (a buffered off -> running no\nlonger collapses into \"running\"). A finish only counts when GE timed it\nafter the run's start, its last state change and any newer ERD seen live;\na missing time fails closed. The buffer merge no longer mutates the\nsnapshot's own values. Tests: ordered-evidence negatives and positives, a\ncredential or account change while held. Backoff gaps over HOLD_S: #12.\n\n* Same-second gap evidence fails closed; fence a resumed run's live state (#11 review)\n\nGE times are whole seconds. Observations after a gap are grouped by time:\nidentical repeats are fine, two different states in one second can't be\nordered and clear the held run with no alert (a buffered Finished and a\nsnapshot Off no longer alert; a stop sharing a second with another change\nis no longer skipped). A run resumed after a gap ignores a live state\nchange timed before what is already known for it (start, last state, any\nnewer ERD) before it changes the state or uses the run up, so a delayed\nstale Finished no longer alerts and the real one later alerts once. A\nsame-state snapshot with a newer time is logged for the soak.",
+          "released_at": "2026-12-28T06:20:17Z",
+          "built_at": "2026-12-28T06:30:19Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/87725524",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "0.1.0b3",
           "kind": "image",
           "channel": "beta",
