@@ -146,6 +146,14 @@ def catalog_accepts(perm):
     return _validator().is_valid(perm)
 
 
+def whitespace_variants():
+    """Every valid sample with stray whitespace around it. jsonschema matches
+    a pattern with re.search, where ``$`` also matches before a final newline;
+    the SDK uses fullmatch and refuses it."""
+    return [s for perm in VALID + ["ha.ws"]
+            for s in (perm + "\n", perm + "\r\n", perm + " ", perm + "\t", "\n" + perm, " " + perm, perm + "\n\n")]
+
+
 def mutations(seed=129, per_sample=60):
     """Near-misses of every sample: single-character edits from the grammar's alphabet."""
     rng = random.Random(seed)
@@ -187,6 +195,12 @@ class CatalogSchemaTests(unittest.TestCase):
         for perm, (catalog, _sdk) in KNOWN_DIFFERENCES.items():
             with self.subTest(perm=perm):
                 self.assertEqual(catalog_accepts(perm), catalog)
+
+    def test_trailing_newline_and_whitespace_are_refused(self):
+        self.assertTrue(catalog_accepts("ha.call:switch.turn_on@pick:switch.*"))
+        for perm in whitespace_variants():
+            with self.subTest(perm=perm):
+                self.assertFalse(catalog_accepts(perm))
 
     def test_home_appliances_permissions(self):
         # bdh-app-appliances 0.1.0b2, rejected by catalog build run 47972335163.
@@ -231,6 +245,11 @@ class SdkParityTests(unittest.TestCase):
         candidates = [p for p in mutations() if not known(p)]
         self.assertGreater(len(candidates), 2000)
         disagree = [(p, catalog_accepts(p), self.sdk_accepts(p)) for p in candidates
+                    if catalog_accepts(p) != self.sdk_accepts(p)]
+        self.assertEqual(disagree, [], f"catalog vs bdh-sdk {self.sdk_version}: (perm, catalog, sdk)")
+
+    def test_catalog_and_sdk_agree_on_whitespace(self):
+        disagree = [(p, catalog_accepts(p), self.sdk_accepts(p)) for p in whitespace_variants()
                     if catalog_accepts(p) != self.sdk_accepts(p)]
         self.assertEqual(disagree, [], f"catalog vs bdh-sdk {self.sdk_version}: (perm, catalog, sdk)")
 

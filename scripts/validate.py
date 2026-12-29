@@ -196,6 +196,10 @@ def check_semantics(catalog):
                 if v.get("hub_api", 1) >= 2 and not v.get("yanked"):
                     errors.append(f"{where}: hub API {v['hub_api']} versions must be kind image "
                                   "(built by .github/workflows/build.yml); yank this wheel entry")
+                scoped = bc.scoped_ha(v.get("permissions"))
+                if scoped and not v.get("yanked"):
+                    errors.append(f"{where}: scoped ha.call grants ({', '.join(scoped)}) need min_hub, "
+                                  "which only image versions carry; build it as an image")
         if keys != sorted(keys, reverse=True):
             errors.append(f"{app_id}: versions must be ordered newest first")
     return errors

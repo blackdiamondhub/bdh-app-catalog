@@ -541,6 +541,27 @@ class MinHubTest(unittest.TestCase):
         # A scoped grant the SDK's table refuses fails the schema.
         wrong = catalog_with(demo=[image_entry(permissions=["ha.call:lock.unlock@lock.front"], min_hub=1)])
         self.assertTrue(validate.check_schema(wrong))
+        # So does a grant with a trailing newline (jsonschema's ``$`` would take it).
+        for tail in ("\n", "\r\n", " "):
+            nl = catalog_with(demo=[image_entry(permissions=[self.SCOPED + tail], min_hub=1)])
+            self.assertTrue(validate.check_schema(nl), repr(tail))
+
+    def test_scoped_grants_are_refused_on_wheel_entries(self):
+        # Hub API 1 wheel entries can't carry min_hub (the schema has no such field).
+        wheel = image_entry(hub_api=1, permissions=["alerts", self.SCOPED])
+        for k in ("kind", "image", "base", "build", "custom_base", "built_at", "attestation"):
+            del wheel[k]
+        wheel.update(requires_sdk=">=0.16,<0.20", requires=[], manifest_declared=True)
+        catalog = catalog_with(demo=[wheel])
+        self.assertEqual(validate.check_schema(catalog), [])
+        self.assertTrue(any("only image versions carry" in e for e in validate.check_semantics(catalog)))
+        wheel["yanked"] = "retired"
+        self.assertEqual(valid(catalog), [])
+        wheel.pop("yanked")
+        wheel["permissions"] = ["alerts", "ha.call:light.turn_on"]
+        self.assertEqual(valid(catalog), [])
+        wheel["min_hub"] = 1
+        self.assertTrue(validate.check_schema(catalog))
 
     def test_min_hub_is_immutable_once_published(self):
         base = catalog_with(demo=[image_entry()])
