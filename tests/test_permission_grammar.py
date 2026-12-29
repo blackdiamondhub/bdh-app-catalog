@@ -38,6 +38,16 @@ VALID = [
     "appliances.control:water_heater/1", "appliances.control:heat_pump/1.mode",
     "appliances.control:heat_pump/1.*", "appliances.control:gemstone.lights/12.power_on",
     "appliances.read:" + "a" * 40 + "/1", "appliances.control:a/1." + "c" * 40,
+    # Scoped ha.call (bdh_sdk.ha_scope): the grammar plus the reviewed service table.
+    "ha.call:switch.turn_on@pick:switch.*", "ha.call:light.turn_on@light.kitchen",
+    "ha.call:light.*@pick:light.kitchen_*", "ha.call:cover.set_cover_position@home:pick:cover.garage",
+    "ha.call:climate.*@pick:climate.*", "ha.call:number.set_value@lodge:number.target_temp",
+    "ha.call:media_player.join@media_player.kitchen", "ha.call:media_player.volume_set@pick:media_player.*",
+    "ha.call:scene.turn_on@approve:scene", "ha.call:scene.turn_on@home:approve:scene",
+    "ha.call:scene.turn_on@scene.movie_night", "ha.call:input_boolean.turn_on@input_boolean.guest_mode",
+    "ha.call:notify.mobile_app_pixel_9@none", "ha.call:notify.*@pick:notify.mobile_app_*",
+    # pick:<entity> without a * reads as an exact entity on instance "pick" (SDK GRANT_RE).
+    "ha.call:light.turn_on@pick:light.kitchen", "ha.call:scene.turn_on@pick:scene.movie",
 ]
 
 # Invalid in both.
@@ -54,22 +64,60 @@ INVALID = [
     "appliances.control:heat_pump/1.Mode", "appliances.control:heat_pump/1.1mode",
     "appliances.control:heat_pump/1.mode.x", "appliances.control:heat_pump/1.",
     "appliances.control:a/1." + "c" * 41, "appliances.control:heat_pump/1.**",
+    # Scoped ha.call the SDK refuses.
+    "ha.call:light.turn_on@", "ha.call:light.turn_on@switch.kitchen", "ha.call:light.turn_on@none",
+    "ha.call:light.turn_on@approve:scene", "ha.call:light.turn_on@light.Kitchen",
+    "ha.call:light.turn_on@pick:switch.*", "ha.call:light.turn_on@light.kitchen@x",
+    "ha.call:light.turn_on@{{x}}", "ha.call:light.turn_on@a:b:light.kitchen",
+    "ha.call:light.turn_of@light.kitchen", "ha.call:light.*@light.kitchen", "ha.call:light.*@none",
+    "ha.call:light.*@pick:light.kitchen",  # no *: an exact entity, which a * service can't take
+    "ha.call:scene.turn_on@pick:scene.*", "ha.call:scene.*@pick:scene.*", "ha.call:scene.turn_off@scene.x",
+    "ha.call:scene.turn_on@scene.a@approve:scene", "ha.call:light.turn_on@home:approve:scene",
+    "ha.call:input_boolean.turn_on@pick:input_boolean.*", "ha.call:input_boolean.toggle@input_boolean.x",
+    "ha.call:script.turn_on@script.x", "ha.call:lock.unlock@lock.front", "ha.call:lock.*@pick:lock.*",
+    "ha.call:notify.mobile_app_pixel@notify.x", "ha.call:notify.notify@none", "ha.call:notify.*@none",
+    "ha.call:notify.*@pick:light.*", "ha.call:notify.mobile_app_pixel@pick:notify.*",
+    "ha.call:notify.mobile_app_@none",
 ]
 
 # Where they disagree today, and which way. Each is checked as it is, so a
 # fix on either side fails here until the entry is removed.
 #   ha.ws: the SDK stopped accepting it (raw WebSocket commands); the catalog still does.
-#   scoped ha.call (@<target>): the SDK checks it against its service table
-#   (bdh_sdk.ha_scope); the catalog pattern predates it.
+# Scoped ha.call (@<target>) is no difference: the catalog pattern spells out
+# bdh_sdk.ha_scope's grammar and reviewed service table, so a service the SDK
+# adds to the table fails here until the pattern has it too.
 KNOWN_DIFFERENCES = {
     # permission: (catalog accepts, SDK accepts)
     "ha.ws": (True, False),
-    "ha.call:light.turn_on@light.kitchen": (False, True),
 }
 
 
 def known(perm):
-    return perm in KNOWN_DIFFERENCES or (perm.startswith("ha.call:") and "@" in perm)
+    return perm in KNOWN_DIFFERENCES
+
+
+# Every scoped shape over the table's domains, a domain it lacks and notify:
+# reviewed and unreviewed services, *, and each kind of target in and out of
+# the service's domain, with and without an instance.
+def scoped_grid():
+    services = {
+        "switch": ["turn_on", "turn_off", "toggle"], "light": ["turn_on", "turn_off", "toggle"],
+        "cover": ["open_cover", "close_cover", "stop_cover", "set_cover_position"],
+        "climate": ["set_temperature", "set_preset_mode", "set_hvac_mode"], "number": ["set_value"],
+        "media_player": ["media_play", "media_pause", "media_next_track", "media_previous_track",
+                         "volume_set", "volume_mute", "join", "unjoin"],
+        "scene": ["turn_on"], "input_boolean": ["turn_on", "turn_off"],
+        "notify": ["mobile_app_pixel"], "lock": ["unlock"], "script": ["turn_on"], "automation": ["trigger"],
+    }
+    out = set()
+    for domain, svcs in services.items():
+        for svc in [*svcs, "*", "bogus", "toggle"]:
+            for d in (domain, "light", "notify"):
+                for target in ("none", f"{d}.x", f"pick:{d}.x", f"pick:{d}.*", f"pick:{d}.x*",
+                               "approve:scene", f"approve:{d}.x", f"{d}.*"):
+                    for inst in ("", "home:", "pick:"):
+                        out.add(f"ha.call:{domain}.{svc}@{inst}{target}")
+    return sorted(out)
 
 
 def schema_patterns():
@@ -96,6 +144,14 @@ def _validator():
 
 def catalog_accepts(perm):
     return _validator().is_valid(perm)
+
+
+def whitespace_variants():
+    """Every valid sample with stray whitespace around it. jsonschema matches
+    a pattern with re.search, where ``$`` also matches before a final newline;
+    the SDK uses fullmatch and refuses it."""
+    return [s for perm in VALID + ["ha.ws"]
+            for s in (perm + "\n", perm + "\r\n", perm + " ", perm + "\t", "\n" + perm, " " + perm, perm + "\n\n")]
 
 
 def mutations(seed=129, per_sample=60):
@@ -140,6 +196,12 @@ class CatalogSchemaTests(unittest.TestCase):
             with self.subTest(perm=perm):
                 self.assertEqual(catalog_accepts(perm), catalog)
 
+    def test_trailing_newline_and_whitespace_are_refused(self):
+        self.assertTrue(catalog_accepts("ha.call:switch.turn_on@pick:switch.*"))
+        for perm in whitespace_variants():
+            with self.subTest(perm=perm):
+                self.assertFalse(catalog_accepts(perm))
+
     def test_home_appliances_permissions(self):
         # bdh-app-appliances 0.1.0b2, rejected by catalog build run 47972335163.
         for perm in ("appliances.control:heat_pump/1", "appliances.control:lights/1",
@@ -183,6 +245,20 @@ class SdkParityTests(unittest.TestCase):
         candidates = [p for p in mutations() if not known(p)]
         self.assertGreater(len(candidates), 2000)
         disagree = [(p, catalog_accepts(p), self.sdk_accepts(p)) for p in candidates
+                    if catalog_accepts(p) != self.sdk_accepts(p)]
+        self.assertEqual(disagree, [], f"catalog vs bdh-sdk {self.sdk_version}: (perm, catalog, sdk)")
+
+    def test_catalog_and_sdk_agree_on_whitespace(self):
+        disagree = [(p, catalog_accepts(p), self.sdk_accepts(p)) for p in whitespace_variants()
+                    if catalog_accepts(p) != self.sdk_accepts(p)]
+        self.assertEqual(disagree, [], f"catalog vs bdh-sdk {self.sdk_version}: (perm, catalog, sdk)")
+
+    def test_catalog_and_sdk_agree_on_every_scoped_shape(self):
+        grid = scoped_grid()
+        accepted = [p for p in grid if self.sdk_accepts(p)]
+        self.assertGreater(len(accepted), 100)
+        self.assertGreater(len(grid) - len(accepted), 1000)
+        disagree = [(p, catalog_accepts(p), self.sdk_accepts(p)) for p in grid
                     if catalog_accepts(p) != self.sdk_accepts(p)]
         self.assertEqual(disagree, [], f"catalog vs bdh-sdk {self.sdk_version}: (perm, catalog, sdk)")
 

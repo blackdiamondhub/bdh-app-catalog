@@ -179,6 +179,15 @@ def check_semantics(catalog):
                 name = v.get("image", "").split("@", 1)[0]
                 if name not in bc.image_repos(app_id):
                     errors.append(f"{where}: image must be {bc.image_repo(app_id)}@sha256:<digest>, not {name}")
+                if "min_hub" in v and bc.min_hub_problem(v["min_hub"]):
+                    errors.append(f"{where}: {bc.min_hub_problem(v['min_hub'])} (leave it out for no requirement)")
+                scoped = bc.scoped_ha(v.get("permissions"))
+                if scoped and not v.get("yanked") and not (
+                        "min_hub" in v and not bc.min_hub_problem(v["min_hub"])
+                        and v["min_hub"] >= bc.SCOPED_HA_MIN_HUB):
+                    errors.append(f"{where}: scoped ha.call grants ({', '.join(scoped)}) need "
+                                  f"min_hub >= {bc.SCOPED_HA_MIN_HUB} (PluginSpec.min_hub), or older hubs "
+                                  "would offer the version")
             else:
                 att = v.get("attestation")
                 if att and not att.get("url", "").startswith(tuple(
@@ -187,6 +196,10 @@ def check_semantics(catalog):
                 if v.get("hub_api", 1) >= 2 and not v.get("yanked"):
                     errors.append(f"{where}: hub API {v['hub_api']} versions must be kind image "
                                   "(built by .github/workflows/build.yml); yank this wheel entry")
+                scoped = bc.scoped_ha(v.get("permissions"))
+                if scoped and not v.get("yanked"):
+                    errors.append(f"{where}: scoped ha.call grants ({', '.join(scoped)}) need min_hub, "
+                                  "which only image versions carry; build it as an image")
         if keys != sorted(keys, reverse=True):
             errors.append(f"{app_id}: versions must be ordered newest first")
     return errors

@@ -428,5 +428,150 @@ class ChannelBaseTest(unittest.TestCase):
         self.assertEqual(check(base, None, BASE3), [])
 
 
+class MinHubTest(unittest.TestCase):
+    """min_hub (issue #579): the builder carries PluginSpec.min_hub from the
+    image's manifest into the entry (the supervisor and hub read it there),
+    only when set; validation type-checks it and requires >= 1 for scoped
+    ha.call grants (hub level 1 brought them)."""
+
+    SCOPED = "ha.call:switch.turn_on@pick:switch.*"
+
+    def make(self, tmp, **manifest_extra):
+        d = Path(tmp)
+        (d / "bdh_app_demo-2.0.0-py3-none-any.whl").write_bytes(b"not really a wheel")
+        manifest = {"id": "demo", "api_version": 2, "permissions": ["alerts"], "network": "outbound",
+                    "lifecycle": "on_demand", "memory_mb": 96, "companions": [], "provides": [],
+                    **manifest_extra}
+        (d / "bdh-app.json").write_text(json.dumps({
+            "id": "demo", "distribution": "bdh-app-demo", "version": "2.0.0",
+            "wheel": "bdh_app_demo-2.0.0-py3-none-any.whl", "custom_base": False, "manifest": manifest}))
+        args = SimpleNamespace(artifacts=tmp, repo=f"{bc.ORG}/bdh-app-demo", tag="v2.0.0",
+                               image=f"{bc.image_repo('demo')}@sha256:{'a' * 64}", base=BASE1,
+                               build="gh-5.1", attestation_url=f"https://github.com/{bc.CATALOG_REPO}/attestations/7",
+                               changelog="", released_at="2026-01-01T00:00:00Z")
+        return builder.make_entry(args)
+
+    def test_entry_carries_min_hub_from_the_manifest(self):
+        for level in (1, 3, bc.MAX_HUB_LEVEL):
+            with self.subTest(level=level), tempfile.TemporaryDirectory() as tmp:
+                item = self.make(tmp, min_hub=level)
+                self.assertEqual(item["entry"]["min_hub"], level)
+                self.assertEqual(valid(catalog_with(demo=[item["entry"]])), [])
+
+    def test_entry_leaves_min_hub_out_when_the_app_sets_none(self):
+        # The SDK omits min_hub when it is 0; a null or 0 written into the
+        # entry would read as "needs a newer hub" on the hub.
+        for extra in ({}, {"min_hub": 0}, {"min_hub": None}):
+            with self.subTest(extra=extra), tempfile.TemporaryDirectory() as tmp:
+                self.assertNotIn("min_hub", self.make(tmp, **extra)["entry"])
+
+    def test_entry_refuses_a_malformed_min_hub(self):
+        for bad in ("1", True, -1, 1.5, bc.MAX_HUB_LEVEL + 1, [1]):
+            with self.subTest(bad=bad), tempfile.TemporaryDirectory() as tmp:
+                with self.assertRaises(SystemExit):
+                    self.make(tmp, min_hub=bad)
+
+    def test_apply_keeps_min_hub_and_a_rebuild_never_changes_it(self):
+        # apply() rewrites every image entry through ENTRY_KEYS: a field the
+        # builder sets but ENTRY_KEYS lacks is silently dropped from catalog.json.
+        with tempfile.TemporaryDirectory() as tmp:
+            item = self.make(tmp, min_hub=1)
+        for field in item["entry"]:
+            self.assertIn(field, builder.ENTRY_KEYS)
+        catalog = catalog_with(other=[image_entry("other")])
+        builder.apply(catalog, [item])
+        v = catalog["apps"]["demo"]["versions"][0]
+        self.assertEqual(v["min_hub"], 1)
+        self.assertEqual(list(v).index("min_hub"), list(v).index("hub_api") + 1)
+        self.assertEqual(builder.item_state(catalog, item, None)[0], builder.EXACT)
+        before = copy.deepcopy(catalog)
+        rebuild = {**item, "entry": {**item["entry"], "image": f"{bc.image_repo('demo')}@sha256:{'b' * 64}",
+                                     "base": BASE2, "build": "gh-6.1"}}
+        builder.apply(catalog, [rebuild])
+        self.assertEqual(catalog["apps"]["demo"]["versions"][0]["min_hub"], 1)
+        self.assertEqual(validate.check_immutable(catalog, before), [])
+        # An existing entry without min_hub stays without it on a rebuild.
+        plain = catalog_with(demo=[image_entry()])
+        builder.apply(plain, [{**rebuild, "entry": {**rebuild["entry"], "version": "2.0.0"}}])
+        self.assertNotIn("min_hub", plain["apps"]["demo"]["versions"][0])
+
+    def test_validate_type_checks_min_hub(self):
+        self.assertEqual(valid(catalog_with(demo=[image_entry(min_hub=1)])), [])
+        for bad in (0, -1, "1", True, 1.5, None, bc.MAX_HUB_LEVEL + 1):
+            with self.subTest(bad=bad):
+                catalog = catalog_with(demo=[image_entry(min_hub=bad)])
+                self.assertTrue(validate.check_schema(catalog))
+                self.assertTrue(any("min_hub must be" in e for e in validate.check_semantics(catalog)))
+
+    def test_schema_bound_matches_the_sdk_and_supervisor(self):
+        prop = json.loads(bc.SCHEMA.read_text(encoding="utf-8"))["$defs"]["imageVersion"]["properties"]["min_hub"]
+        self.assertEqual((prop["minimum"], prop["maximum"]), (1, bc.MAX_HUB_LEVEL))
+
+    def test_scoped_ha_grants_need_min_hub(self):
+        def errors(**extra):
+            entry = image_entry(permissions=["alerts", self.SCOPED], **extra)
+            return [e for e in validate.check_semantics(catalog_with(demo=[entry])) if "scoped ha.call" in e]
+        self.assertTrue(errors())
+        self.assertIn(f"min_hub >= {bc.SCOPED_HA_MIN_HUB}", errors()[0])
+        self.assertTrue(errors(min_hub=0))
+        self.assertTrue(errors(min_hub="1"))
+        self.assertEqual(errors(min_hub=bc.SCOPED_HA_MIN_HUB), [])
+        self.assertEqual(errors(min_hub=2), [])
+        self.assertEqual(errors(yanked="bad build"), [])
+        # Unscoped ha.call grants need nothing.
+        plain = image_entry(permissions=["ha.call:light.turn_on"])
+        self.assertEqual(valid(catalog_with(demo=[plain])), [])
+
+    def test_scoped_grant_entry_end_to_end(self):
+        # door-watch's shape: a scoped grant is valid schema-wise; without
+        # min_hub only the min_hub rule fails, with min_hub 1 nothing does.
+        perms = ["alerts", self.SCOPED, "ha.call:light.turn_on@light.porch"]
+        bare = catalog_with(demo=[image_entry(permissions=perms)])
+        self.assertEqual(validate.check_schema(bare), [])
+        errs = validate.check_semantics(bare)
+        self.assertEqual(len(errs), 1)
+        self.assertIn("need min_hub >= 1", errs[0])
+        self.assertEqual(valid(catalog_with(demo=[image_entry(permissions=perms, min_hub=1)])), [])
+        # Built from artifacts, the same way build.yml does.
+        with tempfile.TemporaryDirectory() as tmp:
+            item = self.make(tmp, permissions=perms, min_hub=1)
+        catalog = catalog_with(other=[image_entry("other")])
+        builder.apply(catalog, [item])
+        self.assertEqual(valid(catalog), [])
+        # A scoped grant the SDK's table refuses fails the schema.
+        wrong = catalog_with(demo=[image_entry(permissions=["ha.call:lock.unlock@lock.front"], min_hub=1)])
+        self.assertTrue(validate.check_schema(wrong))
+        # So does a grant with a trailing newline (jsonschema's ``$`` would take it).
+        for tail in ("\n", "\r\n", " "):
+            nl = catalog_with(demo=[image_entry(permissions=[self.SCOPED + tail], min_hub=1)])
+            self.assertTrue(validate.check_schema(nl), repr(tail))
+
+    def test_scoped_grants_are_refused_on_wheel_entries(self):
+        # Hub API 1 wheel entries can't carry min_hub (the schema has no such field).
+        wheel = image_entry(hub_api=1, permissions=["alerts", self.SCOPED])
+        for k in ("kind", "image", "base", "build", "custom_base", "built_at", "attestation"):
+            del wheel[k]
+        wheel.update(requires_sdk=">=0.16,<0.20", requires=[], manifest_declared=True)
+        catalog = catalog_with(demo=[wheel])
+        self.assertEqual(validate.check_schema(catalog), [])
+        self.assertTrue(any("only image versions carry" in e for e in validate.check_semantics(catalog)))
+        wheel["yanked"] = "retired"
+        self.assertEqual(valid(catalog), [])
+        wheel.pop("yanked")
+        wheel["permissions"] = ["alerts", "ha.call:light.turn_on"]
+        self.assertEqual(valid(catalog), [])
+        wheel["min_hub"] = 1
+        self.assertTrue(validate.check_schema(catalog))
+
+    def test_min_hub_is_immutable_once_published(self):
+        base = catalog_with(demo=[image_entry()])
+        added = copy.deepcopy(base)
+        added["apps"]["demo"]["versions"][0]["min_hub"] = 1
+        self.assertTrue(any("min_hub changed" in e for e in validate.check_immutable(added, base)))
+        dropped = copy.deepcopy(base)
+        base["apps"]["demo"]["versions"][0]["min_hub"] = 1
+        self.assertTrue(any("min_hub changed" in e for e in validate.check_immutable(dropped, base)))
+
+
 if __name__ == "__main__":
     unittest.main()

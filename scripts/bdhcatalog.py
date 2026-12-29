@@ -55,6 +55,30 @@ MANIFEST_FIELDS = tuple(DEFAULTS)
 # bdh-sdk 0.20.0 introduced API_VERSION 2 (RPC transport, container runtime).
 API2_MIN_SDK = (0, 20)
 
+# ``min_hub``: the hub level an image version needs beyond hub_api. The SDK
+# writes it into the manifest (PluginSpec.min_hub, only when set); the hub
+# (broker.catalog.HUB_LEVEL, served at /_broker/level) hides an entry above
+# its level and the supervisor refuses it. Level 1 brought scoped Home
+# Assistant grants (ha.call:<domain>.<service>@<target>), so a version that
+# asks for one needs min_hub >= 1. The bound matches the SDK and supervisor.
+MAX_HUB_LEVEL = 10_000
+SCOPED_HA_MIN_HUB = 1
+
+
+def min_hub_problem(level):
+    """Why ``level`` isn't a valid min_hub (a whole number 1..MAX_HUB_LEVEL), or None."""
+    if not isinstance(level, int) or isinstance(level, bool) or not 1 <= level <= MAX_HUB_LEVEL:
+        return f"min_hub must be a whole number from 1 to {MAX_HUB_LEVEL}, not {level!r}"
+    return None
+
+
+def scoped_ha(permissions):
+    """The scoped ha.call grants (``ha.call:<d>.<s>@<target>``) in ``permissions``."""
+    if not isinstance(permissions, list):
+        return []
+    return [p for p in permissions if isinstance(p, str) and p.startswith("ha.call:") and "@" in p]
+
+
 VERSION_RE = re.compile(r"^(\d+(?:\.\d+)*)(?:(a|b|rc)(\d+))?$")
 _PRE_ORDER = {"a": 0, "b": 1, "rc": 2, None: 3}
 # Release channels. A PEP 440 pre-release (aN/bN/rcN) is published as a beta;

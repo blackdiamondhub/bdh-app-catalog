@@ -52,8 +52,8 @@ import registry  # noqa: E402
 
 HUB_API = 2
 APP_CONFIG = "bdh-app.json"
-ENTRY_KEYS = ("version", "kind", "channel", "hub_api", "image", "base", "build", "wheel_url", "sha256",
-              "permissions", "network", "lifecycle", "memory_mb", "companions", "provides",
+ENTRY_KEYS = ("version", "kind", "channel", "hub_api", "min_hub", "image", "base", "build", "wheel_url",
+              "sha256", "permissions", "network", "lifecycle", "memory_mb", "companions", "provides",
               "custom_base", "changelog", "released_at", "built_at", "attestation", "lock_sha256", "yanked")
 
 
@@ -347,6 +347,14 @@ def make_entry(args):
         "built_at": now(),
         "attestation": {"url": args.attestation_url, "signer_workflow": bc.BUILDER_WORKFLOW},
     }
+    # The hub level the version needs (PluginSpec.min_hub). The SDK writes it
+    # only when set, and the entry carries it only then: absent means no
+    # requirement, and the hub reads a stated 0 or null as "needs a newer hub".
+    level = manifest.get("min_hub")
+    if level is not None and level != 0:
+        if bc.min_hub_problem(level):
+            raise SystemExit(f"{config['id']} {config['version']}: manifest {bc.min_hub_problem(level)}")
+        entry["min_hub"] = level
     # The lock the image keeps (/opt/bdh/bdh-lock.txt, copied out of the built
     # image by build.yml): promotion audits that copy against this hash.
     lock = getattr(args, "image_lock", None)
