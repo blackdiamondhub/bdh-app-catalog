@@ -179,6 +179,15 @@ def check_semantics(catalog):
                 name = v.get("image", "").split("@", 1)[0]
                 if name not in bc.image_repos(app_id):
                     errors.append(f"{where}: image must be {bc.image_repo(app_id)}@sha256:<digest>, not {name}")
+                if "min_hub" in v and bc.min_hub_problem(v["min_hub"]):
+                    errors.append(f"{where}: {bc.min_hub_problem(v['min_hub'])} (leave it out for no requirement)")
+                scoped = bc.scoped_ha(v.get("permissions"))
+                if scoped and not v.get("yanked") and not (
+                        "min_hub" in v and not bc.min_hub_problem(v["min_hub"])
+                        and v["min_hub"] >= bc.SCOPED_HA_MIN_HUB):
+                    errors.append(f"{where}: scoped ha.call grants ({', '.join(scoped)}) need "
+                                  f"min_hub >= {bc.SCOPED_HA_MIN_HUB} (PluginSpec.min_hub), or older hubs "
+                                  "would offer the version")
             else:
                 att = v.get("attestation")
                 if att and not att.get("url", "").startswith(tuple(

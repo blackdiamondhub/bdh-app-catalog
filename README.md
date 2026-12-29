@@ -68,6 +68,7 @@ a hub API 2 wheel entry may only remain yanked):
   "kind": "image",
   "channel": "stable",               // or "beta" (see Beta releases); absent = stable
   "hub_api": 2,
+  "min_hub": 1,                      // optional: the hub level it needs (see Field notes)
   "image": "ghcr.io/blackdiamondhub/bdh-app-cameras@sha256:…",   // always ghcr.io/blackdiamondhub/bdh-app-<id>, by digest
   "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:…",    // the runtime it was built FROM
   "build": "gh-123456789.1",         // builder run; changes on every rebuild
@@ -100,6 +101,14 @@ Field notes:
   values are defaults and the hub should treat them as unreviewed.
 - **`hub_api`** is the literal `api_version=` if the spec sets one, otherwise 2
   when the wheel requires `bdh-sdk>=0.20` (the SDK that introduced API 2), else 1.
+- **`min_hub`** (image versions) is the hub level the version needs beyond
+  `hub_api`: `PluginSpec.min_hub`, copied by the builder from the image's
+  manifest (`bdh-app.json` `manifest.min_hub`) only when the app sets it. A hub
+  below it (`/_broker/level` `hub_level`) hides the version and the supervisor
+  refuses it. Absent means no requirement; never write `0` or `null` (the hub
+  reads those as "needs a newer hub"). Level 1 brought scoped Home Assistant
+  grants (`ha.call:<domain>.<service>@<target>`), so validation requires
+  `min_hub >= 1` on a version that asks for one.
 - **`name`, `description`, `icon`** follow the newest version. The icon is the
   first tile's icon, pinned to the release tag.
 - **One app per repo, one repo per app.** An app id can't move to another repo.

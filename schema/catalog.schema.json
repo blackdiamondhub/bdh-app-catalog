@@ -128,6 +128,12 @@
           "type": "integer",
           "minimum": 2
         },
+        "min_hub": {
+          "description": "The hub level the version needs beyond hub_api (PluginSpec.min_hub, from the image's manifest). Absent: no requirement. 1 = scoped Home Assistant grants (ha.call:<domain>.<service>@<target>); a version that asks for one needs it.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
         "image": {
           "description": "ghcr.io/blackdiamondhub/bdh-app-<id>, pinned by digest. A rebuild changes it (an upgrade for the supervisor).",
           "type": "string",
