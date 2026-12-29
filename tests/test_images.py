@@ -508,7 +508,6 @@ class MinHubTest(unittest.TestCase):
         self.assertEqual((prop["minimum"], prop["maximum"]), (1, bc.MAX_HUB_LEVEL))
 
     def test_scoped_ha_grants_need_min_hub(self):
-        # Semantics only: the schema's permission pattern doesn't take scoped grants yet.
         def errors(**extra):
             entry = image_entry(permissions=["alerts", self.SCOPED], **extra)
             return [e for e in validate.check_semantics(catalog_with(demo=[entry])) if "scoped ha.call" in e]
@@ -522,6 +521,26 @@ class MinHubTest(unittest.TestCase):
         # Unscoped ha.call grants need nothing.
         plain = image_entry(permissions=["ha.call:light.turn_on"])
         self.assertEqual(valid(catalog_with(demo=[plain])), [])
+
+    def test_scoped_grant_entry_end_to_end(self):
+        # door-watch's shape: a scoped grant is valid schema-wise; without
+        # min_hub only the min_hub rule fails, with min_hub 1 nothing does.
+        perms = ["alerts", self.SCOPED, "ha.call:light.turn_on@light.porch"]
+        bare = catalog_with(demo=[image_entry(permissions=perms)])
+        self.assertEqual(validate.check_schema(bare), [])
+        errs = validate.check_semantics(bare)
+        self.assertEqual(len(errs), 1)
+        self.assertIn("need min_hub >= 1", errs[0])
+        self.assertEqual(valid(catalog_with(demo=[image_entry(permissions=perms, min_hub=1)])), [])
+        # Built from artifacts, the same way build.yml does.
+        with tempfile.TemporaryDirectory() as tmp:
+            item = self.make(tmp, permissions=perms, min_hub=1)
+        catalog = catalog_with(other=[image_entry("other")])
+        builder.apply(catalog, [item])
+        self.assertEqual(valid(catalog), [])
+        # A scoped grant the SDK's table refuses fails the schema.
+        wrong = catalog_with(demo=[image_entry(permissions=["ha.call:lock.unlock@lock.front"], min_hub=1)])
+        self.assertTrue(validate.check_schema(wrong))
 
     def test_min_hub_is_immutable_once_published(self):
         base = catalog_with(demo=[image_entry()])
