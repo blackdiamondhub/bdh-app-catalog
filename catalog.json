@@ -3475,6 +3475,47 @@
         }
       ]
     },
+    "door_watch": {
+      "name": "Door Alerts",
+      "description": "BlackDiamondHub app: Door Alerts, a pop-up and a spoken reminder when a door is left open",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-door-watch/v0.1.0b1/door_watch/static/door_watch/hub/icon.svg",
+      "repo": "blackdiamondhub/bdh-app-door-watch",
+      "versions": [
+        {
+          "version": "0.1.0b1",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "min_hub": 1,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-door_watch@sha256:bd83d79c9555715570a431eccb805270ab0350c3fd5518642e51b0d205b75c07",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:2671537bf54cc95310d5652ceb324dde7587bcb759cc12037b805567804f774b",
+          "build": "gh-52784154683.2",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-door-watch/releases/download/v0.1.0b1/bdh_app_door_watch-0.1.0b1-py3-none-any.whl",
+          "sha256": "d3580f9899c9c86cc3f3ec892da878f0e00caa39918f514915ee93b380d923a1",
+          "permissions": [
+            "alerts",
+            "ha.call:cover.close_cover@pick:cover.*",
+            "ha.read:binary_sensor.*",
+            "ha.read:cover.*",
+            "notify.phone",
+            "speakers"
+          ],
+          "network": "none",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Door Alerts 0.1.0b1 (#2)\n\n* Door Alerts 0.1.0b1: open-door alerts, guest Close, night chime (#1)\n\nUX round 1 (13 items) and code review round 1 (8 blockers) folded in. Fixtures use generic entity ids and shifted times.\n\n* Door Alerts 0.1.0b1: review round 3\n\nReviewer blockers:\n- Send the dismissal on its own lane, so stalled audio can't hold it up.\n- Skip a queued \"left open\" push once that opening has ended. Reconcile an\n  in-flight push that the hub accepts after the close, without resending it.\n- A reopened door drops its Closed result. Close stays disabled while the\n  door is opening and comes back once it is fully open.\n\nUX round 2:\n- Hold wording: a short line on the hold, the full sentence under it.\n- Larger pop-up text, the hub's path helper, padding for the save bar,\n  night help, a result for the test chime, the Choose doors error state,\n  no spinner arrows, a fade when the 12-door list overflows.\n- App-mode save-bar test.\n\nCI: turn stack_e2e back on and drop the local catalog sort patch (hub #609).\n\n* Door Alerts 0.1.0b1: review round 4\n\n- A failed Close's line is kept in /data (CloseResult, migration 0002): it\n  survives the door reversing, a reload and a restart, and goes when the door\n  closes or Close is held again. Only a successful Closed is dropped on reopen.\n- After the red hold, re-apply the latest read so Close stays disabled while\n  the door is still going up.\n- Night chime: result on the button and toast only; offline line shows just\n  the detail; the button resets after a few seconds.\n- App-mode save bar says Discard, like the hub's.\n- Integration guest path posts the Choose doors form's loaded field.\n\n* ci: pin app-ci at bdh-sdk fcd04f0f (hub #611 stack-e2e pin) for consumer evidence on bdh-sdk#146\n\n* ci: back to app-ci.yml@v0 (bdh-sdk 0.68.1 released)",
+          "released_at": "2026-12-30T15:36:00Z",
+          "built_at": "2026-12-30T15:51:59Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/88985424",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        }
+      ]
+    },
     "feedback": {
       "name": "Feedback",
       "description": "Guest feedback inbox behind the top bar's feedback pill",
