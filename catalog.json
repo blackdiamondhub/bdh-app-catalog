@@ -3478,9 +3478,42 @@
     "door_watch": {
       "name": "Door Alerts",
       "description": "BlackDiamondHub app: Door Alerts, a pop-up and a spoken reminder when a door is left open",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-door-watch/v0.1.0b1/door_watch/static/door_watch/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-door-watch/v0.1.0b2/door_watch/static/door_watch/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-door-watch",
       "versions": [
+        {
+          "version": "0.1.0b2",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "min_hub": 1,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-door_watch@sha256:fbd8c50b1d5e816a4ebc2e169aad4e93332510111bc31dbc6059eabaf02492d9",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:2671537bf54cc95310d5652ceb324dde7587bcb759cc12037b805567804f774b",
+          "build": "gh-52817750816.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-door-watch/releases/download/v0.1.0b2/bdh_app_door_watch-0.1.0b2-py3-none-any.whl",
+          "sha256": "0653144ae85176069fdfb9e435f5248552f2b00d56143343081d7c304fec218a",
+          "permissions": [
+            "alerts",
+            "ha.call:cover.close_cover@pick:cover.*",
+            "ha.read:binary_sensor.*",
+            "ha.read:cover.*",
+            "notify.phone",
+            "speakers"
+          ],
+          "network": "none",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Door Alerts 0.1.0b2: Announcement volume label (#3)\n\n* Door Alerts 0.1.0b2: label the volume as Announcement volume (#1)\n\nThe volume setting caps every picked daytime speaker, wall screen included,\nnot just Sonos. Rename the label and help text; same setting key, so saved\nvalues carry over. Night chime stays at 30.\n\n* Volume help: 'Applies to each speaker picked above, wall screens too.'; save-bar volume shot test (#1)\n\n* Selenium: volume save-bar check covers the volume box; shoot the bar at the end too\n\n* Selenium: volume save-bar test waits on viewport and scroll, no fixed sleeps; checks text, one line and the box clear at each width",
+          "released_at": "2026-12-30T18:44:42Z",
+          "built_at": "2026-12-30T18:56:24Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/89057873",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "0.1.0b1",
           "kind": "image",
