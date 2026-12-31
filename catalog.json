@@ -8957,6 +8957,37 @@
       "repo": "blackdiamondhub/bdh-connector-smarthq",
       "versions": [
         {
+          "version": "0.1.0b5",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-smarthq@sha256:2c90eb5484ff587d3040f1ae70214fe7e4bd39095ab468b637a9754d8f9afdba",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:2671537bf54cc95310d5652ceb324dde7587bcb759cc12037b805567804f774b",
+          "build": "gh-52869443605.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-connector-smarthq/releases/download/v0.1.0b5/bdh_connector_smarthq-0.1.0b5-py3-none-any.whl",
+          "sha256": "5e34fb20917462dae3e567d94816ec7239e9252658aeab2444c8faf96c5888eb",
+          "permissions": [
+            "alerts",
+            "appliances.register",
+            "appliances.report",
+            "notify.phone",
+            "speakers"
+          ],
+          "network": "outbound",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "fix: say laundry done with the pop-up, not a minute later (0.1.0b5, #14) (#15)\n\nThe spoken 'done' is due at the finish, like the pop-up, and goes out on the\noutbox's next tick (1 s) while the 15 s pop-up is still up. Drop the 60 s\nSPOKEN_WAIT_S join window; finishes due in the same tick are still said in one\nannouncement. Retry, expiry, quiet hours and the pop-up TTL are unchanged.",
+          "released_at": "2026-12-31T00:13:21Z",
+          "built_at": "2026-12-31T00:21:53Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/89166701",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
+        {
           "version": "0.1.0b4",
           "kind": "image",
           "channel": "beta",
