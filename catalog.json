@@ -332,9 +332,41 @@
     "cameras": {
       "name": "Cameras",
       "description": "Live camera feeds via go2rtc and UniFi Protect",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b25/cameras/static/cameras/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-cameras/v2.8.0b26/cameras/static/cameras/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-cameras",
       "versions": [
+        {
+          "version": "2.8.0b26",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-cameras@sha256:4f77a05e9845de14f37b0eed171533c16bcd7efe96397799804404fd9684ecc9",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:2671537bf54cc95310d5652ceb324dde7587bcb759cc12037b805567804f774b",
+          "build": "gh-53122473761.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-cameras/releases/download/v2.8.0b26/bdh_app_cameras-2.8.0b26-py3-none-any.whl",
+          "sha256": "d1d91795ac48406d66d1831ec3ad3404f565b1a610dda44d1dcc8305c880b104",
+          "permissions": [
+            "alerts",
+            "events.subscribe:+/state/#",
+            "ha.read:*"
+          ],
+          "network": "lan",
+          "lifecycle": "always",
+          "memory_mb": 192,
+          "companions": [
+            "go2rtc",
+            "aec"
+          ],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Pinch to zoom on enlarged view and pop-up (2.8.0b26) (#137) (#138)\n\n* Pinch to zoom on the enlarged view and pop-up (#137) [wip]\n\n* Pinch to zoom: live latch, leaked-pointer fix, no observer loop; Selenium touch tests (#137)\n\n* test: wait for the preset move, not just the zoom reset (#137)\n\n* Zoom: arm on a visible frame; pair-coherent slop; controls and cancels end touches (#137)\n\nRound 1 review fixes (ruling 8277002680):\n- Enlarged view: gestures arm at this open's first presented frame (.has-frame on the\n  shown player), not at the LIVE badge ('playing' fires before a frame shows).\n- The 16 px gap slop is judged on the latest positions of both fingers, once per frame,\n  so two fingers moving together in one input sample neither pan nor zoom.\n- A touch that starts on a control (anything outside a zoom surface) marks the\n  sequence dead: no pan, pinch or tap-to-close, and the control keeps its press.\n- pointercancel and lostpointercapture end that pointer for every pointer type;\n  reset() ends any touch under way and clears the drag cursor.\n\nTests: a visible-frame gate, two fingers moving together, a finger on a control,\ncancel / capture loss / reset mid-pan; each fails on 612a609+round 0. The phone test\nis split into a grid-swipe test and an enlarged-pill test without re-arming touch\nemulation. The flake's cause: after a pinch, headless Chrome stops giving CDP\ntouches to later pages in that tab (bare click only), across tests; setUp now opens\na fresh tab after any test that used touch, with a test for that class.\n\n* Zoom: a finger on a control ends a gesture under way; phone pill reads Reset (#137)\n\nA pointer landing off the picture (a button, the presets) now ends every view's live gesture: the view stays where it is, and the fingers still on the picture drive nothing and make no tap until all are up. The phone pill (portrait and short landscape) shows 'Reset'; the aria-label keeps 'Reset zoom, now N times'. Tests: picture-then-control order, phone pill text/aria and >= 8 px clear of RECONNECTING at 390x844 and 844x390.",
+          "released_at": "2027-01-01T09:53:11Z",
+          "built_at": "2027-01-01T10:00:04Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/89731381",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.8.0b25",
           "kind": "image",
