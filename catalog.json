@@ -2534,9 +2534,51 @@
     "device_control": {
       "name": "Controls",
       "description": "Lodge device controls (scenes, lights, blinds, heaters, fans) via Home Assistant",
-      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-device-control/v2.7.0b12/device_control/static/device_control/hub/icon.svg",
+      "icon": "https://raw.githubusercontent.com/blackdiamondhub/bdh-app-device-control/v2.7.0b13/device_control/static/device_control/hub/icon.svg",
       "repo": "blackdiamondhub/bdh-app-device-control",
       "versions": [
+        {
+          "version": "2.7.0b13",
+          "kind": "image",
+          "channel": "beta",
+          "hub_api": 2,
+          "image": "ghcr.io/blackdiamondhub/bdh-app-device_control@sha256:59669be48cfe0ae49b1c2fd6f1dbabeaa5b8939b77e8de88899ce2838f49ac35",
+          "base": "ghcr.io/blackdiamondhub/bdh-app-runtime@sha256:2671537bf54cc95310d5652ceb324dde7587bcb759cc12037b805567804f774b",
+          "build": "gh-53231423922.1",
+          "wheel_url": "https://github.com/blackdiamondhub/bdh-app-device-control/releases/download/v2.7.0b13/bdh_app_device_control-2.7.0b13-py3-none-any.whl",
+          "sha256": "30ff7c2865eed11a54b2a6bf4812c6f235d79db87dd87ee3eb038c0d7ee090ac",
+          "permissions": [
+            "ha.call:cover.close_cover",
+            "ha.call:cover.open_cover",
+            "ha.call:cover.set_cover_position",
+            "ha.call:cover.stop_cover",
+            "ha.call:light.toggle",
+            "ha.call:light.turn_off",
+            "ha.call:light.turn_on",
+            "ha.call:scene.turn_on",
+            "ha.call:switch.toggle",
+            "ha.call:switch.turn_off",
+            "ha.call:switch.turn_on",
+            "ha.read:cover.*",
+            "ha.read:fan.*",
+            "ha.read:light.*",
+            "ha.read:scene.*",
+            "ha.read:switch.*"
+          ],
+          "network": "none",
+          "lifecycle": "always",
+          "memory_mb": 96,
+          "companions": [],
+          "provides": [],
+          "custom_base": false,
+          "changelog": "Cover Up/Stop/Down answer every press (#80), 2.7.0b13 (#86)\n\n* Cover Up/Stop/Down answer every press (#80), 2.7.0b13\n\n* Cover buttons: the face never takes the pointer, so a repainted press still clicks\n\n* Cover press: touch without click, held Enter, slider hold ownership, screen reader status (#80)\n\n- A touch released on the button whose click never comes ends the press\n  after 400 ms, so polls redraw the panel again; second fingers are ignored.\n- A held Enter's repeats are swallowed, so a fast reply plus focus restore\n  doesn't send twice.\n- act() takes a hold token like the cover press; an older slider answer\n  neither rolls back the reading nor clears a newer hold.\n- 'Sent' is read out through a persistent hidden role=status line; the\n  fallback toast is a polite status.\n- DC_PRESS_FEEDBACK 'poll' sets the regular poll (tests slow it).\n- Tests: Up/Stop/Down accepted through a redraw at 1920/1440/390, touch\n  slid off / cancelled / no click, Space held across a poll then Tab, held\n  Enter after a fast reply, slider vs Stop hold, scheduled read vs poll,\n  announcements.\n\n* test: the fallback toast's live region, with the hub's toast switched off\n\n* Fallback toast: mount its status region empty with the shell, re-announce repeats (#80)\n\nThe page's own toast (no hub around it) is created empty, with role=status,\nwhen the plan shell is built, so a screen reader is watching it before the\nfirst error. Each message empties it and fills it 60 ms later, so the same\nerror again is read again; the hidden Sent line is mounted the same way.\nTest: region present and empty before any press; the first and a repeated\n'Not sent' each land once in that one region; the Sent line stays silent.\n\n* Toasts and the Sent line say their words at once; tests wait for toasts (#80)\n\nCI flake (run 53222049658): toast() drew an empty toast and filled it\n60 ms later, so a test sampling toasts right after the red paint could\nsee nothing; for users the toast showed blank for a moment, and a second\nmessage within 60 ms cancelled the first. Now the words go into the\nregion synchronously; a repeat of the same words toggles a trailing\nno-break space so the region still changes and is read again.\nTests wait for a toast (_wait_toast) instead of sampling once, record\ntrimmed text, and the region test asserts the toast is never shown\nempty. DC_CPU_THROTTLE lets builder.mi slow the browser like CI.",
+          "released_at": "2027-01-02T01:32:38Z",
+          "built_at": "2027-01-02T01:47:53Z",
+          "attestation": {
+            "url": "https://github.com/blackdiamondhub/bdh-app-catalog/attestations/89960114",
+            "signer_workflow": "blackdiamondhub/bdh-app-catalog/.github/workflows/build.yml"
+          }
+        },
         {
           "version": "2.7.0b12",
           "kind": "image",
